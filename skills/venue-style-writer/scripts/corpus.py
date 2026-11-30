@@ -39,9 +39,12 @@ UA = "Mozilla/5.0 (compatible; venue-style-writer/1.0)"
 
 # ---------------------------------------------------------------------------
 # 学会の登録。新しい学会を足すときはここに 1 行足す（references/adding_a_venue.md を参照）。
-#   miniconf : 公式バーチャルサイトの orals-posters JSON（decision に oral / highlight / spotlight など）
-#   index    : PDF の場所を引くための一覧ページ（CVF Open Access など）
-#   pdf_from : "cvf"（index のタイトル照合）| "openreview"（JSON の paper_url / OpenReview id）
+#   miniconf     : 公式バーチャルサイトの orals-posters JSON（decision に採択区分が入っている）
+#   index        : PDF の場所を引くための一覧ページ（CVF Open Access、PMLR の巻など）
+#   pdf_from     : "cvf" | "pmlr"（どちらも index のタイトルで照合する）
+#   decision_map : JSON の decision の文字列 → 区分名（oral / highlight / spotlight / poster）
+#   oral_event   : True なら、Oral の発表枠（eventtype == "Oral"）がある論文を oral とする
+#                  （ICML 2026 のように decision が spotlight のまま Oral 発表に選ばれる年がある）
 # ---------------------------------------------------------------------------
 VENUES = {
     "iccv2025": {
@@ -50,6 +53,28 @@ VENUES = {
         "index": "https://openaccess.thecvf.com/ICCV2025?day=all",
         "pdf_from": "cvf",
         "top": ["oral", "highlight"],
+        "verified": "2026-11-30",
+    },
+    "icml2025": {
+        "name": "ICML 2025",
+        "miniconf": "https://icml.cc/static/virtual/data/icml-2025-orals-posters.json",
+        "index": "https://proceedings.mlr.press/v267/",
+        "pdf_from": "pmlr",
+        "decision_map": {"accept (oral)": "oral", "accept (spotlight poster)": "spotlight",
+                         "accept (poster)": "poster"},
+        "top": ["oral", "spotlight"],
+        "verified": "2026-11-30",
+    },
+    "icml2026": {
+        "name": "ICML 2026",
+        "miniconf": "https://icml.cc/static/virtual/data/icml-2026-orals-posters.json",
+        "index": "https://proceedings.mlr.press/v306/",
+        "pdf_from": "pmlr",
+        "decision_map": {"accept (spotlight)": "spotlight", "accept (regular)": "poster",
+                         "accept (poster)": "poster"},
+        "oral_event": True,
+        "abstracts": "https://icml.cc/static/virtual/data/icml-2026-abstracts.json",
+        "top": ["oral", "spotlight"],
         "verified": "2026-11-30",
     },
 }
@@ -76,21 +101,44 @@ def norm_title(s: str) -> str:
 def load_miniconf(venue: dict) -> list[dict]:
     data = json.loads(fetch_bytes(venue["miniconf"]).decode("utf-8"))
     items = data["results"] if isinstance(data, dict) else data
+    dmap = venue.get("decision_map", {})
+    # 要旨が orals-posters JSON に無い年は、別の abstracts JSON（{id: 要旨}）から補う
+    abs_by_id = json.loads(fetch_bytes(venue["abstracts"]).decode("utf-8")) if venue.get("abstracts") else {}
+    oral_sessions = {}  # Oral の発表セッション名（層別の抽出に使う）
+    for it in items:
+        if it.get("eventtype") == "Oral":
+            oral_sessions.setdefault(norm_title(it.get("name", "")), it.get("session") or "")
     out, seen = [], set()
     for it in items:
-        dec = (it.get("decision") or "").strip().lower()
+        raw = (it.get("decision") or "").strip().lower()
+        dec = dmap.get(raw, raw)
         key = norm_title(it.get("name", ""))
         if not key or key in seen:
             continue
         seen.add(key)
+        if venue.get("oral_event") and key in oral_sessions:
+            dec = "oral"
         out.append({
             "title": html.unescape(it.get("name", "")).strip(),
             "decision": dec,
-            "abstract": (it.get("abstract") or "").strip(),
-            "session": it.get("session"),
+            "abstract": (it.get("abstract") or abs_by_id.get(str(it.get("id")), "") or "").strip(),
+            "session": oral_sessions.get(key) or it.get("session"),
             "paper_url": it.get("paper_url") or "",
+            "venue": venue["name"],
         })
     return out
+
+
+def pmlr_index(url: str) -> dict:
+    """PMLR の巻のページから {正規化タイトル: PDF の URL} を作る。"""
+    t = fetch_bytes(url).decode("utf-8", "ignore")
+    table = {}
+    for blk in re.findall(r'<div class="paper">(.*?)(?=<div class="paper">|$)', t, re.S):
+        m = re.search(r'<p class="title">(.*?)</p>', blk, re.S)
+        p = re.search(r'href="([^"]+\.pdf)"', blk)
+        if m and p:
+            table[norm_title(re.sub(r"<.*?>", "", m.group(1)))] = p.group(1)
+    return table
 
 
 # ---------------------------------------------------------------------------
@@ -109,6 +157,13 @@ def cmd_list(a):
             h = table.get(norm_title(r["title"]))
             r["html"] = h or ""
             r["pdf"] = h.replace("/html/", "/papers/").replace(".html", ".pdf") if h else ""
+    elif v["pdf_from"] == "pmlr":
+        table = pmlr_index(v["index"])
+        for r in rows:
+            p = table.get(norm_title(r["title"]), "")
+            r["pdf"] = p
+            r["html"] = p.replace("raw.githubusercontent.com/mlresearch/", "proceedings.mlr.press/") \
+                         .replace("/main/assets/", "/").rsplit("/", 1)[0] + ".html" if p else ""
     sel = [r for r in rows if r["decision"] in decisions]
     missing = [r["title"] for r in sel if not r.get("pdf")]
     sel = [r for r in sel if r.get("pdf")]
@@ -130,7 +185,9 @@ LIG = {"\ufb01": "fi", "\ufb02": "fl", "\ufb00": "ff", "\ufb03": "ffi", "\ufb04"
 
 HEAD_RE = re.compile(r"^(?:(\d{1,2}(?:\.\d{1,2}){0,2})\.?\s+)([A-Z][^\n]{1,90})$")
 UNNUM_HEADS = {"abstract", "references", "acknowledgments", "acknowledgements", "acknowledgment",
-               "acknowledgement", "appendix", "supplementary material"}
+               "acknowledgement", "appendix", "supplementary material", "impact statement",
+               "broader impact", "broader impact statement", "ethics statement", "software and data",
+               "limitations"}
 
 
 def clean(s: str) -> str:
@@ -264,16 +321,21 @@ def pdf_to_struct(pdf_path: str) -> dict:
 
 
 def cmd_fetch(a):
-    meta = json.load(open(a.papers, encoding="utf-8"))
-    papers = meta["papers"]
-    rng = random.Random(a.seed)
-    chosen = []
-    for dec, n in (("oral", a.oral), ("highlight", a.highlight), ("spotlight", a.spotlight)):
-        pool = [p for p in papers if p["decision"] == dec]
-        if n == "all":
-            chosen += pool
-        elif int(n) > 0:
-            chosen += rng.sample(pool, min(int(n), len(pool)))
+    # 複数の一覧（例：2 年分）を渡したときは、一覧ごとに同じ本数ずつ抽出する
+    chosen, venues = [], []
+    for fi, path in enumerate(a.papers):
+        meta = json.load(open(path, encoding="utf-8"))
+        venues.append(meta["venue"])
+        papers = meta["papers"]
+        for p in papers:
+            p.setdefault("venue", meta["venue"])
+        rng = random.Random(a.seed + fi)
+        for dec, n in (("oral", a.oral), ("highlight", a.highlight), ("spotlight", a.spotlight)):
+            pool = [p for p in papers if p["decision"] == dec]
+            if n == "all":
+                chosen += pool
+            elif int(n) > 0:
+                chosen += rng.sample(pool, min(int(n), len(pool)))
     out = Path(a.out)
     (out / "pdf").mkdir(parents=True, exist_ok=True)
     (out / "json").mkdir(parents=True, exist_ok=True)
@@ -295,12 +357,13 @@ def cmd_fetch(a):
                 except Exception:  # noqa: BLE001  壊れた PDF は取り直す
                     if attempt:
                         raise
-            st.update({"id": pid, "title": p["title"], "decision": p["decision"],
-                       "abstract_official": p.get("abstract", ""), "pdf": p["pdf"]})
+            st.update({"id": pid, "title": p["title"], "decision": p["decision"], "venue": p.get("venue", ""),
+                       "session": p.get("session") or "", "abstract_official": p.get("abstract", ""), "pdf": p["pdf"]})
             json.dump(st, open(jpath, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
             if not a.keep_pdf:
                 pdf.unlink(missing_ok=True)
-        return {"id": pid, "title": p["title"], "decision": p["decision"], "pdf": p["pdf"]}
+        return {"id": pid, "title": p["title"], "decision": p["decision"], "venue": p.get("venue", ""),
+                "session": p.get("session") or "", "pdf": p["pdf"]}
 
     from concurrent.futures import ThreadPoolExecutor
     manifest = []
@@ -308,7 +371,7 @@ def cmd_fetch(a):
         for i, m in enumerate(ex.map(one, chosen), 1):
             manifest.append(m)
             print(f"[{i}/{len(chosen)}] {m['decision']:9s} {m['title'][:70]}", flush=True)
-    json.dump({"venue": meta["venue"], "seed": a.seed, "papers": manifest},
+    json.dump({"venue": " + ".join(venues), "seed": a.seed, "papers": manifest},
               open(out / "manifest.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"完了：{len(manifest)} 本 → {out}")
 
@@ -342,6 +405,7 @@ def words(s: str) -> list[str]:
 CANON = [  # 上から順に照合する
     ("abstract", r"^abstract"),
     ("acknowledgments", r"^acknowledg"),
+    ("impact", r"impact statement|broader impact|societal impact|ethics statement"),
     ("introduction", r"^introduction"),
     ("related", r"related work|background|prior work|literature"),
     ("preliminaries", r"preliminar|problem (formulation|setup|statement|definition)|notation"),
@@ -427,6 +491,11 @@ LEXICON = {
     "fundamental": r"\bfundamental",
     "in-depth / thorough": r"\b(in-depth|thorough)\b",
     "approach": r"\bapproach(es)?\b",
+    "we propose": r"\bwe propose\b",
+    "achieves": r"\bachiev(e|es|ing)\b",
+    "code link / code is available": r"github|code (is|will be) (publicly )?(available|released)|https?://",
+    "we prove / theorem": r"\bwe (prove|establish)\b|\btheorem\b",
+    "surprisingly": r"\bsurprising",
 }
 PASSIVE = re.compile(r"\b(is|are|was|were|be|been|being)\s+(\w+ly\s+)?\w+(ed|en)\b", re.I)
 
@@ -476,21 +545,34 @@ def summarize(xs):
             "p90": round(pct(xs, .9), 2)}
 
 
+# PDF の 1 ページ目の脚注（会議名・ライセンス）が段落に混ざったものを消す
+FOOTER_RE = re.compile(
+    r"\d*\s*Proceedings of the \d+\s*(st|nd|rd|th)? International Conference on Machine Learning[^.]*\.?"
+    r"|PMLR \d+, \d{4}\.?|Copyright \d{4} by the author\(s\)\.?|Correspondence to:[^.]*\.?", re.I)
+
+
+def scrub(p: str) -> str:
+    return re.sub(r"\s{2,}", " ", FOOTER_RE.sub(" ", p)).strip()
+
+
 ACK_RE = re.compile(r"^(Acknowledg\w*\.?|This (work|research|project|study) (was|is|has been) (partially |partly |in part )?(supported|funded|sponsored))", re.I)
 
 
 def label_sections(sections: list[dict]) -> list[tuple[dict, str]]:
     """各節（小節を含む）に、属する大節の種類を付ける。謝辞と _front は除く。"""
     body = [s for s in sections if s["title"] != "_front"]
-    tops = [s for s in body if s["num"].count(".") == 0 and canon_section(s["title"]) not in ("abstract", "acknowledgments")]
+    special = ("abstract", "acknowledgments", "impact")
+    tops = [s for s in body if s["num"].count(".") == 0 and canon_section(s["title"]) not in special]
     labs = dict(zip(map(id, tops), canon_sections([s["title"] for s in tops])))
     out, cur = [], "other"
     for s in body:
         c = canon_section(s["title"])
         if s["num"].count(".") == 0:
-            cur = c if c in ("abstract", "acknowledgments") else labs[id(s)]
-        if cur != "acknowledgments":
-            out.append((s, cur))
+            cur = c if c in special else labs[id(s)]
+        # 序論の小節に置かれた関連研究（ICML に多い "1.1 Related Work"）は関連研究として数える
+        lab = "related" if (s["num"].count(".") >= 1 and c == "related") else cur
+        if lab != "acknowledgments":
+            out.append((s, lab))
     return out
 
 
@@ -499,7 +581,7 @@ def paper_metrics(sections: list[dict]) -> dict:
     heads = [{"num": s["num"], "title": s["title"], "canon": lab} for s, lab in labeled if s["title"] != "Abstract"]
     by2 = collections.defaultdict(list)
     for s, lab in labeled:
-        by2[lab].extend(p for p in s["paras"] if not ACK_RE.match(p))
+        by2[lab].extend(q for q in (scrub(p) for p in s["paras"]) if q and not ACK_RE.match(q))
     m = {"headings": heads, "sections": {}}
     allsent = []
     for sec, paras in by2.items():
@@ -603,7 +685,7 @@ def cmd_stats(a):
                 cur = canon_section(s["title"])
             if cur == "introduction":
                 intro_paras += s["paras"]
-        intro.append(intro_features(intro_paras))
+        intro.append(intro_features([scrub(p) for p in intro_paras]))
         body = " ".join(m["sentences"])
         for k, pat in LEXICON.items():
             lex_rates[k].append(1000 * len(re.findall(pat, body, re.I)) / m["words"])
@@ -726,14 +808,19 @@ def log_odds(top_docs, rest_docs, min_count=15, k=40):
 
 
 def cmd_abstracts(a):
-    v = VENUES[a.venue]
-    rows = [r for r in load_miniconf(v) if r["abstract"]]
+    vs = [VENUES[x] for x in a.venue]
+    v = {"name": " + ".join(x["name"] for x in vs), "top": vs[0]["top"]}
+    rows = [r for x in vs for r in load_miniconf(x) if r["abstract"]]
+    if a.exclude_title_prefix:  # 例：ICML の Position 論文（"Position: …"）は要旨の型が違うので比較から外す
+        rows = [r for r in rows if not r["title"].lower().startswith(a.exclude_title_prefix.lower())]
     top = [r for r in rows if r["decision"] in v["top"]]
     rest = [r for r in rows if r["decision"] not in v["top"]]
     out = {"venue": v["name"], "n_top": len(top), "n_rest": len(rest),
            "decisions": dict(collections.Counter(r["decision"] for r in rows))}
-    for name, grp in (("top", top), ("rest", rest), ("oral", [r for r in rows if r["decision"] == "oral"]),
-                      ("highlight", [r for r in rows if r["decision"] == "highlight"])):
+    groups = [("top", top), ("rest", rest)] + [(d, [r for r in rows if r["decision"] == d]) for d in v["top"]]
+    for name, grp in groups:
+        if not grp:
+            continue
         fs = [abstract_feats(r["abstract"]) for r in grp]
         g = {"n": len(fs)}
         for k in ("words", "sentences", "mean_sent_len"):
@@ -769,6 +856,8 @@ def draft_to_sections(path: str) -> list[dict]:
     secs, cur = [], {"num": "", "title": "_front", "paras": []}
     if path.endswith(".tex"):
         raw = re.sub(r"(?<!\\)%.*", "", raw)
+        # \TODO{...} の中身は本文ではないので、統計から外す（入れ子の {} を 1 段まで許す）
+        raw = re.sub(r"\\TODO\{(?:[^{}]|\{[^{}]*\})*\}", " ", raw)
         ab = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", raw, re.S)
         if ab:
             secs.append({"num": "", "title": "Abstract", "paras": [ab.group(1)]})
@@ -879,8 +968,8 @@ def cmd_check(a):
     intro_secs = [s for s in secs if canon_section(s["title"]) == "introduction"]
     if intro_secs:
         f = intro_features(intro_secs[0]["paras"])
-        if not f["has_contrib_statement"]:
-            flags.append("- 序論に貢献のまとめ（contributions）が見当たらない")
+        if not f["has_contrib_statement"] and st["intro"]["has_contrib_statement_pct"] > 50:
+            flags.append(f"- 序論に貢献のまとめ（contributions）が見当たらない（コーパスでは {st['intro']['has_contrib_statement_pct']}% が持つ）")
         if f["bullets"] < 2 and st["intro"]["has_bullets_pct"] > 50:
             flags.append(f"- 序論に貢献の箇条書きが無い（コーパスでは {st['intro']['has_bullets_pct']}% が箇条書き）")
     print("\n## 語彙・文の注意\n")
@@ -894,7 +983,8 @@ WORD_FLAGS = [  # コーパスの頻度と関係なく、学術文で避けた�
     (r"\b(perfect|perfectly|completely solve[sd]?)\b", "言い過ぎの可能性"),
     (r"\b(firstly|secondly|thirdly)\b", "Firstly / Secondly（コーパスでは First, / Second, が多数派）"),
     (r"\b(etc\.)", "etc.（列挙を閉じる方が明確）"),
-    (r"\bby a (large|huge|significant) margin\b", "by a large margin（数値で差を示す方が多数派。使うのは 10% の論文）"),
+    (r"\bby a (large|huge|significant) margin\b", "by a large margin（最高評価論文では少数派。差は数値で示す）"),
+    (r"\b(In|Following|Unlike|As in|see) \((?:[A-Z][A-Za-z\-]+(?: et al\.)?,? \d{4}[a-z]?(?:; )?)+\)", "括弧の引用を名詞として使っている（著者・年の引用なら \\citet{} で \"Author et al. (2024)\" にする）"),
 ]
 
 
@@ -989,7 +1079,8 @@ def cmd_families(a):
         seen, seen_sec, seen_run, seen_b = set(), set(), set(), set()
         for s, lab in labeled:
             for p in s["paras"]:
-                if ACK_RE.match(p):
+                p = scrub(p)
+                if not p or ACK_RE.match(p):
                     continue
                 m = re.match(r"^([A-Z][A-Za-z0-9\-]*(?: [A-Za-z0-9\-&/]+){0,5})\. [A-Z(]", p)
                 if m and not re.match(r"^(We|The|This|Our|In|It|As|For|To|A|An|These|Here|Note|Fig|Table|Tab|Eq|Sec)\b", m.group(1)):
@@ -1042,7 +1133,7 @@ def main():
     sp = ap.add_subparsers(dest="cmd", required=True)
     p = sp.add_parser("list"); p.add_argument("--venue", required=True, choices=sorted(VENUES))
     p.add_argument("--decisions", default=""); p.add_argument("-o", required=True); p.set_defaults(f=cmd_list)
-    p = sp.add_parser("fetch"); p.add_argument("papers"); p.add_argument("--out", required=True)
+    p = sp.add_parser("fetch"); p.add_argument("papers", nargs="+"); p.add_argument("--out", required=True)
     p.add_argument("--oral", default="all"); p.add_argument("--highlight", default="0"); p.add_argument("--spotlight", default="0")
     p.add_argument("--seed", type=int, default=0); p.add_argument("--sleep", type=float, default=1.0)
     p.add_argument("--workers", type=int, default=4, help="同時に取得する本数（相手のサーバーに負担をかけないよう 4 程度まで）")
@@ -1054,7 +1145,8 @@ def main():
     p.add_argument("--families", default="", help="families の出力（同梱する）")
     p.set_defaults(f=cmd_stats)
     p = sp.add_parser("families"); p.add_argument("corpus"); p.add_argument("-o", required=True); p.set_defaults(f=cmd_families)
-    p = sp.add_parser("abstracts"); p.add_argument("--venue", required=True, choices=sorted(VENUES))
+    p = sp.add_parser("abstracts"); p.add_argument("--venue", required=True, nargs="+", choices=sorted(VENUES))
+    p.add_argument("--exclude-title-prefix", default="", help="このタイトルの接頭辞の論文を比較から外す（例：'Position:'）")
     p.add_argument("-o", required=True); p.set_defaults(f=cmd_abstracts)
     p = sp.add_parser("check"); p.add_argument("draft"); p.add_argument("--stats", required=True); p.set_defaults(f=cmd_check)
     p = sp.add_parser("search"); p.add_argument("corpus"); p.add_argument("pattern"); p.add_argument("-n", type=int, default=10)
