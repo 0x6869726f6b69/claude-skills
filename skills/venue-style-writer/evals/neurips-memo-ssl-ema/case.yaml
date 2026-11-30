@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: neurips-memo-ssl-ema
+expected_outcome: |
+  日本語の研究メモ（自己教師あり学習の EMA 教師の減衰率）から、NeurIPS の最高評価論文の型に沿った英語の本文を LaTeX で書く。
+  一貫した引用の形式（.bib が無いので仮のキーか \TODO）、仮定つきの定理と平易な読み・付録への証明の送り、既存の cosine スケジュールを特殊例として回収すること、
+  平均の τ をそろえた交絡の切り分け、seed とばらつき、不利な結果（CIFAR-10）、計算資源、本文の限界の段落、検定をしていないので significant を使わないことを含む。
+  メモに無い数値・文献・定理の主張（タイトさ、非線形への拡張など）を足さず、notes に Paper Checklist の回答の下書きを書く。
+context:
+  scaffold_script: place-files.sh

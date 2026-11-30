@@ -97,6 +97,19 @@ VENUES = {
         "top": ["award"],
         "verified": "2026-11-30",
     },
+    # NeurIPS：miniconf JSON の sourceurl で track（Conference / Datasets_and_Benchmarks_Track /
+    # Position_Paper_Track）が分かる。PDF は proceedings.neurips.cc（OpenReview はスクリプトを 403 で拒む）。
+    # 2026 は proceedings が会議の後に出るので、出たら同じ形で足す。
+    "neurips2025": {
+        "name": "NeurIPS 2025",
+        "miniconf": "https://neurips.cc/static/virtual/data/neurips-2025-orals-posters.json",
+        "index": "https://proceedings.neurips.cc/paper_files/paper/2025/vol38-main-conference",
+        "pdf_from": "neurips",
+        "decision_map": {"accept (oral)": "oral", "accept (spotlight)": "spotlight",
+                         "accept (poster)": "poster", "accept": "poster"},
+        "top": ["oral", "spotlight"],
+        "verified": "2026-12-01",
+    },
 }
 
 
@@ -160,25 +173,47 @@ def load_miniconf(venue: dict) -> list[dict]:
     for it in items:
         if it.get("eventtype") == "Oral":
             oral_sessions.setdefault(norm_title(it.get("name", "")), it.get("session") or "")
-    out, seen = [], set()
+    out, seen = [], {}
     for it in items:
         raw = (it.get("decision") or "").strip().lower()
         dec = dmap.get(raw, raw)
         key = norm_title(it.get("name", ""))
-        if not key or key in seen:
+        # track は OpenReview の group（sourceurl の末尾。例 Conference、Datasets_and_Benchmarks_Track）
+        # （2 会場の年は Oral の枠に "-cdmx" のような会場の接尾辞が付くので落とす）
+        track = re.sub(r".*[/=]", "", it.get("sourceurl") or "") if "openreview" in (it.get("sourceurl") or "") else ""
+        track = re.sub(r"-[a-z]+$", "", track)
+        if not key:
             continue
-        seen.add(key)
+        if key in seen:
+            if track and not seen[key]["track"]:
+                seen[key]["track"] = track
+            continue
         if venue.get("oral_event") and key in oral_sessions:
             dec = "oral"
-        out.append({
+        row = {
             "title": html.unescape(it.get("name", "")).strip(),
             "decision": dec,
             "abstract": (it.get("abstract") or abs_by_id.get(str(it.get("id")), "") or "").strip(),
             "session": oral_sessions.get(key) or it.get("session"),
+            "track": track,
             "paper_url": it.get("paper_url") or "",
             "venue": venue["name"],
-        })
+        }
+        seen[key] = row
+        out.append(row)
     return out
+
+
+def neurips_index(url: str) -> dict:
+    """proceedings.neurips.cc の巻のページから {正規化タイトル: (PDF の URL, 要旨ページの URL)} を作る。"""
+    t = fetch_bytes(url).decode("utf-8", "ignore")
+    base = re.match(r"https?://[^/]+", url).group(0)
+    table = {}
+    for path, h, track, title in re.findall(
+            r'href="(/paper_files/paper/\d{4})/hash/([0-9a-f]+)-Abstract-([A-Za-z_]+)\.html">(.*?)</a>', t, re.S):
+        table[norm_title(re.sub(r"<.*?>", "", title))] = (f"{base}{path}/file/{h}-Paper-{track}.pdf",
+                                                          f"{base}{path}/hash/{h}-Abstract-{track}.html")
+    return table
 
 
 def pmlr_index(url: str) -> dict:
@@ -216,7 +251,13 @@ def cmd_list(a):
             r["pdf"] = p
             r["html"] = p.replace("raw.githubusercontent.com/mlresearch/", "proceedings.mlr.press/") \
                          .replace("/main/assets/", "/").rsplit("/", 1)[0] + ".html" if p else ""
+    elif v["pdf_from"] == "neurips":
+        table = neurips_index(v["index"])
+        for r in rows:
+            r["pdf"], r["html"] = table.get(norm_title(r["title"]), ("", ""))
     sel = [r for r in rows if r["decision"] in decisions]
+    if a.track:  # 例：--track Conference（NeurIPS の main track だけ）
+        sel = [r for r in sel if r.get("track") in a.track.split(",")]
     missing = [r["title"] for r in sel if not r.get("pdf")]
     sel = [r for r in sel if r.get("pdf")]
     Path(a.o).parent.mkdir(parents=True, exist_ok=True)
@@ -293,8 +334,14 @@ def pdf_to_struct(pdf_path: str) -> dict:
             wide = (x1 - x0) > 0.6 * W
             col = 0 if wide else (0 if (x0 + x1) / 2 < W / 2 else 1)
             items.append((pno, col, y0, x0, txt, wide))
-        # 2 段組：ページ上部の横長ブロック → 左段 → 右段 → ページ下部の横長ブロック
-        items.sort(key=lambda t: (t[0], 0 if (t[5] and t[2] < 0.25 * page.rect.height) else 1 + t[1] if not t[5] else 3, t[2], t[3]))
+        # 2 段組のページ（左右の段に本文の段落がある）：ページ上部の横長ブロック → 左段 → 右段 → ページ下部の横長ブロック。
+        # 1 段組のページ（NeurIPS など）：上から順。段落は横長、見出しは幅が狭いので、2 段組の並べ方だと見出しが段落より先に来てしまう
+        long_ = [t for t in items if not t[5] and len(t[4].split()) > 15]
+        two_col = sum(t[1] == 1 for t in long_) >= 2 and sum(t[1] == 0 for t in long_) >= 2
+        if two_col:
+            items.sort(key=lambda t: (t[0], 0 if (t[5] and t[2] < 0.25 * page.rect.height) else 1 + t[1] if not t[5] else 3, t[2], t[3]))
+        else:
+            items.sort(key=lambda t: (t[0], t[2], t[3]))
         blocks_all.extend(items)
     doc.close()
 
@@ -331,7 +378,7 @@ def pdf_to_struct(pdf_path: str) -> dict:
                 or re.match(r"(We|Our|This|These|It|They|In this|To) [a-z]", title)  # 番号つきの箇条書きの項目
                 or not next_ok(num)):
             return None
-        if cur["title"] == "_front" and not re.match(r"(?i)introduction|overview|motivation|background", title):
+        if cur["title"] == "_front" and not re.match(r"(?i)in\w?troduction|overview|motivation|background", title):
             return None  # 1 ページ目の所属・脚注を見出しと誤認しない
         return (num, title)
 
@@ -418,12 +465,13 @@ def cmd_fetch(a):
                     if attempt:
                         raise
             st.update({"id": pid, "title": p["title"], "decision": p["decision"], "venue": p.get("venue", ""),
-                       "session": p.get("session") or "", "abstract_official": p.get("abstract", ""), "pdf": p["pdf"]})
+                       "session": p.get("session") or "", "track": p.get("track", ""),
+                       "abstract_official": p.get("abstract", ""), "pdf": p["pdf"]})
             json.dump(st, open(jpath, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
             if not a.keep_pdf:
                 pdf.unlink(missing_ok=True)
         return {"id": pid, "title": p["title"], "decision": p["decision"], "venue": p.get("venue", ""),
-                "session": p.get("session") or "", "pdf": p["pdf"]}
+                "session": p.get("session") or "", "track": p.get("track", ""), "pdf": p["pdf"]}
 
     from concurrent.futures import ThreadPoolExecutor
     manifest = []
@@ -431,9 +479,16 @@ def cmd_fetch(a):
         for i, m in enumerate(ex.map(one, chosen), 1):
             manifest.append(m)
             print(f"[{i}/{len(chosen)}] {m['decision']:9s} {m['title'][:70]}", flush=True)
-    json.dump({"venue": " + ".join(venues), "seed": a.seed, "papers": manifest},
-              open(out / "manifest.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print(f"完了：{len(manifest)} 本 → {out}")
+    # 同じ --out に何回かに分けて取ったとき（track ごとに本数を変えるなど）は、前の manifest に足す
+    mpath = out / "manifest.json"
+    if mpath.exists():
+        old = json.load(open(mpath, encoding="utf-8"))
+        ids = {m["id"] for m in manifest}
+        manifest = [m for m in old.get("papers", []) if m["id"] not in ids] + manifest
+        venues = [v_ for v_ in old.get("venue", "").split(" + ") if v_ and v_ not in venues] + venues
+    json.dump({"venue": " + ".join(dict.fromkeys(venues)), "seed": a.seed, "papers": manifest},
+              open(mpath, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"完了：{len(manifest)} 本（manifest の合計）→ {out}")
 
 
 # ---------------------------------------------------------------------------
@@ -466,7 +521,7 @@ CANON = [  # 上から順に照合する
     ("abstract", r"^abstract"),
     ("acknowledgments", r"^acknowledg"),
     ("impact", r"impact statement|broader impact|societal impact|ethics statement|ethical (considerations|statement)|^ethics$"),
-    ("introduction", r"^introduction"),
+    ("introduction", r"^in\w?troduction"),
     ("related", r"related work|background|prior work|literature"),
     ("preliminaries", r"preliminar|problem (formulation|setup|statement|definition)|notation"),
     ("conclusion", r"conclusion|concluding|summary"),
@@ -610,7 +665,9 @@ FOOTER_RE = re.compile(
     r"\d*\s*Proceedings of the \d+\s*(st|nd|rd|th)? International Conference on Machine Learning[^.]*\.?"
     r"|PMLR \d+, \d{4}\.?|Copyright \d{4} by the author\(s\)\.?|Correspondence to:[^.]*\.?"
     r"|Proceedings of the \d+\s*(st|nd|rd|th)? Annual Meeting of the Association for Computational Linguistics[^©]*©\s*\d{4} Association for Computational Linguistics"
-    r"|©\s*\d{4} Association for Computational Linguistics", re.I)
+    r"|©\s*\d{4} Association for Computational Linguistics"
+    r"|\d+\s*(st|nd|rd|th) Conference on Neural Information Processing Systems \(NeurIPS \d{4}\)\.?"
+    r"( Track on Datasets and Benchmarks\.?| Position Paper Track\.?)?", re.I)
 
 
 def scrub(p: str) -> str:
@@ -1204,7 +1261,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
     p = sp.add_parser("list"); p.add_argument("--venue", required=True, choices=sorted(VENUES))
-    p.add_argument("--decisions", default=""); p.add_argument("-o", required=True); p.set_defaults(f=cmd_list)
+    p.add_argument("--decisions", default=""); p.add_argument("-o", required=True)
+    p.add_argument("--track", default="", help="track で絞る（NeurIPS：Conference / Datasets_and_Benchmarks_Track / Position_Paper_Track。カンマ区切り）")
+    p.set_defaults(f=cmd_list)
     p = sp.add_parser("fetch"); p.add_argument("papers", nargs="+"); p.add_argument("--out", required=True)
     p.add_argument("--oral", default="all"); p.add_argument("--highlight", default="0"); p.add_argument("--spotlight", default="0")
     p.add_argument("--award", default="0", help="受賞論文（ACL など、区分が award の学会）の本数。all で全部")
