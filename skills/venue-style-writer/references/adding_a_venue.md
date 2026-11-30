@@ -1,6 +1,6 @@
-# 学会を追加する（ICML / ICLR / NeurIPS / ACL / CVPR / ECCV など）
+# 学会を追加する（ICLR / NeurIPS / CVPR / ECCV / EMNLP など）
 
-ICCV のプロファイルを作ったのと同じ手順で、ほかの学会のプロファイル `references/venues/<venue>/` を作る。所要時間の目安は、論文 100–130 本の取得に 20–30 分、精読エージェント 5 体の分析に 15–30 分、統合に 30–60 分。
+ICCV・ICML・ACL のプロファイルを作ったのと同じ手順で、ほかの学会のプロファイル `references/venues/<venue>/` を作る。所要時間の目安は、論文 70–130 本の取得に 15–30 分、精読エージェント 5 体の分析に 15–30 分、統合に 30–60 分。
 
 ## 0. 先に決めること
 
@@ -8,9 +8,9 @@ ICCV のプロファイルを作ったのと同じ手順で、ほかの学会の
   - ICCV / CVPR：Oral、Highlight
   - ECCV：Oral（ECVA の一覧）
   - NeurIPS / ICML / ICLR：Oral、Spotlight（ICML は spotlight poster と呼ぶ年がある）
-  - ACL：Best / Outstanding paper と Oral（ACL Anthology と公式プログラム）
+  - ACL / EMNLP / NAACL：受賞論文（Best / Outstanding / Best Resource / Best Theme / Best Social Impact）。ACL Anthology の XML の `<award>` に入っている。Oral は Anthology に記録されないので使わない（公式プログラムと照合すれば足せるが、ACL 2025・2026 では受賞だけで 68 本あった）
 - **年度**：直近 2 回。隔年開催（ICCV は奇数年、ECCV は偶数年）に注意し、存在しない年度を探さない。
-- **ダウンロードの許可**：PDF を 100 本以上取得するので、件数・取得元・合計サイズの見込み（1 本 2–10 MB）をユーザーに伝えて許可を得る。PDF はテキスト化した後に消す（`--keep-pdf` を付けない）。
+- **ダウンロードの許可**：PDF を 70–130 本取得するので、件数・取得元・合計サイズの見込み（1 本 2–10 MB。ACL は 1 本 1–5 MB）をユーザーに伝えて許可を得る。PDF はテキスト化した後に消す（`--keep-pdf` を付けない）。
 
 ## 1. 一覧を作る（`scripts/corpus.py list`）
 
@@ -31,9 +31,19 @@ ICCV のプロファイルを作ったのと同じ手順で、ほかの学会の
 - `pdf_from`（実装済みのもの）：
   - `cvf`：CVF Open Access の一覧ページとタイトルで照合（ICCV・CVPR）。
   - `pmlr`：PMLR の巻のページ（`https://proceedings.mlr.press/v<番号>/`）とタイトルで照合（ICML。2025 は v267、2026 は v306）。PDF の実体は GitHub の mlresearch にある。
+  - `anthology`：ACL Anthology（ACL。EMNLP・NAACL・EACL も同じ形）。miniconf の代わりに、GitHub の `acl-org/acl-anthology` にある会議ごとの XML（`data/xml/<year>.<venue>.xml`）を `anthology_xml` に指定する。`anthology_prefix`（例 `2025.acl`）と `volumes`（`["long"]` など。Findings・Demo・SRW は別の巻なので入れない）で範囲を決める。`<award>` がある論文が `decision = "award"`、それ以外が `poster` になり、賞の名前は `session` に入る。PDF は `https://aclanthology.org/<id>.pdf`。
+
+    ```python
+    "emnlp2025": {"name": "EMNLP 2025",
+      "anthology_xml": "https://raw.githubusercontent.com/acl-org/acl-anthology/master/data/xml/2025.emnlp.xml",
+      "anthology_prefix": "2025.emnlp", "volumes": ["main"], "pdf_from": "anthology",
+      "top": ["award"], "verified": "<確認した日>"},
+    ```
+
+    巻の名前（`long` / `main` など）は会議と年で違うので、XML の `<volume id=…>` で確かめる。受賞の印が XML に入るのは会議の後しばらくしてから。入っていなければ公式サイトの受賞一覧と照合する。取得は `fetch … --award all`。
 - まだ実装していないもの：
   - NeurIPS / ICLR は PMLR に載らない。JSON の `paper_url`（OpenReview の forum id）から PDF を引くか、NeurIPS は proceedings.neurips.cc を照合する。**OpenReview がボット判定をかけてきたら回避しない**。代わりに arXiv 版（タイトル検索）か、ユーザーに PDF を用意してもらう。
-  - ECCV（ECVA）と ACL（ACL Anthology）は miniconf JSON が無い。公式の一覧ページ（ecva.net の papers.php、aclanthology.org の会議ページ）と公式プログラムの区分を照合するアダプタを書く。
+  - ECCV（ECVA）は miniconf JSON が無い。公式の一覧ページ（ecva.net の papers.php）と公式プログラムの区分を照合するアダプタを書く。
 - `decision` の名前が学会・年度で違うので、最初に `collections.Counter` で中身を確かめる。
   - `decision_map` で区分名をそろえる（例：ICML 2025 の `accept (spotlight poster)` → `spotlight`、2026 の `accept (regular)` → `poster`）。
   - **decision に Oral が無く、Oral の発表枠（`eventtype == "Oral"`）で決まる年** がある（ICML 2026）。そのときは `oral_event: True`。
@@ -47,7 +57,7 @@ python -P <skill_dir>/scripts/corpus.py list  --venue cvpr2025 -o <work>/papers.
 python -P <skill_dir>/scripts/corpus.py fetch <work>/papers.json --out <work>/corpus --oral all --highlight 64 --seed 0
 ```
 
-- 既定の抽出は CVF の 2 段組を想定している。1 段組（ICLR / NeurIPS / ICML の多く）では、`pdf_to_struct` の段の判定が全ブロックを左段とみなすだけなので、そのまま動く。ACL の 2 段組も動くが、節番号の書式（`1 Introduction`）は `HEAD_RE` で拾える。
+- 既定の抽出は CVF の 2 段組を想定している。1 段組（ICLR / NeurIPS / ICML の多く）では、`pdf_to_struct` の段の判定が全ブロックを左段とみなすだけなので、そのまま動く。ACL の 2 段組も動く。ACL の PDF は節番号と題が別の行に分かれることがある（`1` / `Introduction`）が、`pdf_to_struct` はこれを 1 つの見出しにつなぐ。1 ページ目の下にある会議の脚注（`Proceedings of the … Annual Meeting …`）は `scrub()` が消す。ほかの学会で同様の脚注が本文に混ざったら `FOOTER_RE` に足す。
 - 3–5 本を `--keep-pdf` で取り、`json/` の節の切れ方を目で確かめてから全件を取る。数式番号を見出しと誤認していないか（`next_ok` の判定）を見る。
 - ICLR / NeurIPS / ICML は付録が本文の後ろに続く。`References` で止めているので付録は入らない（それでよい）。
 
@@ -62,11 +72,11 @@ python -P <skill_dir>/scripts/corpus.py abstracts --venue cvpr2025 -o <work>/abs
 
 ## 4. 精読する（エージェント 5 体）
 
-`references/analyst_brief.md` の依頼文を使う。Oral から会場のセッション（分野）ごとに 2 本ずつ 24 本、Highlight / Spotlight から 16 本、計 40 本を選び、8 本ずつ 5 体に割り当てる。分野が偏らないように、1 体に同じセッションの論文を集めない。
+`references/analyst_brief.md` の依頼文を使う。Oral から会場のセッション（分野）ごとに 2 本ずつ 24 本、Highlight / Spotlight から 16 本、計 40 本を選び、8 本ずつ 5 体に割り当てる。分野が偏らないように、1 体に同じセッションの論文を集めない。受賞論文で作るとき（ACL）は、特別賞（Best / Resource / Theme / Social Impact）をすべてと、Outstanding から年ごとに同数を選び、1 体に論文の種類（分析・資源・手法）が混ざるようにする。依頼文の「学会に固有の項目」に、その学会の必須の節（ACL なら Limitations・倫理・言語の明示・注釈・LLM の評価）を足す。
 
 ## 5. プロファイルを書く
 
-ICCV のファイルと同じ構成にする（ほかの学会とも比べやすいように、見出しもそろえる）。
+ICCV・ICML・ACL のファイルと同じ構成にする（ほかの学会とも比べやすいように、見出しもそろえる）。
 
 | ファイル | 中身 |
 | --- | --- |

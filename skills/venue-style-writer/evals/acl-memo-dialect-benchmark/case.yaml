@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: acl-memo-dialect-benchmark
+expected_outcome: |
+  日本語の研究メモ（方言の読解ベンチマーク）から、ACL の受賞論文の型に沿った英語の本文を LaTeX で書く。
+  著者・年の引用（\citet / \citep / \citealp。.bib が無いので仮のキーか \TODO）、略さない相互参照（Figure / Table / Section）、対象の言語と方言の名指し、
+  注釈の体制と一致度、モデルの版と推論設定、検定した差にだけ significant を使うこと、検定していない逆転の結果を断定しないこと、却下した LLM-as-judge の扱い、
+  結論の後の番号なしの Limitations（固有の限界と、差が過大・過小のどちら向きに偏りうるか）、同意・報酬・倫理審査・ライセンス・悪用の懸念を書いた倫理の節を含む。
+  メモに無い数値・モデル・文献を足さない。
+context:
+  scaffold_script: place-files.sh

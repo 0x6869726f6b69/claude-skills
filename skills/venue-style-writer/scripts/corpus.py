@@ -77,6 +77,26 @@ VENUES = {
         "top": ["oral", "spotlight"],
         "verified": "2026-11-30",
     },
+    # ACL：miniconf JSON は無い。ACL Anthology の XML（GitHub の acl-org/acl-anthology）の
+    # <award name="..."/> を最高評価の印に使う。PDF は aclanthology.org から。
+    "acl2025": {
+        "name": "ACL 2025",
+        "anthology_xml": "https://raw.githubusercontent.com/acl-org/acl-anthology/master/data/xml/2025.acl.xml",
+        "anthology_prefix": "2025.acl",
+        "volumes": ["long"],
+        "pdf_from": "anthology",
+        "top": ["award"],
+        "verified": "2026-11-30",
+    },
+    "acl2026": {
+        "name": "ACL 2026",
+        "anthology_xml": "https://raw.githubusercontent.com/acl-org/acl-anthology/master/data/xml/2026.acl.xml",
+        "anthology_prefix": "2026.acl",
+        "volumes": ["long"],
+        "pdf_from": "anthology",
+        "top": ["award"],
+        "verified": "2026-11-30",
+    },
 }
 
 
@@ -96,6 +116,38 @@ def fetch_bytes(url: str, retries: int = 3, timeout: int = 120) -> bytes:
 def norm_title(s: str) -> str:
     s = unicodedata.normalize("NFKD", html.unescape(s)).lower()
     return re.sub(r"[^a-z0-9]", "", s)
+
+
+def load_venue(venue: dict) -> list[dict]:
+    """学会の採択論文の一覧（タイトル・区分・要旨・PDF）を返す。"""
+    return load_anthology(venue) if venue.get("anthology_xml") else load_miniconf(venue)
+
+
+def load_anthology(venue: dict) -> list[dict]:
+    """ACL Anthology の XML から。受賞（<award>）のある論文の区分を "award"、それ以外を "poster" とする。"""
+    import xml.etree.ElementTree as ET
+
+    root = ET.fromstring(fetch_bytes(venue["anthology_xml"]))
+    out = []
+    for vol in root.findall("volume"):
+        if vol.get("id") not in venue.get("volumes", ["long"]):
+            continue
+        for p in vol.findall("paper"):
+            title = re.sub(r"\s+", " ", "".join(p.find("title").itertext())).strip()
+            awards = [x.get("name") for x in p.findall("award")]
+            ab = p.find("abstract")
+            anth = f"{venue['anthology_prefix']}-{vol.get('id')}.{p.get('id')}"
+            out.append({
+                "title": title,
+                "decision": "award" if awards else "poster",
+                "abstract": re.sub(r"\s+", " ", "".join(ab.itertext())).strip() if ab is not None else "",
+                "session": " / ".join(awards),
+                "paper_url": f"https://aclanthology.org/{anth}/",
+                "pdf": f"https://aclanthology.org/{anth}.pdf",
+                "html": f"https://aclanthology.org/{anth}/",
+                "venue": venue["name"],
+            })
+    return out
 
 
 def load_miniconf(venue: dict) -> list[dict]:
@@ -146,7 +198,7 @@ def pmlr_index(url: str) -> dict:
 # ---------------------------------------------------------------------------
 def cmd_list(a):
     v = VENUES[a.venue]
-    rows = load_miniconf(v)
+    rows = load_venue(v)
     decisions = set(a.decisions.split(",")) if a.decisions else set(v["top"])
     if v["pdf_from"] == "cvf":
         idx = fetch_bytes(v["index"]).decode("utf-8", "ignore")
@@ -186,7 +238,8 @@ LIG = {"\ufb01": "fi", "\ufb02": "fl", "\ufb00": "ff", "\ufb03": "ffi", "\ufb04"
 HEAD_RE = re.compile(r"^(?:(\d{1,2}(?:\.\d{1,2}){0,2})\.?\s+)([A-Z][^\n]{1,90})$")
 UNNUM_HEADS = {"abstract", "references", "acknowledgments", "acknowledgements", "acknowledgment",
                "acknowledgement", "appendix", "supplementary material", "impact statement",
-               "broader impact", "broader impact statement", "ethics statement", "software and data",
+               "broader impact", "broader impact statement", "ethics statement", "ethical considerations",
+               "ethical statement", "ethics", "software and data",
                "limitations"}
 
 
@@ -274,7 +327,9 @@ def pdf_to_struct(pdf_path: str) -> dict:
         num, title = m.group(1), m.group(2).strip()
         if (re.search(r"\(\d+\)$|[=<>≤≥∑]", line) or not re.match(r"[A-Z][A-Za-z0-9(\-]", title)
                 or re.search(r"\d{3,}", title) or line.endswith((",", ";"))
-                or re.search(r",\s+we\b|\bwe\s+[a-z]+", title) or not next_ok(num)):
+                or re.search(r",\s+we\b|\bwe\s+[a-z]+", title)
+                or re.match(r"(We|Our|This|These|It|They|In this|To) [a-z]", title)  # 番号つきの箇条書きの項目
+                or not next_ok(num)):
             return None
         if cur["title"] == "_front" and not re.match(r"(?i)introduction|overview|motivation|background", title):
             return None  # 1 ページ目の所属・脚注を見出しと誤認しない
@@ -297,6 +352,11 @@ def pdf_to_struct(pdf_path: str) -> dict:
         lines = [ln.strip() for ln in txt.splitlines() if ln.strip()]
         whole = heading_of(one)
         h = whole or (heading_of(lines[0]) if len(lines) > 1 else None)
+        rest_from = 1
+        # 節番号と見出しが別の行になっている（"1" の次の行に "Introduction"。ACL の PDF に多い）
+        if not h and len(lines) > 2 and re.fullmatch(r"\d{1,2}(\.\d{1,2}){0,2}\.?", lines[0]):
+            h = heading_of(lines[0].rstrip(".") + " " + lines[1])
+            rest_from = 2
         if h:
             num, title = h
             if title.lower().startswith("references"):
@@ -306,7 +366,7 @@ def pdf_to_struct(pdf_path: str) -> dict:
             sections.append(cur)
             cur = {"num": num, "title": title, "paras": []}
             if not whole:  # 見出しと本文が 1 つのブロックに入っている
-                add_para(re.sub(r"\s+", " ", " ".join(lines[1:])).strip())
+                add_para(re.sub(r"\s+", " ", " ".join(lines[rest_from:])).strip())
             continue
         # "Abstract" が段落の先頭に付いている場合
         if one.startswith("Abstract") and cur["title"] == "_front" and len(one.split()) > 30:
@@ -330,7 +390,7 @@ def cmd_fetch(a):
         for p in papers:
             p.setdefault("venue", meta["venue"])
         rng = random.Random(a.seed + fi)
-        for dec, n in (("oral", a.oral), ("highlight", a.highlight), ("spotlight", a.spotlight)):
+        for dec, n in (("oral", a.oral), ("highlight", a.highlight), ("spotlight", a.spotlight), ("award", a.award)):
             pool = [p for p in papers if p["decision"] == dec]
             if n == "all":
                 chosen += pool
@@ -405,7 +465,7 @@ def words(s: str) -> list[str]:
 CANON = [  # 上から順に照合する
     ("abstract", r"^abstract"),
     ("acknowledgments", r"^acknowledg"),
-    ("impact", r"impact statement|broader impact|societal impact|ethics statement"),
+    ("impact", r"impact statement|broader impact|societal impact|ethics statement|ethical (considerations|statement)|^ethics$"),
     ("introduction", r"^introduction"),
     ("related", r"related work|background|prior work|literature"),
     ("preliminaries", r"preliminar|problem (formulation|setup|statement|definition)|notation"),
@@ -548,7 +608,9 @@ def summarize(xs):
 # PDF の 1 ページ目の脚注（会議名・ライセンス）が段落に混ざったものを消す
 FOOTER_RE = re.compile(
     r"\d*\s*Proceedings of the \d+\s*(st|nd|rd|th)? International Conference on Machine Learning[^.]*\.?"
-    r"|PMLR \d+, \d{4}\.?|Copyright \d{4} by the author\(s\)\.?|Correspondence to:[^.]*\.?", re.I)
+    r"|PMLR \d+, \d{4}\.?|Copyright \d{4} by the author\(s\)\.?|Correspondence to:[^.]*\.?"
+    r"|Proceedings of the \d+\s*(st|nd|rd|th)? Annual Meeting of the Association for Computational Linguistics[^©]*©\s*\d{4} Association for Computational Linguistics"
+    r"|©\s*\d{4} Association for Computational Linguistics", re.I)
 
 
 def scrub(p: str) -> str:
@@ -810,7 +872,7 @@ def log_odds(top_docs, rest_docs, min_count=15, k=40):
 def cmd_abstracts(a):
     vs = [VENUES[x] for x in a.venue]
     v = {"name": " + ".join(x["name"] for x in vs), "top": vs[0]["top"]}
-    rows = [r for x in vs for r in load_miniconf(x) if r["abstract"]]
+    rows = [r for x in vs for r in load_venue(x) if r["abstract"]]
     if a.exclude_title_prefix:  # 例：ICML の Position 論文（"Position: …"）は要旨の型が違うので比較から外す
         rows = [r for r in rows if not r["title"].lower().startswith(a.exclude_title_prefix.lower())]
     top = [r for r in rows if r["decision"] in v["top"]]
@@ -958,6 +1020,16 @@ def cmd_check(a):
         hits = re.findall(pat, body, re.I)
         if hits:
             flags.append(f"- {msg}：{len(hits)} 回（例：{hits[0] if isinstance(hits[0], str) else hits[0][0]}）")
+    # 検定・区間の無い "significant(ly)"（統計の裏づけが無いなら substantially か数値で書く）
+    sig = re.findall(r"\bsignificant(?:ly)?\b", body, re.I)
+    if sig and not re.search(r"\bp\s*[<=≤]|p-value|confidence interval|\bCI\b|t-test|bootstrap|Wilcoxon|Mann-Whitney"
+                             r"|chi-squared|χ2|ANOVA|permutation test|McNemar|statistical(?:ly)? significan", body, re.I):
+        flags.append(f"- 検定・区間の記述が無いのに「significant(ly)」を {len(sig)} 回使っている。検定を書くか、substantially・数値に言い換える")
+    # コーパスのほぼ全論文にある節（ACL の Limitations、ICML の Impact Statement）が無い
+    for sec, lab_ in (("limitations", "Limitations"), ("impact", "Impact Statement / Ethics")):
+        ref = st.get("section_words", {}).get(sec)
+        if full and ref and ref["n"] / st["n_papers"] >= 0.8 and sec not in m["sections"]:
+            flags.append(f"- {lab_} の節が無い（コーパスでは {round(100 * ref['n'] / st['n_papers'])}% が持つ。学会の規定で必須かどうかを profile.md で確かめる）")
     long_s = [s for s in m["sentences"] if len(words(s)) > 45]
     if long_s:
         flags.append(f"- 45 語を超える文：{len(long_s)} 文（最初の例：{long_s[0][:120]}…）")
@@ -1135,6 +1207,7 @@ def main():
     p.add_argument("--decisions", default=""); p.add_argument("-o", required=True); p.set_defaults(f=cmd_list)
     p = sp.add_parser("fetch"); p.add_argument("papers", nargs="+"); p.add_argument("--out", required=True)
     p.add_argument("--oral", default="all"); p.add_argument("--highlight", default="0"); p.add_argument("--spotlight", default="0")
+    p.add_argument("--award", default="0", help="受賞論文（ACL など、区分が award の学会）の本数。all で全部")
     p.add_argument("--seed", type=int, default=0); p.add_argument("--sleep", type=float, default=1.0)
     p.add_argument("--workers", type=int, default=4, help="同時に取得する本数（相手のサーバーに負担をかけないよう 4 程度まで）")
     p.add_argument("--keep-pdf", action="store_true"); p.set_defaults(f=cmd_fetch)
