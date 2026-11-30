@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: rewrite-english-intro-abstract
+expected_outcome: |
+  既存の英語の Abstract と Introduction を、ICCV の最高評価論文の型（課題の根拠 → 鍵となる観察 → 手法 → 結果 → 貢献）に沿って書き直す。
+  手法名・数値はそのまま残し、誇張（"novel" の多用、"by a large margin"、根拠のない "the first"）や空疎な語（utilize, crucial など）を直し、変更点と理由を notes に書く。
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: ja-memo-to-full-paper
+expected_outcome: |
+  日本語の研究メモから、ICCV の最高評価論文の型に沿った英語の論文本文（Abstract, Introduction（貢献の箇条書きつき）, Related Work, Method, Experiments, Conclusion（限界つき））を LaTeX で書く。
+  数値はメモにあるものだけを使い、メモに無い比較数値や文献は \TODO で残す。事実の台帳・物語の設計・TODO 一覧を含む notes を別ファイルで渡す。
+context:
+  scaffold_script: place-files.sh
