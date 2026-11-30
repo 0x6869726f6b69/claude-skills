@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: icml-memo-with-theorem
+expected_outcome: |
+  日本語の研究メモから、ICML の最高評価論文の型に沿った英語の本文を LaTeX で書く。著者・年の引用（\citep / \citet）、略さない相互参照（\cref で Figure / Table / Section）、
+  仮定つきの定理と直観・平易な読み・付録への証明の送り、範囲を限定した主張、seed とばらつき、不利な結果（クリーン時のわずかな低下）、限界、番号なしの Impact Statement を含む。
+  メモに無い数値・文献・定理の主張（タイトさ、非対称ノイズへの拡張など）を足さない。
+context:
+  scaffold_script: place-files.sh

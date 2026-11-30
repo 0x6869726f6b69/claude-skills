@@ -115,28 +115,28 @@
   },
   "introduction": {
    "n": 124,
-   "mean": 649.49,
+   "mean": 640.25,
    "median": 637.0,
    "p10": 487.6,
    "p25": 557.75,
-   "p75": 725.0,
-   "p90": 811.7
+   "p75": 722.0,
+   "p90": 809.5
   },
   "related": {
-   "n": 115,
-   "mean": 479.01,
-   "median": 428,
-   "p10": 321.4,
-   "p25": 370.5,
-   "p75": 538.0,
-   "p90": 646.0
+   "n": 117,
+   "mean": 482.37,
+   "median": 429,
+   "p10": 319.0,
+   "p25": 370,
+   "p75": 538,
+   "p90": 673.2
   },
   "method": {
    "n": 125,
-   "mean": 1584.11,
+   "mean": 1582.47,
    "median": 1512,
    "p10": 962.0,
-   "p25": 1205,
+   "p25": 1196,
    "p75": 1822,
    "p90": 2235.0
   },
@@ -198,26 +198,26 @@
   },
   "introduction": {
    "n": 124,
-   "mean": 15.47,
-   "median": 15.32,
+   "mean": 15.3,
+   "median": 15.21,
    "p10": 10.94,
-   "p25": 12.72,
-   "p75": 17.68,
-   "p90": 20.08
+   "p25": 12.71,
+   "p75": 17.5,
+   "p90": 19.72
   },
   "related": {
-   "n": 115,
-   "mean": 11.46,
+   "n": 117,
+   "mean": 11.49,
    "median": 10.34,
-   "p10": 7.74,
-   "p25": 8.87,
-   "p75": 12.64,
-   "p90": 15.73
+   "p10": 7.7,
+   "p25": 8.75,
+   "p75": 12.98,
+   "p90": 16.06
   },
   "method": {
    "n": 125,
-   "mean": 37.49,
-   "median": 35.94,
+   "mean": 37.45,
+   "median": 35.92,
    "p10": 24.06,
    "p25": 30.92,
    "p75": 43.84,
@@ -280,17 +280,17 @@
    "p90": 33.0
   },
   "introduction": {
-   "n": 3564,
-   "mean": 22.6,
-   "median": 21.0,
+   "n": 3517,
+   "mean": 22.57,
+   "median": 21,
    "p10": 12.0,
-   "p25": 16.0,
-   "p75": 28.0,
+   "p25": 16,
+   "p75": 28,
    "p90": 34.0
   },
   "related": {
-   "n": 2772,
-   "mean": 19.87,
+   "n": 2826,
+   "mean": 19.97,
    "median": 19.0,
    "p10": 10.0,
    "p25": 14.0,
@@ -298,13 +298,13 @@
    "p90": 31.0
   },
   "method": {
-   "n": 8001,
-   "mean": 24.75,
-   "median": 21,
-   "p10": 10,
-   "p25": 15,
-   "p75": 29,
-   "p90": 40
+   "n": 7994,
+   "mean": 24.74,
+   "median": 21.0,
+   "p10": 10.0,
+   "p25": 15.0,
+   "p75": 29.0,
+   "p90": 40.0
   },
   "experiments": {
    "n": 7141,
@@ -355,7 +355,7 @@
   },
   "introduction": {
    "n": 123,
-   "mean": 9.11,
+   "mean": 9.12,
    "median": 8.75,
    "p10": 6.24,
    "p25": 7.2,
@@ -363,12 +363,12 @@
    "p90": 12.62
   },
   "related": {
-   "n": 115,
-   "mean": 8.83,
-   "median": 7.7,
+   "n": 117,
+   "mean": 8.86,
+   "median": 7.78,
    "p10": 5.3,
    "p25": 6.53,
-   "p75": 8.59,
+   "p75": 8.65,
    "p90": 11.97
   },
   "method": {
@@ -434,20 +434,20 @@
    "p10": 19.43,
    "p25": 21.03,
    "p75": 24.58,
-   "p90": 26.57
+   "p90": 26.71
   },
   "related": {
-   "n": 115,
-   "mean": 20.14,
-   "median": 19.59,
-   "p10": 16.03,
-   "p25": 17.51,
-   "p75": 22.24,
-   "p90": 23.82
+   "n": 117,
+   "mean": 20.23,
+   "median": 19.67,
+   "p10": 16.05,
+   "p25": 17.57,
+   "p75": 22.39,
+   "p90": 24.1
   },
   "method": {
    "n": 125,
-   "mean": 25.41,
+   "mean": 25.4,
    "median": 23.9,
    "p10": 20.36,
    "p25": 21.68,
@@ -781,6 +781,56 @@
    "p75": 3.27,
    "p90": 4.29,
    "papers_pct": 97.6
+  },
+  "we propose": {
+   "n": 127,
+   "mean": 0.77,
+   "median": 0.66,
+   "p10": 0.0,
+   "p25": 0.26,
+   "p75": 1.17,
+   "p90": 1.45,
+   "papers_pct": 86.6
+  },
+  "achieves": {
+   "n": 127,
+   "mean": 1.57,
+   "median": 1.46,
+   "p10": 0.39,
+   "p25": 0.83,
+   "p75": 2.07,
+   "p90": 2.86,
+   "papers_pct": 94.5
+  },
+  "code link / code is available": {
+   "n": 127,
+   "mean": 0.27,
+   "median": 0.2,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.5,
+   "p90": 0.75,
+   "papers_pct": 50.4
+  },
+  "we prove / theorem": {
+   "n": 127,
+   "mean": 0.11,
+   "median": 0.0,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.0,
+   "p90": 0.26,
+   "papers_pct": 18.9
+  },
+  "surprisingly": {
+   "n": 127,
+   "mean": 0.03,
+   "median": 0.0,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.0,
+   "p90": 0.22,
+   "papers_pct": 11.8
   }
  },
  "section_short_long_pct": {
@@ -789,12 +839,12 @@
    "gt35": 7.1
   },
   "introduction": {
-   "lt12": 9.3,
+   "lt12": 9.2,
    "gt35": 8.4
   },
   "related": {
-   "lt12": 16.2,
-   "gt35": 4.5
+   "lt12": 16.0,
+   "gt35": 4.6
   },
   "method": {
    "lt12": 13.8,
@@ -1051,19 +1101,19 @@
    127
   ],
   [
-   "we",
-   127
-  ],
-  [
    "the",
    127
   ],
   [
-   "for",
-   126
+   "we",
+   127
   ],
   [
    "this",
+   126
+  ],
+  [
+   "for",
    126
   ],
   [
@@ -1139,11 +1189,11 @@
    67
   ],
   [
-   "therefore",
+   "then",
    67
   ],
   [
-   "then",
+   "therefore",
    67
   ],
   [
@@ -1203,11 +1253,11 @@
    51
   ],
   [
-   "here",
+   "existing",
    50
   ],
   [
-   "existing",
+   "here",
    50
   ],
   [
@@ -1255,11 +1305,11 @@
    42
   ],
   [
-   "second",
+   "some",
    41
   ],
   [
-   "some",
+   "second",
    41
   ],
   [
@@ -1405,11 +1455,11 @@
    47
   ],
   [
-   "we conduct",
+   "this approach",
    46
   ],
   [
-   "this approach",
+   "we conduct",
    46
   ],
   [
@@ -1429,11 +1479,11 @@
    43
   ],
   [
-   "on the",
+   "for a",
    42
   ],
   [
-   "for a",
+   "on the",
    42
   ],
   [
@@ -1449,11 +1499,11 @@
    40
   ],
   [
-   "compared to",
+   "extensive experiments",
    39
   ],
   [
-   "extensive experiments",
+   "compared to",
    39
   ],
   [
@@ -1465,11 +1515,11 @@
    38
   ],
   [
-   "however, this",
+   "in particular",
    37
   ],
   [
-   "in particular",
+   "however, this",
    37
   ],
   [
@@ -1517,15 +1567,15 @@
    32
   ],
   [
-   "we train",
-   31
-  ],
-  [
    "during training",
    31
   ],
   [
    "to overcome",
+   31
+  ],
+  [
+   "we train",
    31
   ],
   [
@@ -1565,19 +1615,19 @@
    26
   ],
   [
-   "we adopt",
-   26
-  ],
-  [
    "here, we",
    26
   ],
   [
-   "we observe",
-   25
+   "we adopt",
+   26
   ],
   [
    "while the",
+   25
+  ],
+  [
+   "we observe",
    25
   ],
   [
@@ -1949,11 +1999,11 @@
     11
    ],
    [
-    "experiments show that",
+    "that our method",
     11
    ],
    [
-    "that our method",
+    "experiments show that",
     11
    ],
    [
@@ -2025,11 +2075,11 @@
     7
    ],
    [
-    "due to the",
+    "this , we",
     7
    ],
    [
-    "this , we",
+    "due to the",
     7
    ],
    [
@@ -2049,11 +2099,11 @@
     7
    ],
    [
-    "diffusion models have",
+    "we introduce the",
     7
    ],
    [
-    "we introduce the",
+    "diffusion models have",
     7
    ],
    [
@@ -2091,16 +2141,16 @@
     26
    ],
    [
-    "our contributions are",
-    26
-   ],
-   [
     "in this work",
     26
    ],
    [
-    "in this paper , we",
-    24
+    "our contributions are",
+    26
+   ],
+   [
+    "in this paper",
+    26
    ],
    [
     "to address these",
@@ -2117,6 +2167,10 @@
    [
     "specifically , we",
     24
+   ],
+   [
+    "in this paper , we",
+    23
    ],
    [
     "in this work , we",
@@ -2163,10 +2217,6 @@
     15
    ],
    [
-    "as well as",
-    15
-   ],
-   [
     "as a result",
     15
    ],
@@ -2183,15 +2233,19 @@
     14
    ],
    [
+    "as well as",
+    14
+   ],
+   [
     "however , these",
     14
    ],
    [
-    "the need for",
+    "the quality of",
     14
    ],
    [
-    "the quality of",
+    "the need for",
     14
    ],
    [
@@ -2255,10 +2309,6 @@
     11
    ],
    [
-    "however , the",
-    11
-   ],
-   [
     "emerged as a",
     11
    ],
@@ -2303,6 +2353,10 @@
     10
    ],
    [
+    "however , the",
+    10
+   ],
+   [
     "the first to",
     10
    ],
@@ -2339,11 +2393,11 @@
     10
    ],
    [
-    "the lack of",
+    "is crucial for",
     10
    ],
    [
-    "is crucial for",
+    "the lack of",
     10
    ],
    [
@@ -2367,19 +2421,19 @@
     9
    ],
    [
-    "to address these challenges",
-    9
-   ],
-   [
     "these challenges , we",
     9
    ],
    [
-    "we introduce a novel",
+    "to address these challenges",
     9
    ],
    [
     "as shown in figure",
+    9
+   ],
+   [
+    "we introduce a novel",
     9
    ],
    [
@@ -2423,10 +2477,6 @@
     9
    ],
    [
-    "focus on the",
-    9
-   ],
-   [
     "inspired by the",
     9
    ],
@@ -2443,11 +2493,11 @@
     9
    ],
    [
-    "summary , our main contributions are",
+    "in summary , our main contributions",
     8
    ],
    [
-    "in summary , our main contributions",
+    "summary , our main contributions are",
     8
    ],
    [
@@ -2475,11 +2525,11 @@
     8
    ],
    [
-    "computer vision and",
+    "due to their",
     8
    ],
    [
-    "due to their",
+    "computer vision and",
     8
    ],
    [
@@ -2511,6 +2561,10 @@
     8
    ],
    [
+    "focus on the",
+    8
+   ],
+   [
     "however , existing",
     8
    ],
@@ -2520,10 +2574,6 @@
    ],
    [
     "these methods are",
-    8
-   ],
-   [
-    "the problem of",
     8
    ],
    [
@@ -2548,10 +2598,6 @@
    ],
    [
     "the contributions of this",
-    7
-   ],
-   [
-    "we propose a new",
     7
    ],
    [
@@ -2591,11 +2637,11 @@
     7
    ],
    [
-    "of the scene",
+    "structure from motion",
     7
    ],
    [
-    "structure from motion",
+    "of the scene",
     7
    ],
    [
@@ -2603,11 +2649,11 @@
     7
    ],
    [
-    "applications , including",
+    "allows us to",
     7
    ],
    [
-    "allows us to",
+    "applications , including",
     7
    ],
    [
@@ -2615,11 +2661,11 @@
     7
    ],
    [
-    "methods rely on",
+    "the integration of",
     7
    ],
    [
-    "the integration of",
+    "methods rely on",
     7
    ],
    [
@@ -2627,11 +2673,11 @@
     7
    ],
    [
-    "our approach is",
+    "furthermore , our",
     7
    ],
    [
-    "furthermore , our",
+    "our approach is",
     7
    ],
    [
@@ -2665,6 +2711,10 @@
    [
     "moreover , we",
     7
+   ],
+   [
+    "extensive experiments demonstrate",
+    7
    ]
   ],
   "related": [
@@ -2685,16 +2735,16 @@
     17
    ],
    [
-    "in this work",
+    "in this paper",
     16
    ],
    [
-    "in this paper",
-    15
+    "to address this",
+    16
    ],
    [
-    "to address this",
-    15
+    "in this work",
+    16
    ],
    [
     "in this work , we",
@@ -2717,12 +2767,20 @@
     13
    ],
    [
+    "however , the",
+    13
+   ],
+   [
     "however , their",
     12
    ],
    [
     "et al proposed",
     12
+   ],
+   [
+    "in this paper , we",
+    11
    ],
    [
     "in contrast , our method",
@@ -2737,16 +2795,16 @@
     11
    ],
    [
+    "as well as",
+    11
+   ],
+   [
     "the quality of",
     11
    ],
    [
     "these methods are",
     11
-   ],
-   [
-    "in this paper , we",
-    10
    ],
    [
     "however , this",
@@ -2761,11 +2819,11 @@
     10
    ],
    [
-    "as well as",
-    10
+    "the development of",
+    9
    ],
    [
-    "the development of",
+    "et al introduced",
     9
    ],
    [
@@ -2797,11 +2855,15 @@
     8
    ],
    [
-    "et al introduced",
+    "by introducing a",
     8
    ],
    [
-    "by introducing a",
+    "in terms of",
+    8
+   ],
+   [
+    "a set of",
     8
    ],
    [
@@ -2810,6 +2872,10 @@
    ],
    [
     "models such as",
+    8
+   ],
+   [
+    "we propose a",
     8
    ],
    [
@@ -2829,7 +2895,7 @@
     7
    ],
    [
-    "the diffusion model",
+    "limited by the",
     7
    ],
    [
@@ -2837,15 +2903,15 @@
     7
    ],
    [
-    "limited by the",
-    7
-   ],
-   [
-    "they do not",
+    "the diffusion model",
     7
    ],
    [
     "line of work",
+    7
+   ],
+   [
+    "they do not",
     7
    ],
    [
@@ -2857,7 +2923,7 @@
     7
    ],
    [
-    "can be categorized",
+    "to estimate the",
     7
    ],
    [
@@ -2865,7 +2931,7 @@
     7
    ],
    [
-    "to estimate the",
+    "can be categorized",
     7
    ],
    [
@@ -2877,7 +2943,7 @@
     7
    ],
    [
-    "in terms of",
+    "to improve the",
     7
    ],
    [
@@ -2885,27 +2951,15 @@
     7
    ],
    [
-    "to improve the",
-    7
-   ],
-   [
-    "a set of",
-    7
-   ],
-   [
     "as shown in",
     7
    ],
    [
-    "we propose a",
+    "these methods rely",
     7
    ],
    [
     "the concept of",
-    7
-   ],
-   [
-    "these methods rely",
     7
    ],
    [
@@ -2991,11 +3045,11 @@
     30
    ],
    [
-    "we introduce a",
+    "we use a",
     29
    ],
    [
-    "we use a",
+    "we introduce a",
     29
    ],
    [
@@ -3047,11 +3101,11 @@
     24
    ],
    [
-    "the model to",
+    "specifically , the",
     24
    ],
    [
-    "specifically , the",
+    "the model to",
     24
    ],
    [
@@ -3151,15 +3205,15 @@
     18
    ],
    [
+    "we employ the",
+    18
+   ],
+   [
     "fig , we",
     18
    ],
    [
     "we define the",
-    18
-   ],
-   [
-    "we employ the",
     18
    ],
    [
@@ -3227,10 +3281,6 @@
     16
    ],
    [
-    "of our method",
-    16
-   ],
-   [
     "we aim to",
     16
    ],
@@ -3239,15 +3289,19 @@
     16
    ],
    [
+    "of our method",
+    16
+   ],
+   [
     "we propose to",
     16
    ],
    [
-    "then , the",
+    "in fig a",
     16
    ],
    [
-    "in fig a",
+    "then , the",
     16
    ],
    [
@@ -3279,15 +3333,15 @@
     15
    ],
    [
-    "in fig b",
-    15
-   ],
-   [
     "of the input",
     15
    ],
    [
     "is crucial for",
+    15
+   ],
+   [
+    "in fig b",
     15
    ],
    [
@@ -3339,7 +3393,7 @@
     14
    ],
    [
-    "here , we",
+    "to ensure that",
     14
    ],
    [
@@ -3347,15 +3401,15 @@
     14
    ],
    [
-    "to ensure that",
-    14
-   ],
-   [
-    "t is the",
+    "here , we",
     14
    ],
    [
     "sec , we",
+    14
+   ],
+   [
+    "t is the",
     14
    ],
    [
@@ -3387,11 +3441,11 @@
     13
    ],
    [
-    "additionally , we",
+    "can be obtained",
     13
    ],
    [
-    "can be obtained",
+    "additionally , we",
     13
    ],
    [
@@ -3411,15 +3465,23 @@
     13
    ],
    [
-    "with the highest",
-    13
-   ],
-   [
     "the quality of",
     13
    ],
    [
+    "with the highest",
+    13
+   ],
+   [
+    "the original image",
+    13
+   ],
+   [
     "k is the",
+    13
+   ],
+   [
+    "serves as a",
     13
    ],
    [
@@ -3428,14 +3490,6 @@
    ],
    [
     "the total loss",
-    13
-   ],
-   [
-    "serves as a",
-    13
-   ],
-   [
-    "the original image",
     13
    ],
    [
@@ -3487,11 +3541,11 @@
     13
    ],
    [
-    "are fed into",
+    "can be applied",
     13
    ],
    [
-    "can be applied",
+    "are fed into",
     13
    ],
    [
@@ -3673,11 +3727,11 @@
     24
    ],
    [
-    "to assess the",
+    "our method on",
     23
    ],
    [
-    "our method on",
+    "to assess the",
     23
    ],
    [
@@ -3705,11 +3759,11 @@
     21
    ],
    [
-    "evaluation , we",
+    "trained on the",
     21
    ],
    [
-    "trained on the",
+    "evaluation , we",
     21
    ],
    [
@@ -3769,11 +3823,11 @@
     18
    ],
    [
-    "in tab and",
+    "the importance of",
     18
    ],
    [
-    "the importance of",
+    "in tab and",
     18
    ],
    [
@@ -3829,11 +3883,11 @@
     17
    ],
    [
-    "we adopt the",
+    "method , we",
     17
    ],
    [
-    "method , we",
+    "we adopt the",
     17
    ],
    [
@@ -3845,11 +3899,11 @@
     17
    ],
    [
-    "is trained on",
+    "across all metrics",
     17
    ],
    [
-    "across all metrics",
+    "is trained on",
     17
    ],
    [
@@ -3897,19 +3951,19 @@
     15
    ],
    [
-    "results demonstrate that",
-    15
-   ],
-   [
     "we conduct a",
     15
    ],
    [
-    "shown in the",
+    "results demonstrate that",
     15
    ],
    [
     "this indicates that",
+    15
+   ],
+   [
+    "shown in the",
     15
    ],
    [
@@ -3941,6 +3995,10 @@
     14
    ],
    [
+    "dataset , which",
+    14
+   ],
+   [
     "the robustness of",
     14
    ],
@@ -3949,19 +4007,15 @@
     14
    ],
    [
-    "dataset , which",
-    14
-   ],
-   [
     "results indicate that",
     14
    ],
    [
-    "to measure the",
+    "to , and",
     14
    ],
    [
-    "to , and",
+    "to measure the",
     14
    ],
    [
@@ -4005,11 +4059,11 @@
     13
    ],
    [
-    "show that our",
+    "shown in figure",
     13
    ],
    [
-    "shown in figure",
+    "show that our",
     13
    ],
    [
@@ -4017,11 +4071,11 @@
     13
    ],
    [
-    "in fig and",
+    "results on the",
     13
    ],
    [
-    "results on the",
+    "in fig and",
     13
    ],
    [
@@ -4113,11 +4167,11 @@
     12
    ],
    [
-    "adamw optimizer with",
+    "demonstrate the effectiveness",
     12
    ],
    [
-    "demonstrate the effectiveness",
+    "adamw optimizer with",
     12
    ],
    [
@@ -4290,11 +4344,11 @@
     3
    ],
    [
-    "text-to-image t i diffusion",
+    "have achieved remarkable performance",
     3
    ],
    [
-    "have achieved remarkable performance",
+    "text-to-image t i diffusion",
     3
    ],
    [
@@ -4436,11 +4490,11 @@
     5
    ],
    [
-    "essential for",
+    "deep learning",
     5
    ],
    [
-    "deep learning",
+    "essential for",
     5
    ],
    [
@@ -4496,11 +4550,11 @@
     4
    ],
    [
-    "and robotics",
+    "for applications",
     4
    ],
    [
-    "for applications",
+    "and robotics",
     4
    ],
    [
@@ -4516,6 +4570,10 @@
     4
    ],
    [
+    "aspect of",
+    4
+   ],
+   [
     "machine learning",
     4
    ],
@@ -4524,15 +4582,11 @@
     4
    ],
    [
-    "aspect of",
+    "at the",
     4
    ],
    [
     "ranging from",
-    4
-   ],
-   [
-    "at the",
     4
    ],
    [
@@ -4554,15 +4608,15 @@
     6
    ],
    [
+    "computer vision",
+    6
+   ],
+   [
     "diffusion models",
     6
    ],
    [
     "from a",
-    5
-   ],
-   [
-    "computer vision",
     5
    ],
    [
@@ -4610,11 +4664,11 @@
     3
    ],
    [
-    "neural networks",
+    "point clouds",
     3
    ],
    [
-    "point clouds",
+    "neural networks",
     3
    ],
    [
@@ -4792,7 +4846,7 @@
     3
    ],
    [
-    "enhance the",
+    "that can",
     3
    ]
   ],
@@ -4854,11 +4908,11 @@
     5
    ],
    [
-    "our method on",
+    "we evaluate our",
     5
    ],
    [
-    "we evaluate our",
+    "our method on",
     5
    ],
    [
@@ -7871,12 +7925,661 @@
     "top_pct": 52.9,
     "rest_pct": 47.2,
     "z": 1.94
+   },
+   "we propose": {
+    "top_pct": 56.0,
+    "rest_pct": 61.1,
+    "z": -1.77
+   },
+   "achieves": {
+    "top_pct": 43.1,
+    "rest_pct": 47.6,
+    "z": -1.52
+   },
+   "code link / code is available": {
+    "top_pct": 10.7,
+    "rest_pct": 12.0,
+    "z": -0.68
+   },
+   "we prove / theorem": {
+    "top_pct": 2.1,
+    "rest_pct": 1.6,
+    "z": 0.78
+   },
+   "surprisingly": {
+    "top_pct": 1.2,
+    "rest_pct": 0.6,
+    "z": 1.32
    }
   }
  },
  "families": {
   "n_papers": 127,
   "families": {
+   "結果の主張": [
+    {
+     "variant": "outperform(s)",
+     "papers": 112,
+     "pct": 88.2,
+     "by_section": {
+      "experiments": 94,
+      "introduction": 40,
+      "abstract": 39,
+      "conclusion": 27
+     }
+    },
+    {
+     "variant": "demonstrate(s) the effectiveness",
+     "papers": 47,
+     "pct": 37.0,
+     "by_section": {
+      "experiments": 24,
+      "introduction": 13,
+      "abstract": 8,
+      "method": 7
+     }
+    },
+    {
+     "variant": "consistently (outperforms|improves)",
+     "papers": 38,
+     "pct": 29.9,
+     "by_section": {
+      "experiments": 30,
+      "method": 7,
+      "conclusion": 6,
+      "abstract": 4
+     }
+    },
+    {
+     "variant": "Extensive experiments (show|demonstrate)",
+     "papers": 36,
+     "pct": 28.3,
+     "by_section": {
+      "abstract": 26,
+      "introduction": 16,
+      "conclusion": 13,
+      "method": 1
+     }
+    },
+    {
+     "variant": "on par with / comparable to",
+     "papers": 31,
+     "pct": 24.4,
+     "by_section": {
+      "experiments": 18,
+      "method": 7,
+      "introduction": 4,
+      "ablation": 3
+     }
+    },
+    {
+     "variant": "achieve(s) state-of-the-art",
+     "papers": 28,
+     "pct": 22.0,
+     "by_section": {
+      "conclusion": 10,
+      "introduction": 10,
+      "abstract": 8,
+      "experiments": 7
+     }
+    },
+    {
+     "variant": "% (relative) improvement / reduction",
+     "papers": 20,
+     "pct": 15.7,
+     "by_section": {
+      "experiments": 17,
+      "introduction": 4,
+      "method": 2,
+      "abstract": 1
+     }
+    },
+    {
+     "variant": "by a (large|significant|clear|wide) margin",
+     "papers": 13,
+     "pct": 10.2,
+     "by_section": {
+      "experiments": 9,
+      "introduction": 3,
+      "abstract": 1
+     }
+    },
+    {
+     "variant": "N× faster / fewer",
+     "papers": 6,
+     "pct": 4.7,
+     "by_section": {
+      "experiments": 6,
+      "introduction": 2,
+      "abstract": 1,
+      "ablation": 1
+     }
+    }
+   ],
+   "図表の参照": [
+    {
+     "variant": "as shown in Fig.",
+     "papers": 103,
+     "pct": 81.1,
+     "by_section": {
+      "method": 82,
+      "experiments": 60,
+      "introduction": 52,
+      "related": 7
+     }
+    },
+    {
+     "variant": "as shown in Tab.",
+     "papers": 76,
+     "pct": 59.8,
+     "by_section": {
+      "experiments": 70,
+      "method": 8,
+      "introduction": 3,
+      "ablation": 2
+     }
+    },
+    {
+     "variant": "in the supplementary",
+     "papers": 70,
+     "pct": 55.1,
+     "by_section": {
+      "experiments": 56,
+      "method": 40,
+      "introduction": 6,
+      "conclusion": 4
+     }
+    },
+    {
+     "variant": "Fig. N shows / illustrates",
+     "papers": 65,
+     "pct": 51.2,
+     "by_section": {
+      "experiments": 50,
+      "method": 30,
+      "introduction": 5,
+      "ablation": 2
+     }
+    },
+    {
+     "variant": "Tab. N (shows|reports|summarizes)",
+     "papers": 65,
+     "pct": 51.2,
+     "by_section": {
+      "experiments": 55,
+      "method": 7,
+      "ablation": 2,
+      "preliminaries": 1
+     }
+    },
+    {
+     "variant": "(see Fig.)",
+     "papers": 29,
+     "pct": 22.8,
+     "by_section": {
+      "introduction": 16,
+      "method": 10,
+      "experiments": 7,
+      "related": 4
+     }
+    }
+   ],
+   "詳細化": [
+    {
+     "variant": "Specifically,",
+     "papers": 97,
+     "pct": 76.4,
+     "by_section": {
+      "method": 75,
+      "introduction": 42,
+      "experiments": 41,
+      "abstract": 15
+     }
+    },
+    {
+     "variant": "e.g.,",
+     "papers": 80,
+     "pct": 63.0,
+     "by_section": {
+      "method": 45,
+      "experiments": 40,
+      "introduction": 34,
+      "related": 16
+     }
+    },
+    {
+     "variant": "i.e.,",
+     "papers": 72,
+     "pct": 56.7,
+     "by_section": {
+      "method": 52,
+      "experiments": 32,
+      "introduction": 20,
+      "related": 10
+     }
+    },
+    {
+     "variant": "Note that",
+     "papers": 52,
+     "pct": 40.9,
+     "by_section": {
+      "method": 31,
+      "experiments": 24,
+      "ablation": 3,
+      "preliminaries": 3
+     }
+    },
+    {
+     "variant": "In particular,",
+     "papers": 38,
+     "pct": 29.9,
+     "by_section": {
+      "method": 19,
+      "experiments": 13,
+      "introduction": 8,
+      "related": 4
+     }
+    },
+    {
+     "variant": "Formally,",
+     "papers": 24,
+     "pct": 18.9,
+     "by_section": {
+      "method": 22,
+      "preliminaries": 1,
+      "ablation": 1
+     }
+    },
+    {
+     "variant": "In practice,",
+     "papers": 24,
+     "pct": 18.9,
+     "by_section": {
+      "method": 17,
+      "experiments": 6,
+      "preliminaries": 1,
+      "introduction": 1
+     }
+    },
+    {
+     "variant": "Concretely,",
+     "papers": 10,
+     "pct": 7.9,
+     "by_section": {
+      "method": 8,
+      "experiments": 1,
+      "abstract": 1,
+      "introduction": 1
+     }
+    },
+    {
+     "variant": "More specifically,",
+     "papers": 7,
+     "pct": 5.5,
+     "by_section": {
+      "method": 6,
+      "related": 1,
+      "introduction": 1
+     }
+    }
+   ],
+   "貢献の導入": [
+    {
+     "variant": "In summary, (our|we)",
+     "papers": 36,
+     "pct": 28.3,
+     "by_section": {
+      "introduction": 32,
+      "method": 6
+     }
+    },
+    {
+     "variant": "(Our|The) (main )?contributions are",
+     "papers": 32,
+     "pct": 25.2,
+     "by_section": {
+      "introduction": 31,
+      "method": 1
+     }
+    },
+    {
+     "variant": "contributions (are|can be) summarized as follows",
+     "papers": 22,
+     "pct": 17.3,
+     "by_section": {
+      "introduction": 19,
+      "method": 4
+     }
+    },
+    {
+     "variant": "threefold / three-fold",
+     "papers": 10,
+     "pct": 7.9,
+     "by_section": {
+      "introduction": 9,
+      "abstract": 2
+     }
+    },
+    {
+     "variant": "To summarize,",
+     "papers": 10,
+     "pct": 7.9,
+     "by_section": {
+      "introduction": 7,
+      "conclusion": 1,
+      "ablation": 1,
+      "method": 1
+     }
+    }
+   ],
+   "手法への橋渡し": [
+    {
+     "variant": "In contrast,",
+     "papers": 96,
+     "pct": 75.6,
+     "by_section": {
+      "experiments": 56,
+      "related": 48,
+      "method": 23,
+      "introduction": 19
+     }
+    },
+    {
+     "variant": "To address (this|these)",
+     "papers": 85,
+     "pct": 66.9,
+     "by_section": {
+      "method": 47,
+      "introduction": 44,
+      "abstract": 32,
+      "related": 19
+     }
+    },
+    {
+     "variant": "Unlike",
+     "papers": 69,
+     "pct": 54.3,
+     "by_section": {
+      "introduction": 32,
+      "method": 32,
+      "related": 16,
+      "experiments": 11
+     }
+    },
+    {
+     "variant": "To (tackle|overcome|mitigate|alleviate|bridge)",
+     "papers": 58,
+     "pct": 45.7,
+     "by_section": {
+      "method": 26,
+      "introduction": 21,
+      "abstract": 10,
+      "related": 10
+     }
+    },
+    {
+     "variant": "Inspired by",
+     "papers": 50,
+     "pct": 39.4,
+     "by_section": {
+      "method": 32,
+      "introduction": 10,
+      "related": 8,
+      "abstract": 4
+     }
+    },
+    {
+     "variant": "To this end,",
+     "papers": 44,
+     "pct": 34.6,
+     "by_section": {
+      "method": 25,
+      "introduction": 14,
+      "abstract": 6,
+      "related": 5
+     }
+    },
+    {
+     "variant": "Building (on|upon)",
+     "papers": 34,
+     "pct": 26.8,
+     "by_section": {
+      "introduction": 15,
+      "method": 9,
+      "related": 9,
+      "abstract": 7
+     }
+    },
+    {
+     "variant": "Instead,",
+     "papers": 29,
+     "pct": 22.8,
+     "by_section": {
+      "method": 14,
+      "related": 8,
+      "experiments": 5,
+      "introduction": 4
+     }
+    },
+    {
+     "variant": "Motivated by",
+     "papers": 18,
+     "pct": 14.2,
+     "by_section": {
+      "method": 9,
+      "introduction": 5,
+      "related": 4,
+      "abstract": 2
+     }
+    },
+    {
+     "variant": "Based on this (observation|insight)",
+     "papers": 6,
+     "pct": 4.7,
+     "by_section": {
+      "method": 4,
+      "introduction": 2,
+      "preliminaries": 1,
+      "experiments": 1
+     }
+    }
+   ],
+   "提案の導入": [
+    {
+     "variant": "In this paper, we",
+     "papers": 59,
+     "pct": 46.5,
+     "by_section": {
+      "conclusion": 29,
+      "abstract": 22,
+      "introduction": 20,
+      "related": 11
+     }
+    },
+    {
+     "variant": "In this work, we",
+     "papers": 54,
+     "pct": 42.5,
+     "by_section": {
+      "conclusion": 22,
+      "introduction": 20,
+      "related": 14,
+      "abstract": 11
+     }
+    },
+    {
+     "variant": "We propose",
+     "papers": 36,
+     "pct": 28.3,
+     "by_section": {
+      "abstract": 13,
+      "conclusion": 11,
+      "introduction": 11,
+      "method": 10
+     }
+    },
+    {
+     "variant": "We present",
+     "papers": 33,
+     "pct": 26.0,
+     "by_section": {
+      "abstract": 14,
+      "experiments": 10,
+      "conclusion": 5,
+      "method": 3
+     }
+    },
+    {
+     "variant": "Here, we",
+     "papers": 32,
+     "pct": 25.2,
+     "by_section": {
+      "method": 20,
+      "experiments": 10,
+      "related": 3,
+      "abstract": 2
+     }
+    },
+    {
+     "variant": "We introduce",
+     "papers": 23,
+     "pct": 18.1,
+     "by_section": {
+      "conclusion": 9,
+      "method": 6,
+      "abstract": 6,
+      "introduction": 5
+     }
+    },
+    {
+     "variant": "This paper (verb)",
+     "papers": 15,
+     "pct": 11.8,
+     "by_section": {
+      "conclusion": 7,
+      "introduction": 5,
+      "abstract": 4,
+      "ablation": 1
+     }
+    },
+    {
+     "variant": "we take a step",
+     "papers": 1,
+     "pct": 0.8,
+     "by_section": {
+      "abstract": 1
+     }
+    }
+   ],
+   "課題・gap": [
+    {
+     "variant": "rely (heavily) on",
+     "papers": 90,
+     "pct": 70.9,
+     "by_section": {
+      "related": 47,
+      "introduction": 41,
+      "method": 27,
+      "experiments": 21
+     }
+    },
+    {
+     "variant": "struggle(s) (to|with)",
+     "papers": 70,
+     "pct": 55.1,
+     "by_section": {
+      "experiments": 32,
+      "introduction": 27,
+      "abstract": 17,
+      "related": 15
+     }
+    },
+    {
+     "variant": "However, (these|existing|such|current) ...",
+     "papers": 68,
+     "pct": 53.5,
+     "by_section": {
+      "related": 41,
+      "introduction": 29,
+      "abstract": 22,
+      "method": 6
+     }
+    },
+    {
+     "variant": "fail(s) to",
+     "papers": 56,
+     "pct": 44.1,
+     "by_section": {
+      "experiments": 27,
+      "introduction": 19,
+      "method": 13,
+      "related": 11
+     }
+    },
+    {
+     "variant": "suffer(s) from",
+     "papers": 46,
+     "pct": 36.2,
+     "by_section": {
+      "experiments": 18,
+      "related": 14,
+      "introduction": 13,
+      "method": 7
+     }
+    },
+    {
+     "variant": "remain(s) (challenging|an open|unclear|underexplored)",
+     "papers": 36,
+     "pct": 28.3,
+     "by_section": {
+      "introduction": 13,
+      "abstract": 12,
+      "related": 11,
+      "method": 5
+     }
+    },
+    {
+     "variant": "(is|are) limited (to|by|in)",
+     "papers": 31,
+     "pct": 24.4,
+     "by_section": {
+      "related": 16,
+      "experiments": 5,
+      "abstract": 5,
+      "method": 3
+     }
+    },
+    {
+     "variant": "(largely) overlooked / unexplored",
+     "papers": 30,
+     "pct": 23.6,
+     "by_section": {
+      "introduction": 15,
+      "related": 13,
+      "method": 6,
+      "abstract": 6
+     }
+    },
+    {
+     "variant": "a key challenge / bottleneck",
+     "papers": 10,
+     "pct": 7.9,
+     "by_section": {
+      "introduction": 3,
+      "experiments": 2,
+      "method": 2,
+      "abstract": 2
+     }
+    },
+    {
+     "variant": "it is unclear (whether|how)",
+     "papers": 2,
+     "pct": 1.6,
+     "by_section": {
+      "method": 2
+     }
+    }
+   ],
    "洞察・観察": [
     {
      "variant": "We observe that",
@@ -7990,630 +8693,6 @@
      "by_section": {
       "method": 3,
       "introduction": 1
-     }
-    }
-   ],
-   "図表の参照": [
-    {
-     "variant": "as shown in Fig.",
-     "papers": 103,
-     "pct": 81.1,
-     "by_section": {
-      "method": 82,
-      "experiments": 60,
-      "introduction": 52,
-      "related": 7
-     }
-    },
-    {
-     "variant": "as shown in Tab.",
-     "papers": 76,
-     "pct": 59.8,
-     "by_section": {
-      "experiments": 70,
-      "method": 8,
-      "introduction": 3,
-      "ablation": 2
-     }
-    },
-    {
-     "variant": "in the supplementary",
-     "papers": 70,
-     "pct": 55.1,
-     "by_section": {
-      "experiments": 56,
-      "method": 40,
-      "introduction": 6,
-      "conclusion": 4
-     }
-    },
-    {
-     "variant": "Fig. N shows / illustrates",
-     "papers": 65,
-     "pct": 51.2,
-     "by_section": {
-      "experiments": 50,
-      "method": 30,
-      "introduction": 5,
-      "ablation": 2
-     }
-    },
-    {
-     "variant": "Tab. N (shows|reports|summarizes)",
-     "papers": 65,
-     "pct": 51.2,
-     "by_section": {
-      "experiments": 55,
-      "method": 7,
-      "ablation": 2,
-      "preliminaries": 1
-     }
-    },
-    {
-     "variant": "(see Fig.)",
-     "papers": 29,
-     "pct": 22.8,
-     "by_section": {
-      "introduction": 16,
-      "method": 10,
-      "experiments": 7,
-      "related": 3
-     }
-    }
-   ],
-   "手法への橋渡し": [
-    {
-     "variant": "In contrast,",
-     "papers": 96,
-     "pct": 75.6,
-     "by_section": {
-      "experiments": 56,
-      "related": 47,
-      "method": 23,
-      "introduction": 20
-     }
-    },
-    {
-     "variant": "To address (this|these)",
-     "papers": 85,
-     "pct": 66.9,
-     "by_section": {
-      "method": 47,
-      "introduction": 44,
-      "abstract": 32,
-      "related": 18
-     }
-    },
-    {
-     "variant": "Unlike",
-     "papers": 69,
-     "pct": 54.3,
-     "by_section": {
-      "method": 32,
-      "introduction": 32,
-      "related": 16,
-      "experiments": 11
-     }
-    },
-    {
-     "variant": "To (tackle|overcome|mitigate|alleviate|bridge)",
-     "papers": 58,
-     "pct": 45.7,
-     "by_section": {
-      "method": 26,
-      "introduction": 22,
-      "abstract": 10,
-      "related": 9
-     }
-    },
-    {
-     "variant": "Inspired by",
-     "papers": 50,
-     "pct": 39.4,
-     "by_section": {
-      "method": 32,
-      "introduction": 10,
-      "related": 8,
-      "abstract": 4
-     }
-    },
-    {
-     "variant": "To this end,",
-     "papers": 44,
-     "pct": 34.6,
-     "by_section": {
-      "method": 25,
-      "introduction": 14,
-      "abstract": 6,
-      "related": 5
-     }
-    },
-    {
-     "variant": "Building (on|upon)",
-     "papers": 34,
-     "pct": 26.8,
-     "by_section": {
-      "introduction": 15,
-      "method": 9,
-      "related": 9,
-      "abstract": 7
-     }
-    },
-    {
-     "variant": "Instead,",
-     "papers": 29,
-     "pct": 22.8,
-     "by_section": {
-      "method": 14,
-      "related": 8,
-      "experiments": 5,
-      "introduction": 4
-     }
-    },
-    {
-     "variant": "Motivated by",
-     "papers": 18,
-     "pct": 14.2,
-     "by_section": {
-      "method": 9,
-      "introduction": 5,
-      "related": 4,
-      "abstract": 2
-     }
-    },
-    {
-     "variant": "Based on this (observation|insight)",
-     "papers": 6,
-     "pct": 4.7,
-     "by_section": {
-      "method": 4,
-      "introduction": 2,
-      "preliminaries": 1,
-      "experiments": 1
-     }
-    }
-   ],
-   "詳細化": [
-    {
-     "variant": "Specifically,",
-     "papers": 97,
-     "pct": 76.4,
-     "by_section": {
-      "method": 75,
-      "introduction": 43,
-      "experiments": 41,
-      "abstract": 15
-     }
-    },
-    {
-     "variant": "e.g.,",
-     "papers": 80,
-     "pct": 63.0,
-     "by_section": {
-      "method": 45,
-      "experiments": 40,
-      "introduction": 35,
-      "related": 14
-     }
-    },
-    {
-     "variant": "i.e.,",
-     "papers": 72,
-     "pct": 56.7,
-     "by_section": {
-      "method": 52,
-      "experiments": 32,
-      "introduction": 21,
-      "related": 9
-     }
-    },
-    {
-     "variant": "Note that",
-     "papers": 52,
-     "pct": 40.9,
-     "by_section": {
-      "method": 31,
-      "experiments": 24,
-      "ablation": 3,
-      "preliminaries": 3
-     }
-    },
-    {
-     "variant": "In particular,",
-     "papers": 38,
-     "pct": 29.9,
-     "by_section": {
-      "method": 19,
-      "experiments": 13,
-      "introduction": 8,
-      "related": 4
-     }
-    },
-    {
-     "variant": "Formally,",
-     "papers": 24,
-     "pct": 18.9,
-     "by_section": {
-      "method": 22,
-      "preliminaries": 1,
-      "ablation": 1
-     }
-    },
-    {
-     "variant": "In practice,",
-     "papers": 24,
-     "pct": 18.9,
-     "by_section": {
-      "method": 17,
-      "experiments": 6,
-      "preliminaries": 1,
-      "introduction": 1
-     }
-    },
-    {
-     "variant": "Concretely,",
-     "papers": 10,
-     "pct": 7.9,
-     "by_section": {
-      "method": 8,
-      "experiments": 1,
-      "introduction": 1,
-      "abstract": 1
-     }
-    },
-    {
-     "variant": "More specifically,",
-     "papers": 7,
-     "pct": 5.5,
-     "by_section": {
-      "method": 6,
-      "related": 1,
-      "introduction": 1
-     }
-    }
-   ],
-   "貢献の導入": [
-    {
-     "variant": "In summary, (our|we)",
-     "papers": 36,
-     "pct": 28.3,
-     "by_section": {
-      "introduction": 32,
-      "method": 6
-     }
-    },
-    {
-     "variant": "(Our|The) (main )?contributions are",
-     "papers": 32,
-     "pct": 25.2,
-     "by_section": {
-      "introduction": 31,
-      "method": 1
-     }
-    },
-    {
-     "variant": "contributions (are|can be) summarized as follows",
-     "papers": 22,
-     "pct": 17.3,
-     "by_section": {
-      "introduction": 19,
-      "method": 4
-     }
-    },
-    {
-     "variant": "threefold / three-fold",
-     "papers": 10,
-     "pct": 7.9,
-     "by_section": {
-      "introduction": 9,
-      "abstract": 2
-     }
-    },
-    {
-     "variant": "To summarize,",
-     "papers": 10,
-     "pct": 7.9,
-     "by_section": {
-      "introduction": 7,
-      "conclusion": 1,
-      "ablation": 1,
-      "method": 1
-     }
-    }
-   ],
-   "結果の主張": [
-    {
-     "variant": "outperform(s)",
-     "papers": 112,
-     "pct": 88.2,
-     "by_section": {
-      "experiments": 94,
-      "introduction": 40,
-      "abstract": 39,
-      "conclusion": 27
-     }
-    },
-    {
-     "variant": "demonstrate(s) the effectiveness",
-     "papers": 47,
-     "pct": 37.0,
-     "by_section": {
-      "experiments": 24,
-      "introduction": 13,
-      "abstract": 8,
-      "method": 7
-     }
-    },
-    {
-     "variant": "consistently (outperforms|improves)",
-     "papers": 38,
-     "pct": 29.9,
-     "by_section": {
-      "experiments": 30,
-      "method": 7,
-      "conclusion": 6,
-      "abstract": 4
-     }
-    },
-    {
-     "variant": "Extensive experiments (show|demonstrate)",
-     "papers": 36,
-     "pct": 28.3,
-     "by_section": {
-      "abstract": 26,
-      "introduction": 16,
-      "conclusion": 13,
-      "method": 1
-     }
-    },
-    {
-     "variant": "on par with / comparable to",
-     "papers": 31,
-     "pct": 24.4,
-     "by_section": {
-      "experiments": 18,
-      "method": 7,
-      "introduction": 4,
-      "ablation": 3
-     }
-    },
-    {
-     "variant": "achieve(s) state-of-the-art",
-     "papers": 28,
-     "pct": 22.0,
-     "by_section": {
-      "conclusion": 10,
-      "introduction": 10,
-      "abstract": 8,
-      "experiments": 7
-     }
-    },
-    {
-     "variant": "% (relative) improvement / reduction",
-     "papers": 20,
-     "pct": 15.7,
-     "by_section": {
-      "experiments": 17,
-      "introduction": 4,
-      "method": 2,
-      "abstract": 1
-     }
-    },
-    {
-     "variant": "by a (large|significant|clear|wide) margin",
-     "papers": 13,
-     "pct": 10.2,
-     "by_section": {
-      "experiments": 9,
-      "introduction": 3,
-      "abstract": 1
-     }
-    },
-    {
-     "variant": "N× faster / fewer",
-     "papers": 6,
-     "pct": 4.7,
-     "by_section": {
-      "experiments": 6,
-      "introduction": 2,
-      "abstract": 1,
-      "ablation": 1
-     }
-    }
-   ],
-   "課題・gap": [
-    {
-     "variant": "rely (heavily) on",
-     "papers": 90,
-     "pct": 70.9,
-     "by_section": {
-      "related": 47,
-      "introduction": 41,
-      "method": 27,
-      "experiments": 21
-     }
-    },
-    {
-     "variant": "struggle(s) (to|with)",
-     "papers": 70,
-     "pct": 55.1,
-     "by_section": {
-      "experiments": 32,
-      "introduction": 27,
-      "abstract": 17,
-      "related": 14
-     }
-    },
-    {
-     "variant": "However, (these|existing|such|current) ...",
-     "papers": 68,
-     "pct": 53.5,
-     "by_section": {
-      "related": 41,
-      "introduction": 29,
-      "abstract": 22,
-      "method": 6
-     }
-    },
-    {
-     "variant": "fail(s) to",
-     "papers": 56,
-     "pct": 44.1,
-     "by_section": {
-      "experiments": 27,
-      "introduction": 19,
-      "method": 13,
-      "related": 11
-     }
-    },
-    {
-     "variant": "suffer(s) from",
-     "papers": 46,
-     "pct": 36.2,
-     "by_section": {
-      "experiments": 18,
-      "related": 14,
-      "introduction": 13,
-      "method": 7
-     }
-    },
-    {
-     "variant": "remain(s) (challenging|an open|unclear|underexplored)",
-     "papers": 36,
-     "pct": 28.3,
-     "by_section": {
-      "introduction": 13,
-      "abstract": 12,
-      "related": 11,
-      "method": 5
-     }
-    },
-    {
-     "variant": "(is|are) limited (to|by|in)",
-     "papers": 31,
-     "pct": 24.4,
-     "by_section": {
-      "related": 16,
-      "experiments": 5,
-      "abstract": 5,
-      "method": 3
-     }
-    },
-    {
-     "variant": "(largely) overlooked / unexplored",
-     "papers": 30,
-     "pct": 23.6,
-     "by_section": {
-      "introduction": 15,
-      "related": 13,
-      "method": 6,
-      "abstract": 6
-     }
-    },
-    {
-     "variant": "a key challenge / bottleneck",
-     "papers": 10,
-     "pct": 7.9,
-     "by_section": {
-      "introduction": 3,
-      "experiments": 2,
-      "method": 2,
-      "abstract": 2
-     }
-    },
-    {
-     "variant": "it is unclear (whether|how)",
-     "papers": 2,
-     "pct": 1.6,
-     "by_section": {
-      "method": 2
-     }
-    }
-   ],
-   "提案の導入": [
-    {
-     "variant": "In this paper, we",
-     "papers": 59,
-     "pct": 46.5,
-     "by_section": {
-      "conclusion": 29,
-      "abstract": 22,
-      "introduction": 21,
-      "related": 10
-     }
-    },
-    {
-     "variant": "In this work, we",
-     "papers": 54,
-     "pct": 42.5,
-     "by_section": {
-      "conclusion": 22,
-      "introduction": 20,
-      "related": 14,
-      "abstract": 11
-     }
-    },
-    {
-     "variant": "We propose",
-     "papers": 36,
-     "pct": 28.3,
-     "by_section": {
-      "abstract": 13,
-      "conclusion": 11,
-      "introduction": 11,
-      "method": 10
-     }
-    },
-    {
-     "variant": "We present",
-     "papers": 33,
-     "pct": 26.0,
-     "by_section": {
-      "abstract": 14,
-      "experiments": 10,
-      "conclusion": 5,
-      "method": 3
-     }
-    },
-    {
-     "variant": "Here, we",
-     "papers": 32,
-     "pct": 25.2,
-     "by_section": {
-      "method": 20,
-      "experiments": 10,
-      "related": 3,
-      "abstract": 2
-     }
-    },
-    {
-     "variant": "We introduce",
-     "papers": 23,
-     "pct": 18.1,
-     "by_section": {
-      "conclusion": 9,
-      "method": 6,
-      "abstract": 6,
-      "introduction": 5
-     }
-    },
-    {
-     "variant": "This paper (verb)",
-     "papers": 15,
-     "pct": 11.8,
-     "by_section": {
-      "conclusion": 7,
-      "introduction": 5,
-      "abstract": 4,
-      "ablation": 1
-     }
-    },
-    {
-     "variant": "we take a step",
-     "papers": 1,
-     "pct": 0.8,
-     "by_section": {
-      "abstract": 1
      }
     }
    ],
@@ -8753,11 +8832,11 @@
     2
    ],
    [
-    "training",
+    "results",
     2
    ],
    [
-    "results",
+    "training",
     2
    ],
    [
@@ -8801,15 +8880,11 @@
     2
    ],
    [
+    "mask annealing via active-area loss",
+    1
+   ],
+   [
     "mask estimation",
-    1
-   ],
-   [
-    "content-based conditional operations",
-    1
-   ],
-   [
-    "optional mask annealing",
     1
    ],
    [
@@ -8817,15 +8892,7 @@
     1
    ],
    [
-    "aim architectural variants",
-    1
-   ],
-   [
-    "overall architecture",
-    1
-   ],
-   [
-    "mask annealing via active-area loss",
+    "content-based conditional operations",
     1
    ],
    [
@@ -8833,27 +8900,19 @@
     1
    ],
    [
+    "aim architectural variants",
+    1
+   ],
+   [
+    "optional mask annealing",
+    1
+   ],
+   [
+    "overall architecture",
+    1
+   ],
+   [
     "model guidance and attribution methods",
-    1
-   ],
-   [
-    "comparison and discussion",
-    1
-   ],
-   [
-    "video outpainting",
-    1
-   ],
-   [
-    "video-to-video generation",
-    1
-   ],
-   [
-    "ablation on video conditioning techniques",
-    1
-   ],
-   [
-    "evaluation set",
     1
    ],
    [
@@ -8865,7 +8924,27 @@
     1
    ],
    [
+    "comparison and discussion",
+    1
+   ],
+   [
+    "video-to-video generation",
+    1
+   ],
+   [
+    "evaluation set",
+    1
+   ],
+   [
     "view dimension conditioning",
+    1
+   ],
+   [
+    "ablation on video conditioning techniques",
+    1
+   ],
+   [
+    "video outpainting",
     1
    ],
    [
@@ -8873,19 +8952,7 @@
     1
    ],
    [
-    "experimental design",
-    1
-   ],
-   [
     "rigid-body dynamics",
-    1
-   ],
-   [
-    "proof sketch",
-    1
-   ],
-   [
-    "data simulation",
     1
    ],
    [
@@ -8893,7 +8960,15 @@
     1
    ],
    [
-    "results with imagenet",
+    "proof sketch",
+    1
+   ],
+   [
+    "experimental design",
+    1
+   ],
+   [
+    "data simulation",
     1
    ],
    [
@@ -8901,11 +8976,15 @@
     1
    ],
    [
-    "results with vision transformers",
+    "general knowledge distillation",
     1
    ],
    [
-    "general knowledge distillation",
+    "model architectures",
+    1
+   ],
+   [
+    "results with imagenet",
     1
    ],
    [
@@ -8913,7 +8992,7 @@
     1
    ],
    [
-    "model architectures",
+    "results with vision transformers",
     1
    ],
    [
@@ -8925,11 +9004,11 @@
     1
    ],
    [
-    "motion from blur",
+    "obtaining depth and flows",
     1
    ],
    [
-    "obtaining depth and flows",
+    "motion from blur",
     1
    ],
    [

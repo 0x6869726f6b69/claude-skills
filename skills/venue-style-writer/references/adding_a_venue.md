@@ -28,11 +28,17 @@ ICCV のプロファイルを作ったのと同じ手順で、ほかの学会の
 ```
 
 - `miniconf`：公式バーチャルサイト（ICCV / CVPR / NeurIPS / ICML / ICLR は同じ仕組み）のページ `.../virtual/<year>/papers.html` のソースに出てくる `orals-posters.json`。各論文の `decision`（oral / highlight / spotlight / poster）が入っている。**URL は推測で書かず、ページのソースで確かめる。**
-- `pdf_from`：
+- `pdf_from`（実装済みのもの）：
   - `cvf`：CVF Open Access の一覧ページとタイトルで照合（ICCV・CVPR）。
-  - `openreview`：NeurIPS / ICML / ICLR は JSON の `paper_url`（OpenReview の forum id）から `https://openreview.net/pdf?id=<id>` を作る。**OpenReview がボット判定をかけてきたら回避しない**。代わりに arXiv 版（タイトル検索）か、ユーザーに PDF を用意してもらう。この分岐はまだ `corpus.py` に実装していないので、追加するときに `cmd_list` に書き足す。
+  - `pmlr`：PMLR の巻のページ（`https://proceedings.mlr.press/v<番号>/`）とタイトルで照合（ICML。2025 は v267、2026 は v306）。PDF の実体は GitHub の mlresearch にある。
+- まだ実装していないもの：
+  - NeurIPS / ICLR は PMLR に載らない。JSON の `paper_url`（OpenReview の forum id）から PDF を引くか、NeurIPS は proceedings.neurips.cc を照合する。**OpenReview がボット判定をかけてきたら回避しない**。代わりに arXiv 版（タイトル検索）か、ユーザーに PDF を用意してもらう。
   - ECCV（ECVA）と ACL（ACL Anthology）は miniconf JSON が無い。公式の一覧ページ（ecva.net の papers.php、aclanthology.org の会議ページ）と公式プログラムの区分を照合するアダプタを書く。
-- `decision` の名前が学会で違うので、最初に `collections.Counter` で中身を確かめてから `top` を決める。
+- `decision` の名前が学会・年度で違うので、最初に `collections.Counter` で中身を確かめる。
+  - `decision_map` で区分名をそろえる（例：ICML 2025 の `accept (spotlight poster)` → `spotlight`、2026 の `accept (regular)` → `poster`）。
+  - **decision に Oral が無く、Oral の発表枠（`eventtype == "Oral"`）で決まる年** がある（ICML 2026）。そのときは `oral_event: True`。
+  - 要旨が orals-posters JSON に無い年は、同じページにある `…-abstracts.json`（`{id: 要旨}`）を `abstracts` に指定する（ICML 2026）。
+- 複数年を合わせるときは、`list` を年ごとに実行し、`fetch` に一覧を並べて渡す（年ごとに同じ本数を抽出する）。`abstracts` も `--venue icml2025 icml2026` のように並べられる。
 
 ## 2. 取得してテキスト化する（`fetch`）
 
