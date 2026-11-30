@@ -1,0 +1,1071 @@
+#!/usr/bin/env python
+"""venue-style-writer: 学会ごとの「最高評価論文コーパス」を作り、文体の統計を取り、原稿と比べる。
+
+サブコマンド
+  list      公式の miniconf JSON（Oral / Highlight などの decision つき）から論文一覧を作る
+  fetch     一覧の PDF を取得して本文テキストに変換する（既定では PDF は変換後に消す）
+  stats     本文テキストから文体の統計（節構成・文長・語彙・定型句）を集計する
+  abstracts 全採択論文の要旨で、最高評価（Oral / Highlight）とそれ以外を比べる
+  check     手元の原稿（.tex / .md / .txt）を学会の統計と比べ、外れている点を挙げる
+  search    取得済みコーパスで言い回しの使用例を探す（言い回しの確認用。まとめて写さない）
+
+例（ICCV 2025）
+  python corpus.py list --venue iccv2025 -o work/papers.json
+  python corpus.py fetch work/papers.json --out work/corpus --oral all --highlight 64 --seed 0
+  python corpus.py stats work/corpus -o work/stats.json
+  python corpus.py abstracts --venue iccv2025 -o work/abstract_stats.json
+  python corpus.py check draft.tex --stats <skill_dir>/references/venues/iccv/stats.json
+
+必要なもの：Python 3.9+、PyMuPDF（fetch のみ）、curl かネット接続。
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import html
+import json
+import math
+import os
+import random
+import re
+import statistics
+import sys
+import time
+import unicodedata
+import urllib.request
+from pathlib import Path
+
+UA = "Mozilla/5.0 (compatible; venue-style-writer/1.0)"
+
+# ---------------------------------------------------------------------------
+# 学会の登録。新しい学会を足すときはここに 1 行足す（references/adding_a_venue.md を参照）。
+#   miniconf : 公式バーチャルサイトの orals-posters JSON（decision に oral / highlight / spotlight など）
+#   index    : PDF の場所を引くための一覧ページ（CVF Open Access など）
+#   pdf_from : "cvf"（index のタイトル照合）| "openreview"（JSON の paper_url / OpenReview id）
+# ---------------------------------------------------------------------------
+VENUES = {
+    "iccv2025": {
+        "name": "ICCV 2025",
+        "miniconf": "https://iccv.thecvf.com/static/virtual/data/iccv-2025-orals-posters.json",
+        "index": "https://openaccess.thecvf.com/ICCV2025?day=all",
+        "pdf_from": "cvf",
+        "top": ["oral", "highlight"],
+        "verified": "2026-11-30",
+    },
+}
+
+
+def fetch_bytes(url: str, retries: int = 3, timeout: int = 120) -> bytes:
+    last = None
+    for i in range(retries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(2 * (i + 1))
+    raise RuntimeError(f"取得できませんでした: {url} ({last})")
+
+
+def norm_title(s: str) -> str:
+    s = unicodedata.normalize("NFKD", html.unescape(s)).lower()
+    return re.sub(r"[^a-z0-9]", "", s)
+
+
+def load_miniconf(venue: dict) -> list[dict]:
+    data = json.loads(fetch_bytes(venue["miniconf"]).decode("utf-8"))
+    items = data["results"] if isinstance(data, dict) else data
+    out, seen = [], set()
+    for it in items:
+        dec = (it.get("decision") or "").strip().lower()
+        key = norm_title(it.get("name", ""))
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        out.append({
+            "title": html.unescape(it.get("name", "")).strip(),
+            "decision": dec,
+            "abstract": (it.get("abstract") or "").strip(),
+            "session": it.get("session"),
+            "paper_url": it.get("paper_url") or "",
+        })
+    return out
+
+
+# ---------------------------------------------------------------------------
+# list
+# ---------------------------------------------------------------------------
+def cmd_list(a):
+    v = VENUES[a.venue]
+    rows = load_miniconf(v)
+    decisions = set(a.decisions.split(",")) if a.decisions else set(v["top"])
+    if v["pdf_from"] == "cvf":
+        idx = fetch_bytes(v["index"]).decode("utf-8", "ignore")
+        ents = re.findall(r'<dt class="ptitle"><br><a href="([^"]+)">(.*?)</a></dt>', idx, re.S)
+        base = re.match(r"https?://[^/]+", v["index"]).group(0)
+        table = {norm_title(t): base + h for h, t in ents}
+        for r in rows:
+            h = table.get(norm_title(r["title"]))
+            r["html"] = h or ""
+            r["pdf"] = h.replace("/html/", "/papers/").replace(".html", ".pdf") if h else ""
+    sel = [r for r in rows if r["decision"] in decisions]
+    missing = [r["title"] for r in sel if not r.get("pdf")]
+    sel = [r for r in sel if r.get("pdf")]
+    Path(a.o).parent.mkdir(parents=True, exist_ok=True)
+    json.dump({"venue": v["name"], "decisions": sorted(decisions), "papers": sel},
+              open(a.o, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    c = collections.Counter(r["decision"] for r in sel)
+    print(f"{v['name']}: {dict(c)}（PDF が見つからない {len(missing)} 件）→ {a.o}")
+    for t in missing:
+        print("  見つからない:", t)
+
+
+# ---------------------------------------------------------------------------
+# PDF → テキスト
+# ---------------------------------------------------------------------------
+LIG = {"\ufb01": "fi", "\ufb02": "fl", "\ufb00": "ff", "\ufb03": "ffi", "\ufb04": "ffl",
+       "\u2019": "'", "\u2018": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": " - ",
+       "\u00a0": " ", "\u2212": "-"}
+
+HEAD_RE = re.compile(r"^(?:(\d{1,2}(?:\.\d{1,2}){0,2})\.?\s+)([A-Z][^\n]{1,90})$")
+UNNUM_HEADS = {"abstract", "references", "acknowledgments", "acknowledgements", "acknowledgment",
+               "acknowledgement", "appendix", "supplementary material"}
+
+
+def clean(s: str) -> str:
+    for k, v in LIG.items():
+        s = s.replace(k, v)
+    s = re.sub(r"(\w)-\n(\w)", r"\1\2", s)  # 行末ハイフンの結合
+    s = re.sub(r"[ \t]*\n[ \t]*", "\n", s)
+    return s
+
+
+def looks_like_prose(t: str) -> bool:
+    words = re.findall(r"[A-Za-z]{2,}", t)
+    if len(words) < 6:
+        return False
+    toks = t.split()
+    num = sum(bool(re.fullmatch(r"[\d.,%±()\-+×x/]+", w)) for w in toks)
+    return num / max(len(toks), 1) < 0.3
+
+
+BOILER = re.compile(
+    r"Open Access version, provided by the Computer Vision Foundation|identical to the accepted version|"
+    r"^\W?\d?\s*(Equal contribution|Corresponding author|Project lead|Work done (during|while))|"
+    r"@[a-z0-9\-]+\.[a-z]{2,}|^(https?://|www\.)\S+$", re.I)
+
+
+def is_boilerplate(t: str) -> bool:
+    if BOILER.search(t):
+        return True
+    if len(t.split()) < 30 and re.match(
+            r"^[\d∗*†‡§]+\s?[A-Z].{0,80}(University|Universit|Institute|Lab|Laboratory|Inc\b|Research|College|School|Academy|Center|Centre|Company|Ltd|GmbH|Corporation)", t):
+        return True  # 所属の脚注
+    if re.match(r"^\([a-h]\)\s", t) and len(t.split()) < 40:
+        return True  # 小図のキャプション
+    return False
+
+
+def pdf_to_struct(pdf_path: str) -> dict:
+    import fitz  # PyMuPDF
+
+    doc = fitz.open(pdf_path)
+    blocks_all = []
+    for pno, page in enumerate(doc):
+        W = page.rect.width
+        bl = [b for b in page.get_text("blocks") if b[6] == 0]
+        items = []
+        for x0, y0, x1, y1, txt, *_ in bl:
+            txt = clean(txt).strip()
+            if not txt:
+                continue
+            wide = (x1 - x0) > 0.6 * W
+            col = 0 if wide else (0 if (x0 + x1) / 2 < W / 2 else 1)
+            items.append((pno, col, y0, x0, txt, wide))
+        # 2 段組：ページ上部の横長ブロック → 左段 → 右段 → ページ下部の横長ブロック
+        items.sort(key=lambda t: (t[0], 0 if (t[5] and t[2] < 0.25 * page.rect.height) else 1 + t[1] if not t[5] else 3, t[2], t[3]))
+        blocks_all.extend(items)
+    doc.close()
+
+    sections, captions = [], []
+    cur = {"num": "", "title": "_front", "paras": []}
+    last = (0,)
+
+    def next_ok(num: str) -> bool:
+        """節番号は前の見出しの「次」でなければならない（数式番号などの誤検出を防ぐ）。"""
+        t = tuple(int(x) for x in num.split("."))
+        if t[0] in (last[0] + 1, last[0] + 2) and all(x == 1 for x in t[1:]):
+            return True
+        if t[0] == last[0] and len(t) >= 2:
+            lp = last + (0,) * (len(t) - len(last))
+            return t[:-1] == lp[:len(t) - 1] and t[-1] == lp[len(t) - 1] + 1
+        if len(t) == 2 and t[0] == last[0] and len(last) == 3:
+            return t[1] == last[1] + 1
+        return False
+
+    def heading_of(line: str):
+        """見出しなら (節番号, 見出し) を返す。"""
+        line = line.strip()
+        if not line or len(line.split()) > 12:
+            return None
+        if line.lower().rstrip(".") in UNNUM_HEADS:
+            return ("", line.rstrip("."))
+        m = HEAD_RE.match(line)
+        if not m:
+            return None
+        num, title = m.group(1), m.group(2).strip()
+        if (re.search(r"\(\d+\)$|[=<>≤≥∑]", line) or not re.match(r"[A-Z][A-Za-z0-9(\-]", title)
+                or re.search(r"\d{3,}", title) or line.endswith((",", ";"))
+                or re.search(r",\s+we\b|\bwe\s+[a-z]+", title) or not next_ok(num)):
+            return None
+        if cur["title"] == "_front" and not re.match(r"(?i)introduction|overview|motivation|background", title):
+            return None  # 1 ページ目の所属・脚注を見出しと誤認しない
+        return (num, title)
+
+    def add_para(one: str):
+        if not one or is_boilerplate(one) or not looks_like_prose(one):
+            return
+        # 段・ページをまたいで切れた段落はつなげる
+        if cur["paras"] and not re.search(r"[.!?:]\"?$", cur["paras"][-1]) and re.match(r"^[a-z(\[]", one):
+            cur["paras"][-1] += " " + one
+        else:
+            cur["paras"].append(one)
+
+    for pno, col, y, x, txt, wide in blocks_all:
+        one = re.sub(r"\s+", " ", txt).strip()
+        if re.match(r"^(Figure|Fig\.|Table|Tab\.)\s*\d+[.:]", one):
+            captions.append({"page": pno + 1, "text": one})
+            continue
+        lines = [ln.strip() for ln in txt.splitlines() if ln.strip()]
+        whole = heading_of(one)
+        h = whole or (heading_of(lines[0]) if len(lines) > 1 else None)
+        if h:
+            num, title = h
+            if title.lower().startswith("references"):
+                break
+            if num:
+                last = tuple(int(v) for v in num.split("."))
+            sections.append(cur)
+            cur = {"num": num, "title": title, "paras": []}
+            if not whole:  # 見出しと本文が 1 つのブロックに入っている
+                add_para(re.sub(r"\s+", " ", " ".join(lines[1:])).strip())
+            continue
+        # "Abstract" が段落の先頭に付いている場合
+        if one.startswith("Abstract") and cur["title"] == "_front" and len(one.split()) > 30:
+            sections.append(cur)
+            cur = {"num": "", "title": "Abstract", "paras": []}
+            add_para(one[len("Abstract"):].strip(" .:-"))
+            continue
+        add_para(one)
+    sections.append(cur)
+    sections = [s for s in sections if s["paras"] or s["title"] != "_front"]
+    return {"sections": sections, "captions": captions}
+
+
+def cmd_fetch(a):
+    meta = json.load(open(a.papers, encoding="utf-8"))
+    papers = meta["papers"]
+    rng = random.Random(a.seed)
+    chosen = []
+    for dec, n in (("oral", a.oral), ("highlight", a.highlight), ("spotlight", a.spotlight)):
+        pool = [p for p in papers if p["decision"] == dec]
+        if n == "all":
+            chosen += pool
+        elif int(n) > 0:
+            chosen += rng.sample(pool, min(int(n), len(pool)))
+    out = Path(a.out)
+    (out / "pdf").mkdir(parents=True, exist_ok=True)
+    (out / "json").mkdir(parents=True, exist_ok=True)
+
+    def one(p):
+        pid = Path(p["pdf"]).stem.replace("_paper", "")
+        jpath = out / "json" / f"{pid}.json"
+        if not jpath.exists():
+            pdf = out / "pdf" / f"{pid}.pdf"
+            for attempt in range(2):
+                if not pdf.exists() or attempt:
+                    tmp = pdf.with_suffix(".part")
+                    tmp.write_bytes(fetch_bytes(p["pdf"]))
+                    tmp.replace(pdf)
+                    time.sleep(a.sleep)
+                try:
+                    st = pdf_to_struct(str(pdf))
+                    break
+                except Exception:  # noqa: BLE001  壊れた PDF は取り直す
+                    if attempt:
+                        raise
+            st.update({"id": pid, "title": p["title"], "decision": p["decision"],
+                       "abstract_official": p.get("abstract", ""), "pdf": p["pdf"]})
+            json.dump(st, open(jpath, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            if not a.keep_pdf:
+                pdf.unlink(missing_ok=True)
+        return {"id": pid, "title": p["title"], "decision": p["decision"], "pdf": p["pdf"]}
+
+    from concurrent.futures import ThreadPoolExecutor
+    manifest = []
+    with ThreadPoolExecutor(max_workers=max(1, a.workers)) as ex:
+        for i, m in enumerate(ex.map(one, chosen), 1):
+            manifest.append(m)
+            print(f"[{i}/{len(chosen)}] {m['decision']:9s} {m['title'][:70]}", flush=True)
+    json.dump({"venue": meta["venue"], "seed": a.seed, "papers": manifest},
+              open(out / "manifest.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"完了：{len(manifest)} 本 → {out}")
+
+
+# ---------------------------------------------------------------------------
+# 文分割と語彙の指標
+# ---------------------------------------------------------------------------
+ABBR = ["e.g.", "i.e.", "et al.", "Fig.", "Figs.", "Eq.", "Eqs.", "Sec.", "Secs.", "Tab.", "vs.", "etc.",
+        "cf.", "w.r.t.", "resp.", "approx.", "No.", "Ref.", "Refs.", "Alg.", "Def.", "Thm.", "Prop.", "Appx.", "Supp."]
+
+
+def split_sentences(text: str) -> list[str]:
+    t = text
+    for i, ab in enumerate(ABBR):
+        t = t.replace(ab, ab.replace(".", f"\u0000{i}\u0000"))
+    t = re.sub(r"(\d)\.(\d)", "\\1\u0001\\2", t)
+    # 箇条書きの項目は、句点が無くても別の文として扱う
+    parts = [q for seg in re.split(r"\s*[•●▪◦]\s*", t) for q in re.split(r"(?<=[.!?])\s+(?=[A-Z\[\(\"'])", seg)]
+    out = []
+    for p in parts:
+        p = re.sub(r"\u0000\d+\u0000", ".", p).replace("\u0001", ".").strip()
+        if len(re.findall(r"[A-Za-z]+", p)) >= 3:
+            out.append(p)
+    return out
+
+
+def words(s: str) -> list[str]:
+    return re.findall(r"[A-Za-z][A-Za-z\-']*", s)
+
+
+CANON = [  # 上から順に照合する
+    ("abstract", r"^abstract"),
+    ("acknowledgments", r"^acknowledg"),
+    ("introduction", r"^introduction"),
+    ("related", r"related work|background|prior work|literature"),
+    ("preliminaries", r"preliminar|problem (formulation|setup|statement|definition)|notation"),
+    ("conclusion", r"conclusion|concluding|summary"),
+    ("limitations", r"limitation|failure|broader impact"),
+    ("experiments", r"experiment|evaluation|results|benchmark|implementation detail|setup"),
+    ("ablation", r"ablation|analysis|discussion|study|insight"),
+    ("method", r"method|approach|framework|our model|proposed|architecture|pipeline|formulation"),
+]
+
+
+def canon_section(title: str) -> str:
+    t = title.lower()
+    for name, pat in CANON:
+        if re.search(pat, t):
+            return name
+    return "other"
+
+
+def canon_sections(titles: list[str]) -> list[str]:
+    """大節の見出しの並びから節の種類を決める。手法名だけの見出し（"RayZer" など）は位置で決める：
+    序論・関連研究の後で実験より前なら手法、実験の後で結論より前なら分析。"""
+    labs = [canon_section(t) for t in titles]
+    first_exp = next((i for i, l in enumerate(labs) if l == "experiments"), len(labs))
+    for i, l in enumerate(labs):
+        if l == "other":
+            labs[i] = "method" if i < first_exp else "ablation"
+    return labs
+
+
+HEDGES = ["may", "might", "could", "likely", "possibly", "potentially", "suggest", "suggests", "appear", "appears",
+          "seem", "seems", "arguably", "presumably", "to some extent", "in part"]
+BOOSTERS = ["significantly", "substantially", "remarkably", "dramatically", "clearly", "consistently", "notably",
+            "considerably", "greatly", "drastically", "largely", "vastly", "markedly", "superior", "state-of-the-art",
+            "first", "novel", "unprecedented", "effectively", "efficiently", "robust"]
+CONNECTIVES = ["However,", "Moreover,", "Furthermore,", "Additionally,", "In addition,", "Specifically,", "Concretely,",
+               "In contrast,", "Notably,", "Importantly,", "Therefore,", "Thus,", "Hence,", "Consequently,", "As a result,",
+               "To this end,", "To address", "Instead,", "Meanwhile,", "Nevertheless,", "Nonetheless,", "In particular,",
+               "Overall,", "Finally,", "First,", "Second,", "Third,", "Inspired by", "Unlike", "Despite", "While",
+               "Although", "Interestingly,", "Surprisingly,", "Intuitively,", "Formally,", "In practice,", "In summary,",
+               "In this paper,", "In this work,", "Recently,", "Recent", "Given", "With", "By"]
+WATCH = {
+    "we propose": r"\bwe propose\b", "we present": r"\bwe present\b", "we introduce": r"\bwe introduce\b",
+    "in this paper": r"\bin this paper\b", "in this work": r"\bin this work\b", "to this end": r"\bto this end\b",
+    "our key insight": r"\bkey (insight|idea|observation)\b", "we observe": r"\bwe (observe|find|found|notice)\b",
+    "simple yet effective": r"\bsimple (yet|but) effective\b", "state-of-the-art": r"state-of-the-art|\bSOTA\b",
+    "novel": r"\bnovel\b", "first": r"\b(the )?first\b", "training-free": r"\btraining-free\b",
+    "plug-and-play": r"\bplug-and-play\b", "zero-shot": r"\bzero-shot\b", "scalab": r"\bscalab",
+    "code release": r"code (and [a-z ]+ )?(is|are|will be) (publicly )?(available|released)|project page",
+    "contributions": r"\bcontributions?\b", "in summary": r"\bin summary\b",
+    "limitation": r"\blimitation", "future work": r"\bfuture (work|research|direction)",
+    "Fig.": r"\bFig\.\s*\d", "Figure": r"\bFigure\s*\d", "Tab.": r"\bTab\.\s*\d", "Table": r"\bTable\s*\d",
+    "Sec.": r"\bSec\.\s*\d", "Section": r"\bSection\s*\d", "Eq.": r"\bEq\.\s*\(?\d", "Equation": r"\bEquation\s*\(?\d",
+}
+# 語の選び方の指標（本文の 1,000 語あたりの頻度と、要旨での使用率を「最高評価 vs それ以外」で比べる）
+LEXICON = {
+    "utilize / employ": r"\b(utiliz|utilis|employ)\w*",
+    "crucial / pivotal / vital": r"\b(crucial|pivotal|vital)\b",
+    "intricate / nuanced": r"\b(intricate|nuanced)\b",
+    "paradigm": r"\bparadigms?\b",
+    "framework": r"\bframeworks?\b",
+    "module": r"\bmodules?\b",
+    "mechanism": r"\bmechanisms?\b",
+    "strategy": r"\bstrateg(y|ies)\b",
+    "enhance": r"\benhanc\w*",
+    "Specifically,": r"\bSpecifically,",
+    "extensive experiments": r"\bextensive experiment",
+    "superiority": r"\bsuperiority\b",
+    "demonstrate the effectiveness": r"\bdemonstrat\w* the (effectiveness|efficacy|superiority)",
+    "to the best of our knowledge": r"to the best of our knowledge",
+    "novel": r"\bnovel\b",
+    "state-of-the-art / SOTA": r"state-of-the-art|state of the art|\bSOTA\b",
+    "significantly": r"\bsignificantly\b",
+    "seamless(ly)": r"\bseamless",
+    "remarkable": r"\bremarkabl",
+    "delve": r"\bdelv(e|es|ing)\b",
+    "very / quite / really": r"\b(very|quite|really)\b",
+    "in order to": r"\bin order to\b",
+    "However,": r"\bHowever,",
+    "we present": r"\bwe present\b",
+    "we show (that)": r"\bwe show\b",
+    "we derive / derived": r"\b(we derive|derived?)\b",
+    "fundamental": r"\bfundamental",
+    "in-depth / thorough": r"\b(in-depth|thorough)\b",
+    "approach": r"\bapproach(es)?\b",
+}
+PASSIVE = re.compile(r"\b(is|are|was|were|be|been|being)\s+(\w+ly\s+)?\w+(ed|en)\b", re.I)
+
+
+def ngram_docfreq(docs: list[list[str]], nmin=3, nmax=6, min_df=5):
+    df = collections.Counter()
+    for sents in docs:
+        seen = set()
+        for s in sents:
+            toks = [w.lower() for w in re.findall(r"[A-Za-z][A-Za-z\-']*|[,;:]", s)]
+            for n in range(nmin, nmax + 1):
+                for i in range(len(toks) - n + 1):
+                    g = toks[i:i + n]
+                    if g[0] in ",;:" or g[-1] in ",;:":
+                        continue
+                    seen.add(" ".join(g))
+        df.update(seen)
+    items = [(g, c) for g, c in df.items() if c >= min_df]
+    # 長い句に吸収される短い句を落とす（同じ件数なら長い方を残す）
+    items.sort(key=lambda t: (-len(t[0].split()), -t[1]))
+    kept = []
+    for g, c in items:
+        if any(g in k and abs(c - kc) <= max(1, 0.1 * c) for k, kc in kept):
+            continue
+        kept.append((g, c))
+    STOP = {"the", "of", "and", "to", "a", "in", "is", "for", "on", "with", "that", "as", "by", "we", "are", "this", "be"}
+    kept = [(g, c) for g, c in kept if sum(w not in STOP for w in g.split()) >= 1]
+    kept.sort(key=lambda t: -t[1])
+    return kept
+
+
+def pct(xs, q):
+    if not xs:
+        return None
+    xs = sorted(xs)
+    k = (len(xs) - 1) * q
+    f, c = math.floor(k), math.ceil(k)
+    return xs[f] if f == c else xs[f] + (xs[c] - xs[f]) * (k - f)
+
+
+def summarize(xs):
+    xs = [x for x in xs if x is not None]
+    if not xs:
+        return {}
+    return {"n": len(xs), "mean": round(statistics.mean(xs), 2), "median": round(pct(xs, .5), 2),
+            "p10": round(pct(xs, .1), 2), "p25": round(pct(xs, .25), 2), "p75": round(pct(xs, .75), 2),
+            "p90": round(pct(xs, .9), 2)}
+
+
+ACK_RE = re.compile(r"^(Acknowledg\w*\.?|This (work|research|project|study) (was|is|has been) (partially |partly |in part )?(supported|funded|sponsored))", re.I)
+
+
+def label_sections(sections: list[dict]) -> list[tuple[dict, str]]:
+    """各節（小節を含む）に、属する大節の種類を付ける。謝辞と _front は除く。"""
+    body = [s for s in sections if s["title"] != "_front"]
+    tops = [s for s in body if s["num"].count(".") == 0 and canon_section(s["title"]) not in ("abstract", "acknowledgments")]
+    labs = dict(zip(map(id, tops), canon_sections([s["title"] for s in tops])))
+    out, cur = [], "other"
+    for s in body:
+        c = canon_section(s["title"])
+        if s["num"].count(".") == 0:
+            cur = c if c in ("abstract", "acknowledgments") else labs[id(s)]
+        if cur != "acknowledgments":
+            out.append((s, cur))
+    return out
+
+
+def paper_metrics(sections: list[dict]) -> dict:
+    labeled = label_sections(sections)
+    heads = [{"num": s["num"], "title": s["title"], "canon": lab} for s, lab in labeled if s["title"] != "Abstract"]
+    by2 = collections.defaultdict(list)
+    for s, lab in labeled:
+        by2[lab].extend(p for p in s["paras"] if not ACK_RE.match(p))
+    m = {"headings": heads, "sections": {}}
+    allsent = []
+    for sec, paras in by2.items():
+        text = " ".join(paras)
+        sents = split_sentences(text)
+        lens = [len(words(x)) for x in sents]
+        allsent += sents
+        m["sections"][sec] = {"words": sum(lens), "sentences": len(sents), "paragraphs": len(paras),
+                              "sent_len": lens}
+    body = " ".join(allsent)
+    nw = max(len(words(body)), 1)
+    m["words"] = nw
+    m["we_per_1k"] = round(1000 * len(re.findall(r"\b[Ww]e\b", body)) / nw, 2)
+    m["our_per_1k"] = round(1000 * len(re.findall(r"\b[Oo]ur\b", body)) / nw, 2)
+    m["passive_per_1k"] = round(1000 * len(PASSIVE.findall(body)) / nw, 2)
+    low = body.lower()
+    m["hedge_per_1k"] = round(1000 * sum(len(re.findall(rf"\b{re.escape(h)}\b", low)) for h in HEDGES) / nw, 2)
+    m["booster_per_1k"] = round(1000 * sum(len(re.findall(rf"\b{re.escape(h)}\b", low)) for h in BOOSTERS) / nw, 2)
+    m["watch"] = {k: len(re.findall(p, body, re.I if k not in ("Fig.", "Figure", "Tab.", "Table", "Sec.", "Section", "Eq.", "Equation") else 0)) for k, p in WATCH.items()}
+    m["connectives"] = {c: sum(s.startswith(c) for s in allsent) for c in CONNECTIVES}
+    m["sentences"] = allsent
+    m["by_section_sentences"] = {k: split_sentences(" ".join(v)) for k, v in by2.items()}
+    return m
+
+
+def intro_features(paras: list[str]) -> dict:
+    text = " ".join(paras)
+    bullets = len(re.findall(r"(^|\s)[•●▪◦]\s", text))
+    contrib = re.search(r"(our|main|key) contributions?|contributions (are|of this|can be)|in summary, (we|our)|to summarize", text, re.I)
+    return {"paragraphs": len(paras), "bullets": bullets, "has_contrib_statement": bool(contrib),
+            "mentions_fig1": bool(re.search(r"\b(Fig\.|Figure)\s*1\b", text))}
+
+
+def cmd_stats(a):
+    corp = Path(a.corpus)
+    files = sorted((corp / "json").glob("*.json"))
+    per = []
+    sec_sent_len = collections.defaultdict(list)
+    sec_words = collections.defaultdict(list)
+    sec_share = collections.defaultdict(list)
+    sec_sd = collections.defaultdict(list)
+    docs_by_sec = collections.defaultdict(list)
+    first_sent_by_sec = collections.defaultdict(list)
+    heads_counter = collections.Counter()
+    order_counter = collections.Counter()
+    starters = collections.Counter()
+    starters2 = collections.Counter()
+    conn_df = collections.Counter()
+    watch_df = collections.Counter()
+    watch_tot = collections.Counter()
+    cap_lens, cap_first = [], collections.Counter()
+    intro = []
+    n_fig1_page1 = 0
+    lex_rates = collections.defaultdict(list)
+    sec_mean_len = collections.defaultdict(list)
+    for f in files:
+        d = json.load(open(f, encoding="utf-8"))
+        m = paper_metrics(d["sections"])
+        if m["words"] < 1500:  # 抽出に失敗したものは除く
+            print("  抽出が短いので除外:", d["title"][:60], m["words"], file=sys.stderr)
+            continue
+        tot = sum(v["words"] for v in m["sections"].values()) or 1
+        for sec, v in m["sections"].items():
+            sec_sent_len[sec] += v["sent_len"]
+            sec_words[sec].append(v["words"])
+            sec_share[sec].append(100 * v["words"] / tot)
+            if len(v["sent_len"]) >= 5:
+                sec_sd[sec].append(statistics.pstdev(v["sent_len"]))
+        for sec, ss in m["by_section_sentences"].items():
+            docs_by_sec[sec].append(ss)
+        order = []
+        for h in m["headings"]:
+            if h["num"] and "." not in h["num"]:
+                heads_counter[h["title"].strip().rstrip(".")] += 1
+                order.append(h["canon"])
+        order_counter[" > ".join(dict.fromkeys(order))] += 1
+        seen_s, seen_s2 = set(), set()
+        for s in m["sentences"]:
+            w = s.split()
+            if w:
+                seen_s.add(w[0].strip(",").lower())
+                if len(w) > 1:
+                    seen_s2.add((w[0] + " " + w[1]).strip(",").lower())
+        starters.update(seen_s)
+        starters2.update(seen_s2)
+        for c, k in m["connectives"].items():
+            if k:
+                conn_df[c] += 1
+        for k, v in m["watch"].items():
+            if v:
+                watch_df[k] += 1
+            watch_tot[k] += v
+        for c in d.get("captions", []):
+            cap_lens.append(len(words(c["text"])))
+            if c["page"] == 1 and re.match(r"^(Figure|Fig\.)\s*1\b", c["text"]):
+                n_fig1_page1 += 1
+        intro_paras = []
+        cur = None
+        for s in d["sections"]:
+            if s["num"].count(".") == 0 and s["title"] != "_front":
+                cur = canon_section(s["title"])
+            if cur == "introduction":
+                intro_paras += s["paras"]
+        intro.append(intro_features(intro_paras))
+        body = " ".join(m["sentences"])
+        for k, pat in LEXICON.items():
+            lex_rates[k].append(1000 * len(re.findall(pat, body, re.I)) / m["words"])
+        for sec, v in m["sections"].items():
+            if len(v["sent_len"]) >= 5:
+                sec_mean_len[sec].append(statistics.mean(v["sent_len"]))
+        per.append({"id": d["id"], "decision": d["decision"], "words": m["words"],
+                    "we_per_1k": m["we_per_1k"], "our_per_1k": m["our_per_1k"],
+                    "passive_per_1k": m["passive_per_1k"], "hedge_per_1k": m["hedge_per_1k"],
+                    "booster_per_1k": m["booster_per_1k"],
+                    "abstract_words": len(words(d.get("abstract_official", ""))),
+                    "abstract_sentences": len(split_sentences(d.get("abstract_official", ""))),
+                    "n_sections": sum(1 for h in m["headings"] if h["num"] and "." not in h["num"]),
+                    "n_subsections": sum(1 for h in m["headings"] if h["num"] and "." in h["num"]),
+                    "n_captions": len(d.get("captions", []))})
+        for sec, ss in m["by_section_sentences"].items():
+            if ss:
+                first_sent_by_sec[sec].append(ss[0])
+    N = len(per)
+    out = {"n_papers": N, "decisions": dict(collections.Counter(p["decision"] for p in per))}
+    for k in ["words", "we_per_1k", "our_per_1k", "passive_per_1k", "hedge_per_1k", "booster_per_1k",
+              "abstract_words", "abstract_sentences", "n_sections", "n_subsections", "n_captions"]:
+        out[k] = summarize([p[k] for p in per])
+    out["section_words"] = {k: summarize(v) for k, v in sec_words.items() if len(v) >= 5}
+    out["section_share_pct"] = {k: summarize(v) for k, v in sec_share.items() if len(v) >= 5}
+    out["section_sentence_length"] = {k: summarize(v) for k, v in sec_sent_len.items() if len(v) >= 50}
+    out["section_sentence_length_sd"] = {k: summarize(v) for k, v in sec_sd.items() if len(v) >= 5}
+    out["section_mean_sentence_length"] = {k: summarize(v) for k, v in sec_mean_len.items() if len(v) >= 10}
+    out["lexicon_per_1k"] = {k: summarize([round(x, 3) for x in v]) | {"papers_pct": round(100 * sum(x > 0 for x in v) / max(len(v), 1), 1)}
+                             for k, v in lex_rates.items()}
+    for k, v in sec_sent_len.items():
+        if len(v) >= 50:
+            out.setdefault("section_short_long_pct", {})[k] = {
+                "lt12": round(100 * sum(x < 12 for x in v) / len(v), 1),
+                "gt35": round(100 * sum(x > 35 for x in v) / len(v), 1)}
+    out["top_headings"] = heads_counter.most_common(40)
+    out["section_orders"] = order_counter.most_common(15)
+    out["sentence_starters_df"] = [(w, c) for w, c in starters.most_common(60)]
+    out["sentence_starters2_df"] = [(w, c) for w, c in starters2.most_common(80)]
+    out["connectives_df"] = sorted(conn_df.items(), key=lambda t: -t[1])
+    out["watch_df"] = {k: watch_df[k] for k in WATCH}
+    out["watch_total"] = {k: watch_tot[k] for k in WATCH}
+    out["caption_words"] = summarize(cap_lens)
+    out["fig1_on_page1_pct"] = round(100 * n_fig1_page1 / max(N, 1), 1)
+    out["intro"] = {
+        "paragraphs": summarize([x["paragraphs"] for x in intro if x["paragraphs"]]),
+        "has_bullets_pct": round(100 * sum(x["bullets"] >= 2 for x in intro) / max(N, 1), 1),
+        "bullets": summarize([x["bullets"] for x in intro if x["bullets"] >= 2]),
+        "has_contrib_statement_pct": round(100 * sum(x["has_contrib_statement"] for x in intro) / max(N, 1), 1),
+        "mentions_fig1_pct": round(100 * sum(x["mentions_fig1"] for x in intro) / max(N, 1), 1),
+    }
+    min_df = max(4, int(a.min_df_frac * N))
+    out["ngrams"] = {sec: ngram_docfreq(docs, min_df=min_df)[:150] for sec, docs in docs_by_sec.items() if len(docs) >= 10}
+    out["section_opening_ngrams"] = {sec: ngram_docfreq([[s] for s in ss], nmin=2, nmax=5, min_df=max(3, int(0.03 * N)))[:40]
+                                     for sec, ss in first_sent_by_sec.items() if len(ss) >= 10}
+    out["per_paper"] = per
+    if a.venue_name:
+        out["venue"] = a.venue_name
+    out["built"] = time.strftime("%Y-%m-%d")
+    # check が使う要旨の比較と move の集計を同梱する（任意）
+    if a.abstracts:
+        ab = json.load(open(a.abstracts, encoding="utf-8"))
+        out["abstracts_all_accepted"] = ab
+    if a.families:
+        out["families"] = json.load(open(a.families, encoding="utf-8"))
+    json.dump(out, open(a.o, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"{N} 本を集計 → {a.o}")
+
+
+# ---------------------------------------------------------------------------
+# abstracts：全採択論文の要旨で、最高評価とそれ以外を比べる
+# ---------------------------------------------------------------------------
+def abstract_feats(ab: str) -> dict:
+    ss = split_sentences(ab)
+    w = words(ab)
+    first = ss[0] if ss else ""
+    low = ab.lower()
+    opening = ("we-first" if re.match(r"^(We|In this (paper|work)|This (paper|work))\b", first)
+               else "problem-first" if re.search(r"\b(challeng|remain|struggl|limited|suffer|lack|fail|difficult|hinder|bottleneck|however)", first, re.I)
+               else "context-first")
+    return {
+        "words": len(w), "sentences": len(ss),
+        "mean_sent_len": (len(w) / len(ss)) if ss else 0,
+        "opening": opening,
+        "has_number": bool(re.search(r"\d+(\.\d+)?\s?(%|x|×|times|dB|fps|FPS)|\b\d+(\.\d+)?\s?(points?|pp|mAP|AP|PSNR)", ab)),
+        "has_name": bool(re.search(r"\b(?:[A-Z][a-z]+[A-Z][A-Za-z0-9]*|[A-Z]{2,}[a-z]*[A-Z0-9]*[A-Za-z0-9\-]*)\b", ab)),
+        "we_propose": "we propose" in low, "we present": "we present" in low, "we introduce": "we introduce" in low,
+        "novel": bool(re.search(r"\bnovel\b", low)), "first": bool(re.search(r"\bthe first\b", low)),
+        "sota": bool(re.search(r"state-of-the-art|\bsota\b", low)),
+        "outperform": bool(re.search(r"outperform", low)),
+        "code": bool(re.search(r"\bcode\b|github|project page|available at", low)),
+        "however": bool(re.search(r"\bhowever\b", low)),
+        "key_insight": bool(re.search(r"key (insight|idea|observation)|we (observe|find|show) that", low)),
+        "simple": bool(re.search(r"\bsimple\b", low)),
+    }
+
+
+def log_odds(top_docs, rest_docs, min_count=15, k=40):
+    """Monroe et al. (2008) の informative Dirichlet prior つき log-odds（z 値）。語は文書頻度で数える。"""
+    def df(docs):
+        c = collections.Counter()
+        for d in docs:
+            c.update(set(w.lower() for w in words(d)))
+        return c
+    a, b = df(top_docs), df(rest_docs)
+    prior = a + b
+    a0, b0, p0 = sum(a.values()), sum(b.values()), sum(prior.values())
+    res = []
+    for w, pc in prior.items():
+        if pc < min_count:
+            continue
+        ya, yb = a[w], b[w]
+        alpha = pc / p0 * 500
+        la = math.log((ya + alpha) / (a0 + 500 - ya - alpha))
+        lb = math.log((yb + alpha) / (b0 + 500 - yb - alpha))
+        var = 1 / (ya + alpha) + 1 / (yb + alpha)
+        res.append((w, round((la - lb) / math.sqrt(var), 2), ya, yb))
+    res.sort(key=lambda t: -t[1])
+    return res[:k], res[-k:][::-1]
+
+
+def cmd_abstracts(a):
+    v = VENUES[a.venue]
+    rows = [r for r in load_miniconf(v) if r["abstract"]]
+    top = [r for r in rows if r["decision"] in v["top"]]
+    rest = [r for r in rows if r["decision"] not in v["top"]]
+    out = {"venue": v["name"], "n_top": len(top), "n_rest": len(rest),
+           "decisions": dict(collections.Counter(r["decision"] for r in rows))}
+    for name, grp in (("top", top), ("rest", rest), ("oral", [r for r in rows if r["decision"] == "oral"]),
+                      ("highlight", [r for r in rows if r["decision"] == "highlight"])):
+        fs = [abstract_feats(r["abstract"]) for r in grp]
+        g = {"n": len(fs)}
+        for k in ("words", "sentences", "mean_sent_len"):
+            g[k] = summarize([f[k] for f in fs])
+        g["opening_pct"] = {o: round(100 * sum(f["opening"] == o for f in fs) / len(fs), 1)
+                            for o in ("we-first", "problem-first", "context-first")}
+        for k in ("has_number", "has_name", "we_propose", "we present", "we introduce", "novel", "first", "sota",
+                  "outperform", "code", "however", "key_insight", "simple"):
+            g[k + "_pct"] = round(100 * sum(bool(f[k]) for f in fs) / len(fs), 1)
+        out[name] = g
+    hi, lo = log_odds([r["abstract"] for r in top], [r["abstract"] for r in rest])
+    out["words_more_in_top"] = hi
+    out["words_less_in_top"] = lo
+    lex = {}
+    for k, pat in LEXICON.items():
+        x = sum(bool(re.search(pat, r["abstract"], re.I)) for r in top)
+        y = sum(bool(re.search(pat, r["abstract"], re.I)) for r in rest)
+        n1, n2 = len(top), len(rest)
+        p = (x + y) / (n1 + n2)
+        se = math.sqrt(p * (1 - p) * (1 / n1 + 1 / n2)) or 1
+        lex[k] = {"top_pct": round(100 * x / n1, 1), "rest_pct": round(100 * y / n2, 1),
+                  "z": round((x / n1 - y / n2) / se, 2)}
+    out["lexicon_abstract"] = lex
+    json.dump(out, open(a.o, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"要旨：最高評価 {len(top)} 本 / その他 {len(rest)} 本 → {a.o}")
+
+
+# ---------------------------------------------------------------------------
+# check：原稿と学会の統計を比べる
+# ---------------------------------------------------------------------------
+def draft_to_sections(path: str) -> list[dict]:
+    raw = open(path, encoding="utf-8", errors="ignore").read()
+    secs, cur = [], {"num": "", "title": "_front", "paras": []}
+    if path.endswith(".tex"):
+        raw = re.sub(r"(?<!\\)%.*", "", raw)
+        ab = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", raw, re.S)
+        if ab:
+            secs.append({"num": "", "title": "Abstract", "paras": [ab.group(1)]})
+            raw = raw.replace(ab.group(0), "")
+        raw = re.sub(r"\\begin\{(figure\*?|table\*?|equation\*?|align\*?)\}.*?\\end\{\1\}", " ", raw, flags=re.S)
+        raw = re.sub(r"\\(cite[pt]?|ref|eqref|autoref|cref|Cref|label)\{[^}]*\}", "[R]", raw)
+        n = 0
+        for part in re.split(r"(\\(?:sub)*section\*?\{[^}]*\})", raw):
+            m = re.match(r"\\((?:sub)*)section\*?\{([^}]*)\}", part)
+            if m:
+                secs.append(cur)
+                depth = len(m.group(1)) // 3
+                if depth == 0:
+                    n += 1
+                cur = {"num": str(n) + (".1" * depth), "title": m.group(2), "paras": []}
+            else:
+                txt = re.sub(r"\\item\s*", "\n• ", part)
+                txt = re.sub(r"\\[a-zA-Z]+\*?(\[[^\]]*\])?(\{([^{}]*)\})?", lambda mm: mm.group(3) or "", txt)
+                txt = re.sub(r"[{}$~]", " ", txt)
+                for p in re.split(r"\n\s*\n", txt):
+                    if looks_like_prose(p):
+                        cur["paras"].append(re.sub(r"\s+", " ", p).strip())
+    else:
+        n = 0
+        for line_block in re.split(r"\n\s*\n", raw):
+            b = line_block.strip()
+            m = re.match(r"^(#{1,3})\s+(.*)$", b) or (re.match(r"^(\d+(?:\.\d+)*)\.?\s+([A-Z].{1,80})$", b) if len(b.split()) <= 10 else None)
+            if m:
+                secs.append(cur)
+                title = m.group(2).strip()
+                if m.group(1).startswith("#"):
+                    depth = len(m.group(1)) - 1
+                    n += depth == 0
+                    num = "" if title.lower() == "abstract" else str(n) + (".1" * depth)
+                else:
+                    num = m.group(1)
+                cur = {"num": num, "title": title, "paras": []}
+            elif looks_like_prose(b):
+                cur["paras"].append(re.sub(r"\s+", " ", b))
+    secs.append(cur)
+    return [s for s in secs if s["paras"] or s["title"] != "_front"]
+
+
+def band(x, s, lo="p10", hi="p90"):
+    if not s or x is None:
+        return "—"
+    if x < s[lo]:
+        return f"低い（{lo} {s[lo]} 未満）"
+    if x > s[hi]:
+        return f"高い（{hi} {s[hi]} 超）"
+    return "範囲内"
+
+
+def cmd_check(a):
+    st = json.load(open(a.stats, encoding="utf-8"))
+    secs = draft_to_sections(a.draft)
+    m = paper_metrics(secs)
+    rows = []
+    ab = next((s for s in secs if s["title"].lower().startswith("abstract")), None)
+    if ab:
+        aw = len(words(" ".join(ab["paras"])))
+        rows.append(("要旨の語数", aw, st["abstract_words"]["median"], band(aw, st["abstract_words"])))
+        asn = len(split_sentences(" ".join(ab["paras"])))
+        rows.append(("要旨の文数", asn, st["abstract_sentences"]["median"], band(asn, st["abstract_sentences"])))
+    for k, lab in (("we_per_1k", "we（1,000 語あたり）"), ("passive_per_1k", "受動態の目安（1,000 語あたり）"),
+                   ("hedge_per_1k", "ヘッジ語（1,000 語あたり）"), ("booster_per_1k", "強調語（1,000 語あたり）")):
+        rows.append((lab, m[k], st[k]["median"], band(m[k], st[k])))
+    tot = sum(v["words"] for v in m["sections"].values()) or 1
+    full = sum(1 for k in ("introduction", "method", "experiments", "conclusion") if k in m["sections"]) >= 3
+    for sec, v in m["sections"].items():
+        ref = st.get("section_mean_sentence_length", {}).get(sec)
+        if ref and len(v["sent_len"]) >= 3:
+            mean = round(statistics.mean(v["sent_len"]), 1)
+            rows.append((f"{sec} の平均文長（語）", mean, ref["median"], band(mean, ref)))
+        sh = st["section_share_pct"].get(sec)
+        if sh and full:  # 分量の比較は論文全体があるときだけ
+            share = round(100 * v["words"] / tot, 1)
+            rows.append((f"{sec} の分量（本文の %）", share, sh["median"], band(share, sh)))
+    print(f"# 原稿チェック：{a.draft}（{st.get('venue', '')} コーパス {st['n_papers']} 本と比較）\n")
+    print("p10–p90 の外を「低い／高い」とする。外れていても内容上必要なら直さなくてよい。\n")
+    print("| 指標 | 原稿 | コーパス中央値 | 判定 |\n| --- | --- | --- | --- |")
+    for r in rows:
+        print(f"| {r[0]} | {r[1]} | {r[2]} | {r[3]} |")
+    # 語彙の注意
+    body = " ".join(m["sentences"])
+    flags = []
+    abs_text = " ".join(ab["paras"]) if ab else ""
+    lab = st.get("abstracts_all_accepted", {}).get("lexicon_abstract", {})
+    for k, pat in LEXICON.items():
+        r = lab.get(k)
+        if abs_text and r and r["z"] <= -2.0 and re.search(pat, abs_text, re.I):
+            flags.append(f"- 要旨に「{k}」：最高評価の要旨では {r['top_pct']}%、それ以外では {r['rest_pct']}%（z = {r['z']}）。より具体的な語にできないか検討")
+        ref = st.get("lexicon_per_1k", {}).get(k)
+        cnt = len(re.findall(pat, body, re.I))
+        if ref and (cnt >= 3 or (cnt >= 2 and m["words"] >= 1500)) and 1000 * cnt / max(m["words"], 1) > ref["p90"]:
+            flags.append(f"- 本文の「{k}」が多い：{cnt} 回（1,000 語あたり {round(1000 * cnt / m['words'], 1)}、コーパスの p90 は {ref['p90']}）")
+    for pat, msg in WORD_FLAGS:
+        hits = re.findall(pat, body, re.I)
+        if hits:
+            flags.append(f"- {msg}：{len(hits)} 回（例：{hits[0] if isinstance(hits[0], str) else hits[0][0]}）")
+    long_s = [s for s in m["sentences"] if len(words(s)) > 45]
+    if long_s:
+        flags.append(f"- 45 語を超える文：{len(long_s)} 文（最初の例：{long_s[0][:120]}…）")
+    starts = collections.Counter(s.split()[0] for s in m["sentences"] if s.split())
+    for w, c in starts.most_common(3):
+        if len(m["sentences"]) >= 20 and c / len(m["sentences"]) > 0.12:
+            flags.append(f"- 文頭の「{w}」が多い：{c} 文（{round(100 * c / len(m['sentences']))}%）")
+    intro_secs = [s for s in secs if canon_section(s["title"]) == "introduction"]
+    if intro_secs:
+        f = intro_features(intro_secs[0]["paras"])
+        if not f["has_contrib_statement"]:
+            flags.append("- 序論に貢献のまとめ（contributions）が見当たらない")
+        if f["bullets"] < 2 and st["intro"]["has_bullets_pct"] > 50:
+            flags.append(f"- 序論に貢献の箇条書きが無い（コーパスでは {st['intro']['has_bullets_pct']}% が箇条書き）")
+    print("\n## 語彙・文の注意\n")
+    print("\n".join(flags) if flags else "- 目立つ問題なし")
+
+
+WORD_FLAGS = [  # コーパスの頻度と関係なく、学術文で避けたいもの
+    (r"\b(a lot of|lots of|huge|tremendous|super)\b", "口語的な語"),
+    (r"\b(don't|can't|won't|isn't|aren't|doesn't|it's)\b", "短縮形"),
+    (r"\b(obviously|of course|needless to say)\b", "自明さを押し付ける語"),
+    (r"\b(perfect|perfectly|completely solve[sd]?)\b", "言い過ぎの可能性"),
+    (r"\b(firstly|secondly|thirdly)\b", "Firstly / Secondly（コーパスでは First, / Second, が多数派）"),
+    (r"\b(etc\.)", "etc.（列挙を閉じる方が明確）"),
+    (r"\bby a (large|huge|significant) margin\b", "by a large margin（数値で差を示す方が多数派。使うのは 10% の論文）"),
+]
+
+
+# ---------------------------------------------------------------------------
+# families：働き（move）ごとの言い回しを、論文単位の件数で数える
+# ---------------------------------------------------------------------------
+FAMILIES = {
+    "提案の導入": {
+        "In this paper, we": r"\bIn this paper, we\b", "In this work, we": r"\bIn this work, we\b",
+        "We present": r"(^|\. )We present\b", "We propose": r"(^|\. )We propose\b",
+        "We introduce": r"(^|\. )We introduce\b", "This paper (verb)": r"(^|\. )This (paper|work) (presents|proposes|introduces|studies|addresses|investigates)\b",
+        "Here, we": r"(^|\. )Here,? we\b", "we take a step": r"\bwe take a (first )?step\b",
+    },
+    "課題・gap": {
+        "However, (these|existing|such|current) ...": r"\bHowever, (these|existing|such|current|prior|most)\b",
+        "remain(s) (challenging|an open|unclear|underexplored)": r"\bremains? (challenging|an open|unclear|under-?explored|elusive|difficult|limited)",
+        "suffer(s) from": r"\bsuffers? from\b", "struggle(s) (to|with)": r"\bstruggles? (to|with)\b",
+        "fail(s) to": r"\bfails? to\b", "(is|are) limited (to|by|in)": r"\b(is|are) limited (to|by|in)\b",
+        "(largely) overlooked / unexplored": r"\b(largely |often |been )?(overlooked|unexplored|underexplored|neglected)\b",
+        "it is unclear (whether|how)": r"\bit (is|remains) (unclear|not clear) (whether|how|if|what)\b",
+        "a key challenge / bottleneck": r"\b(a|the) (key|main|major|central|fundamental) (challenge|bottleneck|limitation|obstacle)\b",
+        "rely (heavily) on": r"\brel(y|ies) (heavily |primarily |solely )?on\b",
+    },
+    "洞察・観察": {
+        "Our key (insight|idea|observation)": r"\b[Oo]ur key (insight|idea|observation)\b",
+        "The key (insight|idea) (is|of)": r"\b[Tt]he key (insight|idea|observation) (is|of|behind)\b",
+        "We observe that": r"\b[Ww]e (observe|notice) that\b", "We find that": r"\b[Ww]e (find|found) that\b",
+        "We show that": r"\b[Ww]e show that\b", "we argue that": r"\b[Ww]e argue that\b",
+        "we hypothesize that": r"\b[Ww]e hypothesi[sz]e that\b", "Interestingly,": r"\bInterestingly,",
+        "Surprisingly,": r"\bSurprisingly,", "Intuitively,": r"\bIntuitively,",
+        "This (observation|insight) (motivates|suggests|leads)": r"\b[Tt]his (observation|insight|finding|analysis) (motivates|suggests|leads|implies|reveals)\b",
+    },
+    "手法への橋渡し": {
+        "To this end,": r"\bTo this end,", "To address (this|these)": r"\bTo address (this|these|the)\b",
+        "To (tackle|overcome|mitigate|alleviate|bridge)": r"\bTo (tackle|overcome|mitigate|alleviate|bridge|resolve|remedy)\b",
+        "Inspired by": r"\bInspired by\b", "Motivated by": r"\bMotivated by\b",
+        "Building (on|upon)": r"\bBuilding (on|upon)\b", "Based on this (observation|insight)": r"\bBased on (this|these) (observation|insight|finding|analysis)",
+        "Instead,": r"\bInstead,", "In contrast,": r"\bIn contrast,", "Unlike": r"\bUnlike\b",
+    },
+    "詳細化": {
+        "Specifically,": r"\bSpecifically,", "Concretely,": r"\bConcretely,", "In particular,": r"\bIn particular,",
+        "More specifically,": r"\bMore specifically,", "Formally,": r"\bFormally,", "In practice,": r"\bIn practice,",
+        "Note that": r"\bNote that\b", "i.e.,": r"\bi\.e\.,", "e.g.,": r"\be\.g\.,",
+    },
+    "結果の主張": {
+        "achieve(s) state-of-the-art": r"\bachiev\w* (new )?state-of-the-art\b", "outperform(s)": r"\boutperform",
+        "consistently (outperforms|improves)": r"\bconsistently (outperform|improv|surpass)",
+        "by a (large|significant|clear|wide) margin": r"\bby a (large|significant|clear|wide|substantial) margin\b",
+        "on par with / comparable to": r"\b(on par with|comparable to|competitive with)\b",
+        "N× faster / fewer": r"\d+(\.\d+)?\s?(×|x)\s(faster|fewer|less|smaller|speed)",
+        "% (relative) improvement / reduction": r"\d+(\.\d+)?\s?%\s(relative\s)?(improvement|reduction|gain|lower|higher|fewer)",
+        "Extensive experiments (show|demonstrate)": r"\bExtensive experiments (show|demonstrate|on|across)\b",
+        "demonstrate(s) the effectiveness": r"\bdemonstrat\w+ the (effectiveness|superiority|efficacy)\b",
+    },
+    "貢献の導入": {
+        "(Our|The) (main )?contributions are": r"\b(Our|The) (main |key |primary )?contributions (are|of this|can be|include)\b",
+        "In summary, (our|we)": r"\bIn summary, (our|we|the)\b", "To summarize,": r"\bTo summari[sz]e,",
+        "contributions (are|can be) summarized as follows": r"\bsummari[sz]ed as follows\b",
+        "threefold / three-fold": r"\b(three|two|four)-?fold\b",
+    },
+    "結論": {
+        "We (have )?(presented|introduced|proposed)": r"\b[Ww]e (have )?(presented|introduced|proposed|developed)\b",
+        "This paper (presents|introduces)": r"\bThis (paper|work) (presents|introduces|proposes|presented)\b",
+        "We believe": r"\b[Ww]e believe\b", "We hope": r"\b[Ww]e hope\b",
+        "future work": r"\bfuture (work|research|direction)", "Limitations": r"\b[Ll]imitations?\b",
+        "One limitation / A limitation": r"\b(One|A|The main|A key) limitation\b",
+    },
+    "図表の参照": {
+        "as shown in Fig.": r"\b[Aa]s (shown|illustrated|depicted) in (Fig|Figure)", "(see Fig.)": r"\(see (Fig|Figure)",
+        "Fig. N shows / illustrates": r"\b(Fig\.|Figure) ?\d+[a-z]?\)? (shows|illustrates|presents|compares|visualizes|depicts)",
+        "as shown in Tab.": r"\b[Aa]s (shown|reported|listed|summarized) in (Tab|Table)",
+        "Tab. N (shows|reports|summarizes)": r"\b(Tab\.|Table) ?\d+ (shows|reports|summarizes|presents|compares|lists)",
+        "in the supplementary": r"\b(in|see) (the )?(supplementary|supplemental|appendix|Supp)",
+    },
+}
+
+
+def cmd_families(a):
+    corp = Path(a.corpus)
+    files = sorted((corp / "json").glob("*.json"))
+    df = collections.defaultdict(collections.Counter)      # family -> variant -> 論文数
+    sec_df = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))
+    runin = collections.Counter()
+    bullets_first = collections.Counter()
+    n = 0
+    for f in files:
+        d = json.load(open(f, encoding="utf-8"))
+        labeled = label_sections(d["sections"])
+        if sum(len(p.split()) for s, _ in labeled for p in s["paras"]) < 1500:
+            continue
+        n += 1
+        seen, seen_sec, seen_run, seen_b = set(), set(), set(), set()
+        for s, lab in labeled:
+            for p in s["paras"]:
+                if ACK_RE.match(p):
+                    continue
+                m = re.match(r"^([A-Z][A-Za-z0-9\-]*(?: [A-Za-z0-9\-&/]+){0,5})\. [A-Z(]", p)
+                if m and not re.match(r"^(We|The|This|Our|In|It|As|For|To|A|An|These|Here|Note|Fig|Table|Tab|Eq|Sec)\b", m.group(1)):
+                    seen_run.add(m.group(1).lower())
+                for b in re.findall(r"[•●▪◦]\s*([A-Z][a-z]+(?: [a-z\-]+)?)", p):
+                    seen_b.add(b)
+                for fam, vs in FAMILIES.items():
+                    for v, pat in vs.items():
+                        if re.search(pat, p):
+                            seen.add((fam, v))
+                            seen_sec.add((fam, v, lab))
+        for fam, v in seen:
+            df[fam][v] += 1
+        for fam, v, lab in seen_sec:
+            sec_df[fam][v][lab] += 1
+        runin.update(seen_run)
+        bullets_first.update(seen_b)
+    out = {"n_papers": n,
+           "families": {fam: [{"variant": v, "papers": c, "pct": round(100 * c / n, 1),
+                               "by_section": dict(sec_df[fam][v].most_common(4))}
+                              for v, c in sorted(cnt.items(), key=lambda t: -t[1])]
+                        for fam, cnt in df.items()},
+           "runin_heads": runin.most_common(60),
+           "contribution_bullet_first_words": bullets_first.most_common(25)}
+    json.dump(out, open(a.o, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"{n} 本 → {a.o}")
+
+
+# ---------------------------------------------------------------------------
+# search
+# ---------------------------------------------------------------------------
+def cmd_search(a):
+    corp = Path(a.corpus)
+    pat = re.compile(a.pattern, re.I)
+    n = 0
+    for f in sorted((corp / "json").glob("*.json")):
+        d = json.load(open(f, encoding="utf-8"))
+        for s in d["sections"]:
+            for p in s["paras"]:
+                for sent in split_sentences(p):
+                    if pat.search(sent):
+                        print(f"[{d['decision']}] {d['title'][:50]} §{s['num']} {s['title'][:30]}\n    {sent[:300]}\n")
+                        n += 1
+                        if n >= a.n:
+                            return
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sp = ap.add_subparsers(dest="cmd", required=True)
+    p = sp.add_parser("list"); p.add_argument("--venue", required=True, choices=sorted(VENUES))
+    p.add_argument("--decisions", default=""); p.add_argument("-o", required=True); p.set_defaults(f=cmd_list)
+    p = sp.add_parser("fetch"); p.add_argument("papers"); p.add_argument("--out", required=True)
+    p.add_argument("--oral", default="all"); p.add_argument("--highlight", default="0"); p.add_argument("--spotlight", default="0")
+    p.add_argument("--seed", type=int, default=0); p.add_argument("--sleep", type=float, default=1.0)
+    p.add_argument("--workers", type=int, default=4, help="同時に取得する本数（相手のサーバーに負担をかけないよう 4 程度まで）")
+    p.add_argument("--keep-pdf", action="store_true"); p.set_defaults(f=cmd_fetch)
+    p = sp.add_parser("stats"); p.add_argument("corpus"); p.add_argument("-o", required=True)
+    p.add_argument("--min-df-frac", type=float, default=0.06)
+    p.add_argument("--venue-name", default="", help="stats.json に書く学会名（例: 'ICCV 2025 (Oral + Highlight)'）")
+    p.add_argument("--abstracts", default="", help="abstracts の出力（同梱すると check が要旨の語を比べる）")
+    p.add_argument("--families", default="", help="families の出力（同梱する）")
+    p.set_defaults(f=cmd_stats)
+    p = sp.add_parser("families"); p.add_argument("corpus"); p.add_argument("-o", required=True); p.set_defaults(f=cmd_families)
+    p = sp.add_parser("abstracts"); p.add_argument("--venue", required=True, choices=sorted(VENUES))
+    p.add_argument("-o", required=True); p.set_defaults(f=cmd_abstracts)
+    p = sp.add_parser("check"); p.add_argument("draft"); p.add_argument("--stats", required=True); p.set_defaults(f=cmd_check)
+    p = sp.add_parser("search"); p.add_argument("corpus"); p.add_argument("pattern"); p.add_argument("-n", type=int, default=10)
+    p.set_defaults(f=cmd_search)
+    a = ap.parse_args()
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:  # noqa: BLE001
+        pass
+    a.f(a)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,20 @@
+\begin{abstract}
+In recent years, open-vocabulary 3D scene understanding has attracted increasing attention due to its crucial role in robotics and AR/VR. However, existing methods utilize 2D vision-language features that are lifted to 3D, which is very noisy and inconsistent across views. To tackle this challenging issue, we propose a novel framework called ConsistLift, which leverages a multi-view consistency mechanism to enhance the lifted features. Specifically, ConsistLift employs a voting module that aggregates the features of each 3D point from all views where it is visible, and a novel confidence estimation module that down-weights views with heavy occlusion or grazing angles. Furthermore, we also propose a feature distillation strategy that distills the aggregated features into a lightweight 3D network so that inference does not need 2D images. Extensive experiments on ScanNet and ScanNet++ demonstrate the superiority of our method, which outperforms the state-of-the-art methods by a large margin. To the best of our knowledge, this is the first work that explicitly models view consistency for open-vocabulary 3D segmentation.
+\end{abstract}
+
+\section{Introduction}
+3D scene understanding is a very important task in computer vision. It has a lot of applications such as robotics, autonomous driving and AR/VR. Traditional methods are trained on a fixed set of classes, so they cannot recognize objects outside the training classes. Recently, with the development of vision-language models such as CLIP~\cite{radford2021clip}, open-vocabulary 3D understanding has become possible~\cite{peng2023openscene,takmaz2023openmask3d}.
+
+The mainstream approach is to lift 2D features to 3D. Specifically, OpenScene~\cite{peng2023openscene} projects each 3D point into the images, takes the 2D CLIP-based features at the projected pixels, and averages them. However, we observe that this simple averaging is problematic. When a point is occluded in some views, the projected pixel belongs to a different object, and its feature is wrong. Also, when the view is at a grazing angle, the feature is blurry. We found that on ScanNet, 23.4\% of the point-view pairs used by OpenScene are occluded or grazing, and if we remove them by using ground-truth visibility, the mIoU increases from 47.5 to 53.1. This shows that view selection is crucial.
+
+To address these issues, we propose ConsistLift, a novel framework for open-vocabulary 3D segmentation. ConsistLift contains three modules. First, the visibility-aware voting module checks the depth consistency to determine whether the point is visible in each view. Second, the confidence estimation module predicts a confidence for each point-view pair from the viewing angle, the distance and the feature similarity to other views. Third, the distillation module trains a 3D sparse U-Net to mimic the aggregated features, so that at inference time we only need the point cloud.
+
+Extensive experiments show that our method achieves state-of-the-art performance. On ScanNet, ConsistLift achieves 52.8 mIoU, which is 5.3 higher than OpenScene. On ScanNet++, it achieves 31.6 mIoU, compared with 26.9 of OpenScene. Our distilled model runs at 12 FPS.
+
+Our contributions are as follows:
+\begin{itemize}
+\item We propose a novel framework ConsistLift for open-vocabulary 3D segmentation.
+\item We propose a visibility-aware voting module and a confidence estimation module.
+\item We propose a distillation strategy.
+\item Extensive experiments demonstrate the effectiveness of our method.
+\end{itemize}
