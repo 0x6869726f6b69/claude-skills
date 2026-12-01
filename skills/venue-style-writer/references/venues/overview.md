@@ -1,0 +1,39 @@
+# 学会プロファイルの一覧：元になった論文と注意
+
+SKILL.md の「対応している学会」の表の補足。各プロファイルが、どの年度・区分の論文を何本読んで作ったかと、学会ごとの注意をまとめる。対象論文の一覧・集計の方法・限界の詳細は、各学会のフォルダの `corpus.md` にある。
+
+## CV 系
+
+| 学会 | 元になった論文と注意 |
+| --- | --- |
+| **ICCV**（`iccv/`） | ICCV 2025 の Oral 64 本・Highlight 63 本の本文、うち 40 本を精読、全採択 2,701 本の要旨。ICCV は奇数年のみ開催で 2026 年の回は無い |
+| **CVPR**（`cvpr/`） | CVPR 2025・2026 の Oral 30 本・Highlight 30 本の本文、うち 40 本を精読、2025 年の採択 2,871 本の要旨（2026 年は要旨の公開データが無い）と 2 年分のタイトル。ICCV と同じ CVF の 2 段組・8 ページ |
+| **ECCV**（`eccv/`） | ECCV 2026 の Oral 28 本すべてと Spotlight 32 本の本文、うち 40 本を精読、採択 2,834 本の要旨。ECCV は偶数年のみ開催で 2025 年の回は無い。LNCS の 1 段組・14 ページ |
+
+## ML 系
+
+| 学会 | 元になった論文と注意 |
+| --- | --- |
+| **ICML**（`icml/`） | ICML 2025・2026 の Oral 40 本・Spotlight 40 本の本文、うち 40 本を精読、採択 9,982 本の要旨。Position 論文の型を含む |
+| **ICLR**（`iclr/`） | ICLR 2025 の Oral 20 本・Spotlight 15 本と ICLR 2026 の Oral 25 本の本文（2026 年は Spotlight の区分が無い）、うち 40 本を精読、採択 9,061 本の要旨。PDF は proceedings.iclr.cc から |
+| **NeurIPS**（`neurips/`） | NeurIPS 2025 の Oral・Spotlight 60 本（main track 48、Datasets & Benchmarks 4、Position 8）の本文、うち 40 本を精読、採択 5,849 本の要旨。2026 年は proceedings が未刊行のため含めていない |
+
+## AI 全般
+
+| 学会 | 元になった論文と注意 |
+| --- | --- |
+| **AAAI**（`aaai/`） | AAAI-25・26 の Oral 52 本と、2024–2026 の受賞 8 本（Outstanding Paper と特別トラックの賞）の本文、うち 40 本を精読。公式の PDF はボット判定で守られていて取らなかったので、本文は著者が arXiv に置いた AAAI の書式の版。Oral は分野の比率を名簿に合わせた。AAAI-27 は生成 AI を「慎重に使ってよい」とする。AAAI-27 の締め切りは 2026-12-01 の時点で過ぎている |
+| **IJCAI**（`ijcai/`） | IJCAI 2024・2025・2026 の Distinguished Paper 9 本すべてと、Main Track の採択論文 51 本の本文、うち 35 本を精読。Oral・Spotlight の区分が無く、最高評価は毎年 3 本の Distinguished Paper だけなので、統計は採択論文の標準を表す。**IJCAI の生成 AI ポリシーにより、著者が自分で書いた英文の推敲と点検だけを行い、本文は書かない**（SKILL.md の 0 節） |
+
+## NLP 系
+
+| 学会 | 元になった論文と注意 |
+| --- | --- |
+| **ACL**（`acl/`） | ACL 2025・2026 の受賞論文 68 本（Best / Outstanding / Resource / Theme / Social Impact）の本文、うち 40 本を精読、long paper 3,824 本の要旨。ACL Anthology は Oral を記録しないので、最高評価 = 受賞とした |
+| **EMNLP**（`emnlp/`） | EMNLP 2025・2026 の受賞論文 60 本（Best・Outstanding・特別賞をすべてと SAC Highlight の一部）の本文、うち 40 本を精読、main の巻の 4,513 本の要旨。ACL と同じく ACL Rolling Review を通る |
+| **NAACL**（`naacl/`） | NAACL 2024・2025 の本会議の受賞論文 35 本すべて（Best・Outstanding・Theme・Social Impact・Resource・SAC）の本文と精読、long・short 1,280 本の要旨とタイトル。NAACL は 2026 年の回が無く、次は 2027 年。ACL と同じく ACL Rolling Review を通る |
+| EACL（未作成） | ACL・EMNLP・NAACL で代用できる。同じ ACL Rolling Review を通り、テンプレート・Limitations の必須・Responsible NLP checklist が共通。テーマやページ数は回ごとの Call for Papers で確かめる。代用したことを出力に明記する |
+
+## その他の学会
+
+未作成。`references/adding_a_venue.md` の手順で作る。
