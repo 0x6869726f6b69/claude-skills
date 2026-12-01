@@ -1,12 +1,12 @@
-# 学会を追加する（CVPR / ECCV / EMNLP など）
+# 学会を追加する（CVPR / EMNLP など）
 
-ICCV・ICML・ICLR・NeurIPS・ACL のプロファイルを作ったのと同じ手順で、ほかの学会のプロファイル `references/venues/<venue>/` を作る。所要時間の目安は、論文 70–130 本の取得に 15–30 分、精読エージェント 5 体の分析に 15–30 分、統合に 30–60 分。
+ICCV・ECCV・ICML・ICLR・NeurIPS・ACL のプロファイルを作ったのと同じ手順で、ほかの学会のプロファイル `references/venues/<venue>/` を作る。所要時間の目安は、論文 70–130 本の取得に 15–30 分、精読エージェント 5 体の分析に 15–30 分、統合に 30–60 分。
 
 ## 0. 先に決めること
 
 - **「最高評価」の定義**：学会ごとに名前が違う。公式の採択区分を使う（区分の名前は年度で変わるので、その年の公式サイトで確かめる）。
   - ICCV / CVPR：Oral、Highlight
-  - ECCV：Oral（ECVA の一覧）
+  - ECCV：Oral、Spotlight（2026。発表枠で決まる。2024 は Oral だけ）
   - NeurIPS / ICML / ICLR：Oral、Spotlight（ICML は spotlight poster と呼ぶ年がある）
   - ACL / EMNLP / NAACL：受賞論文（Best / Outstanding / Best Resource / Best Theme / Best Social Impact）。ACL Anthology の XML の `<award>` に入っている。Oral は Anthology に記録されないので使わない（公式プログラムと照合すれば足せるが、ACL 2025・2026 では受賞だけで 68 本あった）
 - **年度**：直近 2 回。隔年開催（ICCV は奇数年、ECCV は偶数年）に注意し、存在しない年度を探さない。
@@ -49,11 +49,13 @@ ICCV・ICML・ICLR・NeurIPS・ACL のプロファイルを作ったのと同じ
       - miniconf JSON には TMLR（journal-to-conference）と Blog Posts の発表も入っている。`list` と `abstracts` で `--track Conference` を付けて外す。
       - ICLR 2026 は Spotlight の区分が無い（Oral と Poster だけ）。要旨は `iclr-2026-abstracts.json` にある。
       - **OpenReview はスクリプトからの PDF の取得を 403 で拒む。回避しない**。proceedings が出る前の年は取れない。
-- まだ実装していないもの：
-  - ECCV（ECVA）は miniconf JSON が無い。公式の一覧ページ（ecva.net の papers.php）と公式プログラムの区分を照合するアダプタを書く。
+  - `miniconf`：miniconf JSON の `paper_pdf_url` をそのまま使う（ECCV）。
+    - ECCV 2024 は ecva.net の公式公開版、2026 は公式バーチャルサイトのメディアサーバー（media.eventhosts.cc）を指す。
+    - ECCV の `decision` は空（2024）か全部 "Accept Poster"（2026）。Oral と Spotlight は発表枠で決まるので、`oral_event: True` と `spotlight_event: True` を付ける。
+    - 2026 年の要旨は `eccv-2026-abstracts.json` にある。
 - `decision` の名前が学会・年度で違うので、最初に `collections.Counter` で中身を確かめる。
   - `decision_map` で区分名をそろえる（例：ICML 2025 の `accept (spotlight poster)` → `spotlight`、2026 の `accept (regular)` → `poster`）。
-  - **decision に Oral が無く、Oral の発表枠（`eventtype == "Oral"`）で決まる年** がある（ICML 2026）。そのときは `oral_event: True`。
+  - **decision に Oral が無く、Oral の発表枠（`eventtype == "Oral"`）で決まる年** がある（ICML 2026、ECCV）。そのときは `oral_event: True`。Spotlight も発表枠で決まるなら `spotlight_event: True`（ECCV 2026）。
   - 要旨が orals-posters JSON に無い年は、同じページにある `…-abstracts.json`（`{id: 要旨}`）を `abstracts` に指定する（ICML 2026）。
 - 複数年を合わせるときは、`list` を年ごとに実行し、`fetch` に一覧を並べて渡す（年ごとに同じ本数を抽出する）。`abstracts` も `--venue icml2025 icml2026` のように並べられる。
 
@@ -64,7 +66,7 @@ python -P <skill_dir>/scripts/corpus.py list  --venue cvpr2025 -o <work>/papers.
 python -P <skill_dir>/scripts/corpus.py fetch <work>/papers.json --out <work>/corpus --oral all --highlight 64 --seed 0
 ```
 
-- `pdf_to_struct` はページごとに 1 段組か 2 段組かを判定する（左右の段に 15 語を超える段落がそれぞれ 2 つ以上あれば 2 段組）。2 段組（ICCV・CVPR・ICML・ACL）は左段 → 右段の順、1 段組（NeurIPS・ICLR）は上から順に読む。NeurIPS を作るまでは 2 段組の並べ方だけで、1 段組のページでは幅の狭い見出しが段落より先に並び、段落が隣の節に入っていた。ACL の PDF は節番号と題が別の行に分かれることがある（`1` / `Introduction`）が、`pdf_to_struct` はこれを 1 つの見出しにつなぐ。1 ページ目の下にある会議の脚注（`Proceedings of the … Annual Meeting …`）は `scrub()` が消す。ICLR の各ページの上にある "Published as a conference paper at ICLR 2025" は `BOILER` と `FOOTER_RE` が消す。ほかの学会で同様の脚注・ヘッダが本文に混ざったら `FOOTER_RE` に足す。番号なしの節（ICLR の Reproducibility Statement、LLM 利用の開示など）は `UNNUM_HEADS` と `CANON` に足すと、見出しとして切り出され、`check` でコーパスの 80% 以上にある節が欠けていれば知らせる。
+- `pdf_to_struct` はページごとに 1 段組か 2 段組かを判定する（左右の段に 15 語を超える段落がそれぞれ 2 つ以上あれば 2 段組）。2 段組（ICCV・CVPR・ICML・ACL）は左段 → 右段の順、1 段組（NeurIPS・ICLR）は上から順に読む。NeurIPS を作るまでは 2 段組の並べ方だけで、1 段組のページでは幅の狭い見出しが段落より先に並び、段落が隣の節に入っていた。ACL の PDF は節番号と題が別の行に分かれることがある（`1` / `Introduction`）が、`pdf_to_struct` はこれを 1 つの見出しにつなぐ。1 ページ目の下にある会議の脚注（`Proceedings of the … Annual Meeting …`）は `scrub()` が消す。ICLR の各ページの上にある "Published as a conference paper at ICLR 2025" は `BOILER` と `FOOTER_RE` が消す。LNCS（ECCV）の 2 ページ目以降の柱（奇数ページは「短いタイトル + ページ番号」、偶数ページは「ページ番号 + 著者名 et al.」）は、`pdf_to_struct` がページ上端の短い行として落とす。これを落とさないと、"2 Kim et al." が節の見出しとして切り出され、節番号の判定も狂う。LNCS の箇条書きの記号（–）は、`intro_features` が段落の頭の "- " として数える。ほかの学会で同様の脚注・ヘッダが本文に混ざったら `FOOTER_RE` に足す。番号なしの節（ICLR の Reproducibility Statement、LLM 利用の開示など）は `UNNUM_HEADS` と `CANON` に足すと、見出しとして切り出され、`check` でコーパスの 80% 以上にある節が欠けていれば知らせる。
 - 3–5 本を `--keep-pdf` で取り、`json/` の節の切れ方を目で確かめてから全件を取る。数式番号を見出しと誤認していないか（`next_ok` の判定）を見る。
 - NeurIPS / ICLR / ICML は付録（NeurIPS はチェックリストも）が本文の後ろに続く。`References` で止めているので付録は入らない（それでよい）。
 

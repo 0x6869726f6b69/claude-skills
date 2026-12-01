@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: eccv-memo-raw-gaussians
+expected_outcome: |
+  日本語の研究メモ（暗所の RAW 画像からの 3D Gaussian Splatting）から、ECCV の最高評価論文の型に沿った英語の本文を LaTeX で書く。
+  番号の引用（.bib が無いので仮のキーか \TODO。番号の引用を裸で主語にしない）、序論から参照する Fig. 1 と結論を言い切るキャプション案、
+  3–4 項目の貢献、観察（分割の回数が 3.1 倍）を gap の証拠にすること、メモの数値どおりの主結果・アブレーション・速度・ガウシアン数・ユーザースタディ、
+  不利な結果（ISO 25600 以上で RawNeRF に負ける）、限界、seed とばらつき、検定をしていないので significant を使わないこと、
+  本文に付録を置かず補足資料へ送ること、投稿版にリンクを書かないことを含む。メモに無い数値・文献を足さず、notes に事実の台帳を書く。
+context:
+  scaffold_script: place-files.sh

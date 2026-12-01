@@ -41,10 +41,12 @@ UA = "Mozilla/5.0 (compatible; venue-style-writer/1.0)"
 # 学会の登録。新しい学会を足すときはここに 1 行足す（references/adding_a_venue.md を参照）。
 #   miniconf     : 公式バーチャルサイトの orals-posters JSON（decision に採択区分が入っている）
 #   index        : PDF の場所を引くための一覧ページ（CVF Open Access、PMLR の巻など）
-#   pdf_from     : "cvf" | "pmlr"（どちらも index のタイトルで照合する）
+#   pdf_from     : "cvf" | "pmlr" | "neurips"（index のタイトルで照合する）| "anthology"（ACL Anthology）
+#                  | "miniconf"（JSON の paper_pdf_url をそのまま使う。ECCV）
 #   decision_map : JSON の decision の文字列 → 区分名（oral / highlight / spotlight / poster）
 #   oral_event   : True なら、Oral の発表枠（eventtype == "Oral"）がある論文を oral とする
 #                  （ICML 2026 のように decision が spotlight のまま Oral 発表に選ばれる年がある）
+#   spotlight_event : True なら、Spotlight の発表枠がある論文を spotlight とする（ECCV 2026）
 # ---------------------------------------------------------------------------
 VENUES = {
     "iccv2025": {
@@ -133,6 +135,29 @@ VENUES = {
         "top": ["oral"],
         "verified": "2026-12-01",
     },
+    # ECCV：偶数年だけ開催。miniconf JSON の decision は空（2024）か "Accept Poster"（2026）で、
+    # Oral / Spotlight は発表枠（eventtype）で決まる。PDF は JSON の paper_pdf_url
+    # （2024 は ecva.net の公式の公開版、2026 はバーチャルサイトのメディアサーバー）。
+    "eccv2024": {
+        "name": "ECCV 2024",
+        "miniconf": "https://eccv.ecva.net/static/virtual/data/eccv-2024-orals-posters.json",
+        "pdf_from": "miniconf",
+        "decision_map": {"": "poster"},
+        "oral_event": True,
+        "top": ["oral"],
+        "verified": "2026-12-01",
+    },
+    "eccv2026": {
+        "name": "ECCV 2026",
+        "miniconf": "https://eccv.ecva.net/static/virtual/data/eccv-2026-orals-posters.json",
+        "abstracts": "https://eccv.ecva.net/static/virtual/data/eccv-2026-abstracts.json",
+        "pdf_from": "miniconf",
+        "decision_map": {"accept poster": "poster", "": "poster"},
+        "oral_event": True,
+        "spotlight_event": True,
+        "top": ["oral", "spotlight"],
+        "verified": "2026-12-01",
+    },
 }
 
 
@@ -192,10 +217,12 @@ def load_miniconf(venue: dict) -> list[dict]:
     dmap = venue.get("decision_map", {})
     # 要旨が orals-posters JSON に無い年は、別の abstracts JSON（{id: 要旨}）から補う
     abs_by_id = json.loads(fetch_bytes(venue["abstracts"]).decode("utf-8")) if venue.get("abstracts") else {}
-    oral_sessions = {}  # Oral の発表セッション名（層別の抽出に使う）
+    oral_sessions, spot_sessions = {}, {}  # Oral / Spotlight の発表セッション名（層別の抽出に使う）
     for it in items:
         if it.get("eventtype") == "Oral":
             oral_sessions.setdefault(norm_title(it.get("name", "")), it.get("session") or "")
+        elif it.get("eventtype") == "Spotlight":
+            spot_sessions.setdefault(norm_title(it.get("name", "")), it.get("session") or "")
     out, seen = [], {}
     for it in items:
         raw = (it.get("decision") or "").strip().lower()
@@ -205,21 +232,30 @@ def load_miniconf(venue: dict) -> list[dict]:
         # （2 会場の年は Oral の枠に "-cdmx" のような会場の接尾辞が付くので落とす）
         track = re.sub(r".*[/=]", "", it.get("sourceurl") or "") if "openreview" in (it.get("sourceurl") or "") else ""
         track = re.sub(r"-[a-z]+$", "", track)
+        abstract = (it.get("abstract") or abs_by_id.get(str(it.get("id")), "") or "").strip()
         if not key:
             continue
-        if key in seen:
-            if track and not seen[key]["track"]:
-                seen[key]["track"] = track
+        if key in seen:  # 同じ論文の発表枠が複数ある（Poster と Oral など）：欠けている欄だけ補う
+            row = seen[key]
+            if track and not row["track"]:
+                row["track"] = track
+            if abstract and not row["abstract"]:
+                row["abstract"] = abstract
+            if it.get("paper_pdf_url") and not row["pdf_url"]:
+                row["pdf_url"] = it["paper_pdf_url"]
             continue
         if venue.get("oral_event") and key in oral_sessions:
             dec = "oral"
+        elif venue.get("spotlight_event") and key in spot_sessions:
+            dec = "spotlight"  # ECCV 2026 のように decision が poster のまま Spotlight の発表枠で決まる年
         row = {
             "title": html.unescape(it.get("name", "")).strip(),
             "decision": dec,
-            "abstract": (it.get("abstract") or abs_by_id.get(str(it.get("id")), "") or "").strip(),
-            "session": oral_sessions.get(key) or it.get("session"),
+            "abstract": abstract,
+            "session": oral_sessions.get(key) or spot_sessions.get(key) or it.get("session"),
             "track": track,
             "paper_url": it.get("paper_url") or "",
+            "pdf_url": it.get("paper_pdf_url") or "",  # miniconf の PDF（pdf_from: "miniconf" の学会で使う）
             "venue": venue["name"],
         }
         seen[key] = row
@@ -278,6 +314,10 @@ def cmd_list(a):
         table = neurips_index(v["index"])
         for r in rows:
             r["pdf"], r["html"] = table.get(norm_title(r["title"]), ("", ""))
+    elif v["pdf_from"] == "miniconf":  # バーチャルサイトの JSON の paper_pdf_url をそのまま使う（ECCV）
+        for r in rows:
+            r["pdf"] = r.get("pdf_url", "")
+            r["html"] = r.get("paper_url") or r["pdf"]
     sel = [r for r in rows if r["decision"] in decisions]
     if a.track:  # 例：--track Conference（NeurIPS の main track だけ）
         sel = [r for r in sel if r.get("track") in a.track.split(",")]
@@ -360,6 +400,15 @@ def pdf_to_struct(pdf_path: str) -> dict:
         for x0, y0, x1, y1, txt, *_ in bl:
             txt = clean(txt).strip()
             if not txt:
+                continue
+            # 2 ページ目以降の柱（LNCS の ECCV など：奇数ページは「短いタイトル + ページ番号」、偶数ページは
+            # 「ページ番号 + 著者名 et al.」）をページ上端の短い行として落とす
+            #   節の見出し（"3 Method"）と取り違えないよう、番号が先なら著者の頭文字が続く形だけを柱とみなす
+            one_line = re.sub(r"\s+", " ", txt)
+            if (pno > 0 and y1 < 0.14 * page.rect.height and len(one_line.split()) <= 16
+                    and (re.fullmatch(r"(?!\d{1,2}(\.\d)*\s).*\S\s+\d{1,3}", one_line)
+                         or re.fullmatch(r"\d{1,3}\s+(?:[A-Z]\.\s?(?:-?[A-Z]\.\s?)*)[A-Z][\w\-']+.*", one_line)
+                         or re.fullmatch(r"\d{1,3}\s+[A-Z][\w\-']+(?:\s+[A-Z][\w\-']+)?\s+et al\.?", one_line))):
                 continue
             wide = (x1 - x0) > 0.6 * W
             col = 0 if wide else (0 if (x0 + x1) / 2 < W / 2 else 1)
@@ -762,7 +811,8 @@ def paper_metrics(sections: list[dict]) -> dict:
 
 def intro_features(paras: list[str]) -> dict:
     text = " ".join(paras)
-    bullets = len(re.findall(r"(^|\s)[•●▪◦]\s", text))
+    # LNCS（ECCV）の箇条書きの記号は "–"（clean() で "-" になる）。段落の頭にあるものだけを数える
+    bullets = len(re.findall(r"(^|\s)[•●▪◦]\s", text)) + sum(bool(re.match(r"[-–]\s[A-Z]", p)) for p in paras)
     contrib = re.search(r"(our|main|key) contributions?|contributions (are|of this|can be)|in summary, (we|our)|to summarize", text, re.I)
     return {"paragraphs": len(paras), "bullets": bullets, "has_contrib_statement": bool(contrib),
             "mentions_fig1": bool(re.search(r"\b(Fig\.|Figure)\s*1\b", text))}
@@ -1251,7 +1301,7 @@ def cmd_families(a):
                 m = re.match(r"^([A-Z][A-Za-z0-9\-]*(?: [A-Za-z0-9\-&/]+){0,5})\. [A-Z(]", p)
                 if m and not re.match(r"^(We|The|This|Our|In|It|As|For|To|A|An|These|Here|Note|Fig|Table|Tab|Eq|Sec)\b", m.group(1)):
                     seen_run.add(m.group(1).lower())
-                for b in re.findall(r"[•●▪◦]\s*([A-Z][a-z]+(?: [a-z\-]+)?)", p):
+                for b in re.findall(r"[•●▪◦]\s*([A-Z][a-z]+(?: [a-z\-]+)?)", p) + re.findall(r"^[-–]\s([A-Z][a-z]+(?: [a-z\-]+)?)", p):
                     seen_b.add(b)
                 for fam, vs in FAMILIES.items():
                     for v, pat in vs.items():
