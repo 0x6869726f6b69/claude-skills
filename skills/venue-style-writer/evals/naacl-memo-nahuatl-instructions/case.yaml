@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: naacl-memo-nahuatl-instructions
+expected_outcome: |
+  日本語の研究メモ（ナワトル語のウァステカ方言で書かれた指示に LLM が従えるかを測る NahuaInstruct）から、NAACL の受賞論文の型に沿った英語の本文を LaTeX で書く。
+  著者・年の引用（.bib が無いので仮のキーか \TODO）、対象の言語・方言の明示と主張の範囲の限定、翻訳者・評価者の人数・報酬・一致度・倫理審査、
+  メモの数値どおりの主結果・スペイン語で答えた割合・LLM 判定と人の相関（ナワトル語では判定に頼らないこと）、検定した差だけを有意と呼ぶこと、
+  分野別の差、Figure / Table / Section の略さない参照、要旨で novel / we propose / extensive experiments に頼らないこと、
+  結論の後の番号なしの Limitations と Ethical Considerations、投稿版にリンクを書かないことを含む。
+  メモに無い数値・文献を足さず、notes に事実の台帳と、Responsible NLP checklist・Acknowledgements 用の AI 利用の開示の下書きを書く。
+context:
+  scaffold_script: place-files.sh

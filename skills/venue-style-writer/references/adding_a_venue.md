@@ -1,6 +1,6 @@
-# 学会を追加する（NAACL など）
+# 学会を追加する（EACL・COLING など）
 
-ICCV・CVPR・ECCV・ICML・ICLR・NeurIPS・ACL・EMNLP のプロファイルを作ったのと同じ手順で、ほかの学会のプロファイル `references/venues/<venue>/` を作る。所要時間の目安は、論文 70–130 本の取得に 15–30 分、精読エージェント 5 体の分析に 15–30 分、統合に 30–60 分。
+ICCV・CVPR・ECCV・ICML・ICLR・NeurIPS・ACL・EMNLP・NAACL のプロファイルを作ったのと同じ手順で、ほかの学会のプロファイル `references/venues/<venue>/` を作る。所要時間の目安は、論文 70–130 本の取得に 15–30 分、精読エージェント 5 体の分析に 15–30 分、統合に 30–60 分。
 
 ## 0. 先に決めること
 
@@ -12,7 +12,7 @@ ICCV・CVPR・ECCV・ICML・ICLR・NeurIPS・ACL・EMNLP のプロファイル�
     - 賞の種類：Best / Outstanding / Best Resource / Best Theme / Best Social Impact。EMNLP にはさらに SAC Highlight と People's Choice がある。
     - ACL Anthology の XML の `<award>` に入っている。
     - Oral は Anthology に記録されないので使わない。公式プログラムと照合すれば足せるが、受賞だけでも本数は足りる（ACL 2025・2026 で 68 本、EMNLP 2025・2026 の main で 96 本）。
-- **年度**：直近 2 回。隔年開催（ICCV は奇数年、ECCV は偶数年）に注意し、存在しない年度を探さない。
+- **年度**：直近 2 回。隔年開催（ICCV は奇数年、ECCV は偶数年）や、毎年は開かれない会議（NAACL は 2024・2025 の後、2026 年が無く次は 2027 年）に注意し、存在しない年度を探さない。Anthology の XML が 404 なら、その年の回は無いか、まだ出ていない。
 - **ダウンロードの許可**：PDF を 70–130 本取得するので、件数・取得元・合計サイズの見込み（1 本 2–10 MB。ACL は 1 本 1–5 MB）をユーザーに伝えて許可を得る。PDF はテキスト化した後に消す（`--keep-pdf` を付けない）。
 
 ## 1. 一覧を作る（`scripts/corpus.py list`）
@@ -51,6 +51,7 @@ ICCV・CVPR・ECCV・ICML・ICLR・NeurIPS・ACL・EMNLP のプロファイル�
 
     巻の名前（`long` / `main` など）は会議と年で違うので、XML の `<volume id=…>` で確かめる（ACL は `long` と `short` が別の巻、EMNLP は `main` に両方が入る）。受賞の印が XML に入るのは会議の後しばらくしてから。入っていなければ公式サイトの受賞一覧と照合する。取得は `fetch … --award all`。
     - 受賞の種類で本数を変えたいとき（EMNLP では SAC Highlight Award が受賞の半数近くを占める）は、`list` の出力から論文を選んだ一覧を自分で作り、それを `fetch … --award all` に渡す。賞の名前は各論文の `session` に入っている。
+    - **XML に受賞の印が無い会議**（NAACL 2024・2025）：公式の発表（ブログ、発表スライド）から本会議の賞を書き写し、`marks` に `{"url": 出典, "decision": "award", "titles": [(賞の名前, タイトル), …]}` として書く。`titles` はページを取得せずに照合し、賞の名前を `session` に入れる。照合できなかったタイトルは stderr に出る。LaTeX の残り（`	exttt{}`）でタイトルの末尾が食い違うときは、正規化した先頭 40 字が一意に合えば同じ論文とみなす。Demo・Industry・SRW の賞は本会議の論文ではないので入れない。
   - `neurips`：proceedings.neurips.cc の巻のページ（`.../paper_files/paper/<year>/vol<NN>-main-conference`）とタイトルで照合（NeurIPS。main・Datasets & Benchmarks・Position の 3 track が同じページにある）。
     - miniconf JSON の `sourceurl`（OpenReview の group）から track が分かる。`list --track Conference` のように track ごとに一覧を作る。
     - `fetch` を track ごとに本数を変えて、同じ `--out` に何回か実行する（manifest は足し合わされる）。
@@ -84,9 +85,14 @@ python -P <skill_dir>/scripts/corpus.py fetch <work>/papers.json --out <work>/co
 ## 3. 集計する（`stats`、`abstracts`）
 
 ```bash
-python -P <skill_dir>/scripts/corpus.py stats <work>/corpus -o <work>/stats.json
 python -P <skill_dir>/scripts/corpus.py abstracts --venue cvpr2025 -o <work>/abstract_stats.json
+python -P <skill_dir>/scripts/corpus.py families <work>/corpus -o <work>/families.json
+python -P <skill_dir>/scripts/corpus.py stats <work>/corpus -o <work>/stats.json \
+  --venue-name "CVPR 2025 + 2026 (Oral + Highlight)" \
+  --abstracts <work>/abstract_stats.json --families <work>/families.json
 ```
+
+`stats` は最後に回し、`--venue-name`・`--abstracts`・`--families` を必ず付ける。付けないと、`check` の見出しに学会名が出ず、要旨の比較（最高評価で少ない語）も使われない（NAACL で一度付け忘れた）。
 
 公式の要旨が無い論文（CVPR 2026 など）は、`stats` が本文から抽出した Abstract の節で要旨の語数・文数を数える。
 
