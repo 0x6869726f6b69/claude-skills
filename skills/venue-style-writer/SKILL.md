@@ -11,21 +11,21 @@ description: 論文の原案（日本語のメモ・下書き・英語の草稿�
 
 ## 対応している学会
 
-| 分野 | 学会 | 状態 | プロファイル |
+| 分野 | 学会 | 状態 | プロファイル（`references/venues/` の下） |
 | --- | --- | --- | --- |
-| CV 系 | **ICCV** | 対応 | `references/venues/iccv/` |
-| | **CVPR** | 対応 | `references/venues/cvpr/` |
-| | **ECCV** | 対応 | `references/venues/eccv/` |
-| ML 系 | **ICML** | 対応 | `references/venues/icml/` |
-| | **ICLR** | 対応 | `references/venues/iclr/` |
-| | **NeurIPS** | 対応 | `references/venues/neurips/` |
-| AI 全般 | **AAAI** | 対応 | `references/venues/aaai/` |
-| | **IJCAI** | 対応（ルールより推敲と点検だけ使用可） | `references/venues/ijcai/` |
-| NLP 系 | **ACL** | 対応 | `references/venues/acl/` |
-| | **EMNLP** | 対応 | `references/venues/emnlp/` |
-| | **NAACL** | 対応 | `references/venues/naacl/` |
+| CV 系 | **ICCV** | 対応 | `iccv/` |
+| | **CVPR** | 対応 | `cvpr/` |
+| | **ECCV** | 対応 | `eccv/` |
+| ML 系 | **ICML** | 対応 | `icml/` |
+| | **ICLR** | 対応 | `iclr/` |
+| | **NeurIPS** | 対応 | `neurips/` |
+| AI 全般 | **AAAI** | 対応 | `aaai/` |
+| | **IJCAI** | 対応（ルールより推敲と点検だけ使用可） | `ijcai/` |
+| NLP 系 | **ACL** | 対応 | `acl/` |
+| | **EMNLP** | 対応 | `emnlp/` |
+| | **NAACL** | 対応 | `naacl/` |
 | | EACL | 未作成（ACL・EMNLP・NAACL で代用） | — |
-| その他 | — | 未作成 | `references/adding_a_venue.md` の手順で作る |
+| その他 | — | 未作成（`references/adding_a_venue.md` の手順で作る） | — |
 
 各プロファイルの元になった論文（年度・区分・本数）と学会ごとの注意は `references/venues/overview.md`、対象論文の一覧と集計の方法は各学会の `corpus.md` にある。
 
