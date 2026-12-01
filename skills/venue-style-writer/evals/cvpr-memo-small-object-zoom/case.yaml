@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: cvpr-memo-small-object-zoom
+expected_outcome: |
+  日本語の研究メモ（学習なしの open-vocabulary segmentation で小さな物体を拾う PatchLens）から、CVPR の最高評価論文の型に沿った英語の本文を LaTeX で書く。
+  番号の引用（.bib が無いので仮のキーか \TODO。番号の引用を裸で主語にしない）、序論から参照する Fig. 1 と要点を言い切るキャプション案、
+  3–4 項目の貢献、観察（小さな物体の IoU 4.2 vs 31.5、オラクルの切り出しで 11.8）を gap の証拠にすること、
+  メモの数値どおりの主結果・小さな物体の結果・アブレーション・コスト（時間とメモリ、画像全体を 2 倍にする案との比較）、
+  不利な結果（VOC20 で 80.9 → 80.6）、限界、Author Kit の書き方（\cref の略形、\eg \etal のマクロ）、
+  本文に付録を置かず補足資料へ送ること、投稿版にリンクを書かないことを含む。メモに無い数値・統計・文献を足さず、notes に事実の台帳を書く。
+context:
+  scaffold_script: place-files.sh
