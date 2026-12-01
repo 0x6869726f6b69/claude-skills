@@ -1,6 +1,6 @@
-# 学会を追加する（COLING・KDD など）
+# 学会を追加する（COLING・WSDM など）
 
-ICCV・CVPR・ECCV・ICML・ICLR・NeurIPS・ACL・EMNLP・NAACL・EACL・AAAI・IJCAI のプロファイルを作ったのと同じ手順で、ほかの学会のプロファイル `references/venues/<venue>/` を作る。所要時間の目安は、論文 70–130 本の取得に 15–30 分、精読エージェント 5 体の分析に 15–30 分、統合に 30–60 分。
+ICCV・CVPR・ECCV・ICML・ICLR・NeurIPS・KDD・ACL・EMNLP・NAACL・EACL・AAAI・IJCAI のプロファイルを作ったのと同じ手順で、ほかの学会のプロファイル `references/venues/<venue>/` を作る。所要時間の目安は、論文 70–130 本の取得に 15–30 分、精読エージェント 5 体の分析に 15–30 分、統合に 30–60 分。
 
 ## 0. 先に決めること
 
@@ -14,6 +14,7 @@ ICCV・CVPR・ECCV・ICML・ICLR・NeurIPS・ACL・EMNLP・NAACL・EACL・AAAI�
     - Oral は Anthology に記録されないので使わない。公式プログラムと照合すれば足せるが、受賞だけでも本数は足りる（ACL 2025・2026 で 68 本、EMNLP 2025・2026 の main で 96 本）。
   - AAAI：Outstanding Paper（毎年 3–5 本。特別トラックの賞を足しても 4–8 本）と Oral（2025 は約 600 本、2026 は約 1,050 本。採択の 2–3 割）。Oral は公式の発表スケジュールの PDF にしか載っていない。
   - IJCAI：Oral・Spotlight の区分が無く、本会議の賞は Distinguished Paper（毎年 3 本）だけ。3 年分の 9 本では足りないので、Main Track の採択論文から無作為に足し（`fetch … --award all --poster 51 --seed 0`）、統計は「採択論文の標準」として書き、受賞との違いは精読から傾向として書く。
+  - KDD：Oral の区分が無く、各トラック（Research・Applied Data Science・Datasets and Benchmarks・2026 年からの AI for Sciences）の論文賞（Best Paper・Runner-up・Honorable Mention、Research の Best Student Paper）が最高評価。2025・2026 で 25 本あるが、arXiv で KDD の書式の版が見つかったのは 13 本だけなので、Research Track の採択論文を足して 60 本にした（統計は採択論文の標準）。
 - **学会の生成 AI の方針**：Call for Papers と学会の方針のページで、AI に本文を書かせてよいかを確かめる。多くの学会は著者の責任で使ってよい（開示が要る学会もある）が、**IJCAI は自分で書いた文を磨くことだけを認め、新しい文・アイデア・論証の生成を禁じる**。そういう学会では、プロファイルを「推敲と点検だけ」の形にする：`profile.md` の最初に規定と「頼まれたこと → 動き方」の表と推敲モードの手順を置き、`style.md`・`structure.md`・`phrasebook.md` の冒頭に「著者が自分で書くための指針・推敲の基準として使う」と書き、SKILL.md の 0 節に断る条件を足す。評価には「メモから書いてと頼まれて断る」ケースと「著者の草稿を推敲だけする」ケースを入れる（`evals/ijcai-memo-policy-refusal`、`evals/ijcai-polish-own-draft`）。
 - **年度**：直近 2 回。隔年開催（ICCV は奇数年、ECCV は偶数年）や、毎年は開かれない会議（NAACL は 2024・2025 の後、2026 年が無く次は 2027 年）に注意し、存在しない年度を探さない。Anthology の XML が 404 なら、その年の回は無いか、まだ出ていない。
 - **ダウンロードの許可**：PDF を 70–130 本取得するので、件数・取得元・合計サイズの見込み（1 本 2–10 MB。ACL は 1 本 1–5 MB）をユーザーに伝えて許可を得る。PDF はテキスト化した後に消す（`--keep-pdf` を付けない）。
@@ -74,6 +75,11 @@ ICCV・CVPR・ECCV・ICML・ICLR・NeurIPS・ACL・EMNLP・NAACL・EACL・AAAI�
     3. `fetch … --workers 1 --sleep 15 --check aaai`：arXiv の robots.txt の Crawl-delay（15 秒）を守る。arXiv の版には拡張版（付録つき、参考文献が 10 ページ目以降）や別の書式の版があるので、US レター判で、参考文献が 9 ページ目までに始まり、AAAI の著作権表示か AAAI の記載（arXiv のコメントか 1 ページ目）があるものだけを残す。外した論文は `json/<id>.skip` に理由を書き、取り直さない。2024–2026 年の受賞 16 本のうち arXiv にあったのは 13 本、そのうち書式の点検を通ったのは 8 本だった。
     - aaai.sty の既定では節に番号が無い（`\setcounter{secnumdepth}{0}`）。VENUES に `font_heads: True` を書くと、`pdf_to_struct` が、全部が太字で本文より大きい字の行を見出しとみなす（本文より 1.5pt 以上大きければ節、それ未満なら小節）。見出しと段落が 1 つのブロックに入っていても、行ごとの字の情報で切り分ける。文字と字の情報は PyMuPDF の同じ `dict` から作る（`get_text("blocks")` と `dict` ではブロックの番号がずれて、見出しが二重に出た）。
     - AAAI の 1 ページ目の著作権表示と、arXiv の版の左余白の識別子（`arXiv:2412.08457v2 [cs.AI] …`）は `BOILER` が消す。
+  - `arxiv`（KDD）：ACM Digital Library（dl.acm.org）と acm.org は Cloudflare のボット判定で 403 を返す。**回避しない**。AAAI と同じ 3 段で作る。
+    1. `list`：`roster_pages` に採択論文の一覧のページを書く（`{"url", "regex", "track"}`。KDD 2025 の Research Track は `<td><strong>タイトル</strong><br/>DOI:` の形で 552 本）。`load_roster` がタイトルを `decision = "poster"` の行にする。受賞は公式の Awards のページから `marks` の `titles`（賞の名前とトラック、例 "Best Paper Runner-up, ADS"）に書き、名簿に無いトラックの論文は `add_missing: True` で足す。KDD 2026 は名簿を作らず、受賞だけを使った。
+    2. `arxiv … --poster N`：受賞は全部、採択は名簿から N 本を無作為に選んで arXiv の API で探す（KDD は 146 本を引いて 75 本が見つかった）。
+    3. `fetch … --workers 1 --sleep 15 --check kdd`：US レター判で、参考文献が 10 ページ目までに始まり、KDD の年の記載（`KDD '25` など、SIGKDD の会議名、または arXiv のコメント）と、1 ページ目に ACM Reference Format か CCS Concepts があるものだけを残す。外した理由は `json/<id>.skip` に書かれる（KDD では、KDD の記載が無い 8 本、ACM の書式でない 4 本、拡張版・別の書式 3 本）。
+    - ACM の 1 ページ目の囲み（CCS Concepts の `• Computing methodologies → …`、Keywords、ACM Reference Format、著作権・ライセンス・ISBN・DOI の行、`KDD '25, August …` の会議の行、所属・共同第一著者の脚注）は `ACM_BOILER` が消し、Keywords のような語の列挙の行（文の終わりが無く、カンマ・セミコロンで 3 項目以上、1 項目 5 語以下）は `is_keyword_list` が消す。これが無いと、要旨の節にこれらが混ざって語数が倍になった。
   - `ijcai`：ijcai.org の proceedings のページ（`https://www.ijcai.org/proceedings/<year>/`）から名簿を作る（`load_ijcai`）。各論文は `paper_wrapper` の行で、タイトル・PDF・節（`section_title`：Main Track、Special Track、Survey Track など）・分野（`subsection_title`）が取れる。`tracks` で使う節を選ぶ（2024・2025 は `["Main Track"]`。2026 は Main Track の中の Search と Uncertainty in AI が別の節に分かれていたので足した）。区分はすべて poster で、Distinguished Paper は公式の発表（AIhub の記事など）から `marks` の `titles` で付ける。要旨は proceedings のページに無いので、`abstracts` の比較は使わない（本文から抽出した Abstract の節で数える）。
 - `decision` の名前が学会・年度で違うので、最初に `collections.Counter` で中身を確かめる。
   - `decision_map` で区分名をそろえる（例：ICML 2025 の `accept (spotlight poster)` → `spotlight`、2026 の `accept (regular)` → `poster`）。
@@ -136,7 +142,7 @@ ICCV・ICML・ACL のファイルと同じ構成にする（ほかの学会と�
 
 - ページ数（本文の上限、参考文献・付録・Limitations・Broader Impact・Checklist の扱い）
 - 必須の節（ICML の Impact Statement、NeurIPS の Paper Checklist、ICLR の Reproducibility / Ethics Statement（任意）と 2026 年からの LLM 利用の開示、ACL の Limitations は必須でページ数に数えない、など）
-- 生成 AI の方針（使ってよいか、開示が要るか、生成を禁じるか。IJCAI は推敲だけ。AAAI は 2025 年は LLM の生成した文を禁じていたが、2027 年は「慎重に使ってよい」に変わった。年ごとに確かめる）
+- 生成 AI の方針（使ってよいか、開示が要るか、生成を禁じるか。IJCAI は推敲だけ。AAAI は 2025 年は LLM の生成した文を禁じていたが、2027 年は「慎重に使ってよい」に変わった。KDD など ACM の会議は ACM の Policy on Authorship に従い、AI に生成させた文・図・コードを論文の中で申告する。年ごとに確かめる）
 - 書式（1 段組か 2 段組か、`\paragraph` の多さ、図表の位置）
 - 相互参照の書式（CVF 系は `Fig.` `Tab.` `Sec.` `Eq.` の省略形が多い。ACL は `Figure` `Table` `Section` が多い）
 - 文化（理論の比重、定理・命題の書き方、統計的な有意性の書き方、ACL の "we" の使い方など）

@@ -10,13 +10,14 @@ SKILL.md の「対応している学会」の表の補足。各プロファイ�
 | **CVPR**（`cvpr/`） | CVPR 2025・2026 の Oral 30 本・Highlight 30 本の本文、うち 40 本を精読、2025 年の採択 2,871 本の要旨（2026 年は要旨の公開データが無い）と 2 年分のタイトル。ICCV と同じ CVF の 2 段組・8 ページ |
 | **ECCV**（`eccv/`） | ECCV 2026 の Oral 28 本すべてと Spotlight 32 本の本文、うち 40 本を精読、採択 2,834 本の要旨。ECCV は偶数年のみ開催で 2025 年の回は無い。LNCS の 1 段組・14 ページ |
 
-## ML 系
+## ML・データマイニング系
 
 | 学会 | 元になった論文と注意 |
 | --- | --- |
 | **ICML**（`icml/`） | ICML 2025・2026 の Oral 40 本・Spotlight 40 本の本文、うち 40 本を精読、採択 9,982 本の要旨。Position 論文の型を含む |
 | **ICLR**（`iclr/`） | ICLR 2025 の Oral 20 本・Spotlight 15 本と ICLR 2026 の Oral 25 本の本文（2026 年は Spotlight の区分が無い）、うち 40 本を精読、採択 9,061 本の要旨。PDF は proceedings.iclr.cc から |
 | **NeurIPS**（`neurips/`） | NeurIPS 2025 の Oral・Spotlight 60 本（main track 48、Datasets & Benchmarks 4、Position 8）の本文、うち 40 本を精読、採択 5,849 本の要旨。2026 年は proceedings が未刊行のため含めていない |
+| **KDD**（`kdd/`） | KDD 2025・2026 の論文賞 13 本（Research・ADS・Datasets and Benchmarks・AI for Sciences の各トラックの Best Paper・Runner-up・Honorable Mention など）と、KDD 2025 の Research Track の採択 47 本の本文、うち 40 本を精読。Oral の区分が無いので、統計は Research Track の採択論文の標準を表す。ACM Digital Library はボット判定で守られていて取らなかったので、本文は著者が arXiv に置いた ACM の sigconf の版。ACM の方針で、生成 AI に文などを作らせたら論文の中で申告する。2027 年は締め切りが年 2 回で、第 1 回は終わり、第 2 回は 2027 年 2 月 |
 
 ## AI 全般
 

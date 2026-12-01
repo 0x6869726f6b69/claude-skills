@@ -349,6 +349,54 @@ VENUES = {
         "top": ["award", "oral"],
         "verified": "2026-12-01",
     },
+    # KDD：ACM Digital Library はボット判定（Cloudflare）で守られているので使わない（回避しない）。Oral の区分は無い。
+    # 名簿は公式サイトの Research Track の採択論文の一覧（2025）と、受賞のページ（4 トラック）から作り、本文は arXiv の版を
+    # `arxiv` で探し、fetch --check kdd で ACM の sigconf の採択版の書式のものだけを残す。
+    "kdd2025": {
+        "name": "KDD 2025",
+        "pdf_from": "arxiv",
+        "roster_pages": [{"url": "https://kdd.org/kdd2025/research-track-papers-2/",
+                          "regex": r"<td><strong>(.*?)</strong><br\s*/?>\s*DOI:", "track": "Research"}],
+        "marks": [{"url": "https://kdd.org/kdd2025/awards/", "decision": "award", "add_missing": True,
+                   "titles": [
+                       ("Best Paper, Research", "Improving Group Robustness on Spurious Correlation via Evidential Alignment"),
+                       ("Best Paper Runner-up, Research", "Monitoring Robustness and Individual Fairness"),
+                       ("Best Paper Honorable Mention, Research", "SIGEM: A Simple Yet Effective Similarity Based Graph Embedding Method"),
+                       ("Best Student Paper, Research", "Taming Recommendation Bias with Causal Intervention on Evolving Personal Popularity"),
+                       ("Best Student Paper Runner-up, Research", "Brain Effective Connectivity Estimation via Fourier Spatiotemporal Attention"),
+                       ("Best Student Paper Honorable Mention, Research", "Verification of Incomplete Graph Unlearning Through Adversarial Perturbations"),
+                       ("Best Paper, ADS", "Evaluating Decision Rules Across Many Weak Experiments"),
+                       ("Best Paper Runner-up, ADS", "Put Teacher in Student's Shoes: Cross-Distillation for Ultra-compact Model Compression Framework"),
+                       ("Best Paper Honorable Mention, ADS", "Web Scale Graph Mining for Cyber Threat Intelligence"),
+                       ("Best Paper Honorable Mention, ADS", "VLM as Policy: Common-Law Content Moderation Framework for Short Video Platform"),
+                       ("Best Paper, Datasets and Benchmarks", "When Heterophily Meets Heterogeneity: Challenges and a New Large-Scale Graph Benchmark"),
+                       ("Best Paper Runner-up, Datasets and Benchmarks", "A Guide to Misinformation Detection Data and Evaluation"),
+                       ("Best Paper Runner-up, Datasets and Benchmarks", "HtFLlib: A Comprehensive Heterogeneous Federated Learning Library and Benchmark"),
+                   ]}],
+        "top": ["award"],
+        "verified": "2026-12-01",
+    },
+    "kdd2026": {
+        "name": "KDD 2026",
+        "pdf_from": "arxiv",
+        "marks": [{"url": "https://kdd2026.kdd.org/awards/", "decision": "award", "add_missing": True,
+                   "titles": [
+                       ("Best Paper, Research", "PiPNN: Ultra-Scalable Graph-based Nearest Neighbor Indexing"),
+                       ("Best Paper Runner-up, Research", "Submodular Maximization under Supermodular Constraints: Greedy Guarantees"),
+                       ("Best Paper Honorable Mention, Research", "EARTH: Accelerating Spatiotemporal Network K-function-Based Analytics"),
+                       ("Best Student Paper, Research", "SCOPE: Cost-Efficient Model Selection for Compound AI Systems under Quality Constraints"),
+                       ("Best Paper, ADS", "MCGrad: Multicalibration at Web Scale"),
+                       ("Best Paper Runner-up, ADS", "Deep-learning Causal Retrieval Optimization for Efficient E-Commerce Distribution in Pinterest"),
+                       ("Best Paper Honorable Mention, ADS", "DeGRe: Dense-supervised Generative Reranking for Recommendation"),
+                       ("Best Paper, Datasets and Benchmarks", "CRAG-MM: Multi-modal Multi-turn Comprehensive RAG Benchmark"),
+                       ("Best Paper Runner-up, Datasets and Benchmarks", "FireSentry: A Multi-Modal Spatio-temporal Benchmark Dataset for Fine-Grained Wildfire Spread Forecasting"),
+                       ("Best Paper Honorable Mention, Datasets and Benchmarks", "QuaMap: A Multi-Backend Benchmark Dataset for Quantum Circuit Mapping and Learning-Based Compiler Evaluation"),
+                       ("Best Paper, AI4Science", "Epistemic-Aware Vision-Language Foundation Model for Fetal Ultrasound Interpretation"),
+                       ("Best Paper Runner-up, AI4Science", "From Surface to Depth: Diagnosing Ocean Vertical Velocity with 3D Frequency Operator"),
+                   ]}],
+        "top": ["award"],
+        "verified": "2026-12-01",
+    },
     # NeurIPS：miniconf JSON の sourceurl で track（Conference / Datasets_and_Benchmarks_Track /
     # Position_Paper_Track）が分かる。PDF は proceedings.neurips.cc（OpenReview はスクリプトを 403 で拒む）。
     # 2026 は proceedings が会議の後に出るので、出たら同じ形で足す。
@@ -468,7 +516,12 @@ def load_venue(venue: dict) -> list[dict]:
     elif venue.get("pdf_from") == "ijcai":
         rows = load_ijcai(venue)
     elif venue.get("pdf_from") == "arxiv":
-        rows = load_schedule(venue) if venue.get("schedule_pdfs") else []
+        if venue.get("schedule_pdfs"):
+            rows = load_schedule(venue)
+        elif venue.get("roster_pages"):
+            rows = load_roster(venue)
+        else:
+            rows = []
     elif venue.get("miniconf"):
         rows = load_miniconf(venue)
     else:
@@ -523,6 +576,20 @@ def load_ijcai(venue: dict) -> list[dict]:
         out.append({"title": clean(t.group(2)), "decision": "poster", "abstract": "", "session": sub or sec,
                     "track": sec, "paper_url": url(t.group(1)), "pdf": url(pdf.group(1)),
                     "html": url(t.group(1)), "venue": venue["name"]})
+    return out
+
+
+def load_roster(venue: dict) -> list[dict]:
+    """KDD：公式サイトの採択論文の一覧ページ（表の行に <strong>タイトル</strong> と DOI）から名簿を作る。
+    roster_pages は [{"url", "regex", "track"}]。regex のグループ 1 がタイトル。区分は poster とし、受賞は marks で付ける。"""
+    out = []
+    for rp in venue["roster_pages"]:
+        page = fetch_bytes(rp["url"]).decode("utf-8", "ignore")
+        titles = [html.unescape(re.sub(r"<.*?>|\s+", " ", t)).strip() for t in re.findall(rp["regex"], page, re.S)]
+        for t in titles:
+            out.append({"title": t, "decision": "poster", "abstract": "", "session": rp.get("track", ""),
+                        "track": rp.get("track", ""), "paper_url": "", "venue": venue["name"]})
+        print(f"  {venue['name']}: {rp.get('track', '')} {len(titles)} 本（{rp['url']}）", file=sys.stderr)
     return out
 
 
@@ -838,8 +905,26 @@ BOILER = re.compile(
     r"Association for the Advancement of Artificial\s+Intelligence \(www\.aaai\.org\)|^arXiv:\d{4}\.\d{4,5}", re.I)
 
 
+ACM_BOILER = re.compile(
+    # ACM の sigconf（KDD）の 1 ページ目の CCS Concepts・ACM Reference Format・ライセンス・著作権の表示と、各ページの柱
+    r"^•\s*[A-Z][\w ,&-]+\s*→|^ACM Reference Format|This work is licensed under a Creative Commons|"
+    r"Permission to make digital or hard copies|Copyright held by the owner|ACM ISBN|doi\.org/10\.1145|doi\.org/XXXXXXX|"
+    r"Proceedings of the \d+(st|nd|rd|th) ACM SIGKDD|KDD\s*['’`]\s*\d\d,?\s+(August|Aug\.?|Toronto|Jeju|San Jose|Barcelona)|"
+    r"contributed equally|[Ii]nternship at|^[∗*†‡]?\s*Corresponding author")
+
+
+def is_keyword_list(t: str) -> bool:
+    """キーワードの並び（"Graph Mining, Graph Transformers, …"）。文の終わりが無く、短い項目をカンマかセミコロンで 3 つ以上並べる。"""
+    if t.rstrip().endswith(".") or ". " in t or len(t.split()) > 30:
+        return False
+    parts = [x for x in re.split(r"[,;]", t) if x.strip()]
+    return len(parts) >= 3 and sum(len(x.split()) for x in parts) / len(parts) <= 5
+
+
 def is_boilerplate(t: str) -> bool:
     if BOILER.search(t):
+        return True
+    if ACM_BOILER.search(t) or is_keyword_list(t):
         return True
     if len(t.split()) < 30 and re.match(
             r"^[\d∗*†‡§]+\s?[A-Z].{0,80}(University|Universit|Institute|Lab|Laboratory|Inc\b|Research|College|School|Academy|Center|Centre|Company|Ltd|GmbH|Corporation)", t):
@@ -1065,11 +1150,23 @@ def format_problem(pdf_path: str, rule: str, meta: dict) -> str:
     doc = fitz.open(pdf_path)
     try:
         p1 = doc[0].get_text()
-        if rule != "aaai":
+        if rule not in ("aaai", "kdd"):
             return ""
         r = doc[0].rect
         if not (abs(r.width - 612) < 4 and abs(r.height - 792) < 4):
             return "US レター判でない"
+        if rule == "kdd":
+            # KDD（ACM の sigconf）：採択版は本文 9 ページ + 参考文献・付録 3 ページ。1 ページ目の ACM Reference Format か
+            # 左下の会議の表示（"KDD '25, August 3–7, 2025, Toronto"）に KDD の年がある版だけを残す
+            ref_page = next((i for i, pg in enumerate(doc) if i < 14 and re.search(r"(?m)^\s*REFERENCES\s*$|^\s*References\s*$", pg.get_text())), None)
+            if ref_page is None or ref_page > 9:
+                return "参考文献が 10 ページ目までに始まらない（拡張版か別の書式）"
+            if not (re.search(r"KDD\s*['’`]\s*2[4-7]|SIGKDD Conference on Knowledge Discovery and Data Mining", p1)
+                    or re.search(r"\bKDD\b", meta.get("arxiv_comment") or "")):
+                return "KDD の表示が無い"
+            if not re.search(r"ACM Reference Format|CCS Concepts|CCS CONCEPTS", p1):
+                return "ACM の書式でない"
+            return ""
         # 採択版は本文 7 ページ + 謝辞・参考文献 2 ページで、本文を 2 ページまで買い足せる（本文 9 ページなら参考文献は 10 ページ目から）
         ref_page = next((i for i, pg in enumerate(doc) if i < 12 and re.search(r"(?m)^\s*References\s*$", pg.get_text())), None)
         if ref_page is None or ref_page > 9:
@@ -1151,6 +1248,8 @@ def cmd_arxiv(a):
                 quota[max(quota, key=quota.get)] -= 1
             for k in sorted(by):
                 plan.append((f"oral/{k}", by[k], quota[k]))
+        if int(a.poster):
+            plan.append(("poster", [p for p in papers if p["decision"] == "poster"], int(a.poster)))
         for label, pool, want in plan:
             pool = list(pool)
             if not label.startswith("award"):
@@ -2072,6 +2171,7 @@ def main():
     p = sp.add_parser("arxiv", help="名簿から選んだ論文の arXiv の版を探す（AAAI）")
     p.add_argument("papers", nargs="+"); p.add_argument("-o", required=True)
     p.add_argument("--award", default="all"); p.add_argument("--oral", default="0")
+    p.add_argument("--poster", default="0", help="通常の採択論文から無作為に探す本数（KDD のように Oral の区分が無い学会）")
     p.add_argument("--seed", type=int, default=0); p.set_defaults(f=cmd_arxiv)
     p = sp.add_parser("stats"); p.add_argument("corpus"); p.add_argument("-o", required=True)
     p.add_argument("--min-df-frac", type=float, default=0.06)
