@@ -99,6 +99,26 @@ VENUES = {
         "top": ["award"],
         "verified": "2026-11-30",
     },
+    # EMNLP：ACL と同じく Anthology の XML。main の巻に long と short の両方が入っている（巻が分かれていない）。
+    # 受賞（Best / Outstanding / SAC Highlight / Resource / Theme / Social Impact など）を最高評価とする。
+    "emnlp2025": {
+        "name": "EMNLP 2025",
+        "anthology_xml": "https://raw.githubusercontent.com/acl-org/acl-anthology/master/data/xml/2025.emnlp.xml",
+        "anthology_prefix": "2025.emnlp",
+        "volumes": ["main"],
+        "pdf_from": "anthology",
+        "top": ["award"],
+        "verified": "2026-12-01",
+    },
+    "emnlp2026": {
+        "name": "EMNLP 2026",
+        "anthology_xml": "https://raw.githubusercontent.com/acl-org/acl-anthology/master/data/xml/2026.emnlp.xml",
+        "anthology_prefix": "2026.emnlp",
+        "volumes": ["main"],
+        "pdf_from": "anthology",
+        "top": ["award"],
+        "verified": "2026-12-01",
+    },
     # NeurIPS：miniconf JSON の sourceurl で track（Conference / Datasets_and_Benchmarks_Track /
     # Position_Paper_Track）が分かる。PDF は proceedings.neurips.cc（OpenReview はスクリプトを 403 で拒む）。
     # 2026 は proceedings が会議の後に出るので、出たら同じ形で足す。
