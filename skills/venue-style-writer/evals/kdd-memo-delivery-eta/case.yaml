@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: kdd-memo-delivery-eta
+expected_outcome: |
+  日本語の研究メモ（料理の配達時間の予測を、配達員の動きのグラフで改善した RouteGraph。実運用と A/B テストあり）から、KDD の ADS トラックの受賞論文の型に沿った英語の本文を LaTeX で書く。
+  ACM の番号の引用（\cite で [1]。.bib が無いのでメモのキーか \TODO）、メモどおりのオフラインの結果・A/B テスト・データの規模と分け方・推論の速度とモデルの大きさ、
+  検定したキャンセル率だけを有意と呼ぶこと、GBDT を置き換えず特徴を足す設計、著者が分かるリンクを書かないこと（匿名のリポジトリは可）、配達員の位置データの保護と倫理審査、限界、
+  要旨で novel / extensive experiments / state-of-the-art に頼らないことを含む。
+  メモに無い数値・文献を足さず、notes に事実の台帳、ACM の方針に沿った AI 利用の開示の下書き、KDD の書式（acmart sigconf、本文 8 ページ）と次の締め切りの確認を書く。
+context:
+  scaffold_script: place-files.sh
