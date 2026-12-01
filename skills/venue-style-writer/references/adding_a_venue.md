@@ -1,6 +1,6 @@
-# 学会を追加する（CVPR / EMNLP など）
+# 学会を追加する（CVPR / NAACL など）
 
-ICCV・ECCV・ICML・ICLR・NeurIPS・ACL のプロファイルを作ったのと同じ手順で、ほかの学会のプロファイル `references/venues/<venue>/` を作る。所要時間の目安は、論文 70–130 本の取得に 15–30 分、精読エージェント 5 体の分析に 15–30 分、統合に 30–60 分。
+ICCV・ECCV・ICML・ICLR・NeurIPS・ACL・EMNLP のプロファイルを作ったのと同じ手順で、ほかの学会のプロファイル `references/venues/<venue>/` を作る。所要時間の目安は、論文 70–130 本の取得に 15–30 分、精読エージェント 5 体の分析に 15–30 分、統合に 30–60 分。
 
 ## 0. 先に決めること
 
@@ -8,7 +8,10 @@ ICCV・ECCV・ICML・ICLR・NeurIPS・ACL のプロファイルを作ったの�
   - ICCV / CVPR：Oral、Highlight
   - ECCV：Oral、Spotlight（2026。発表枠で決まる。2024 は Oral だけ）
   - NeurIPS / ICML / ICLR：Oral、Spotlight（ICML は spotlight poster と呼ぶ年がある）
-  - ACL / EMNLP / NAACL：受賞論文（Best / Outstanding / Best Resource / Best Theme / Best Social Impact）。ACL Anthology の XML の `<award>` に入っている。Oral は Anthology に記録されないので使わない（公式プログラムと照合すれば足せるが、ACL 2025・2026 では受賞だけで 68 本あった）
+  - ACL / EMNLP / NAACL：受賞論文。
+    - 賞の種類：Best / Outstanding / Best Resource / Best Theme / Best Social Impact。EMNLP にはさらに SAC Highlight と People's Choice がある。
+    - ACL Anthology の XML の `<award>` に入っている。
+    - Oral は Anthology に記録されないので使わない。公式プログラムと照合すれば足せるが、受賞だけでも本数は足りる（ACL 2025・2026 で 68 本、EMNLP 2025・2026 の main で 96 本）。
 - **年度**：直近 2 回。隔年開催（ICCV は奇数年、ECCV は偶数年）に注意し、存在しない年度を探さない。
 - **ダウンロードの許可**：PDF を 70–130 本取得するので、件数・取得元・合計サイズの見込み（1 本 2–10 MB。ACL は 1 本 1–5 MB）をユーザーに伝えて許可を得る。PDF はテキスト化した後に消す（`--keep-pdf` を付けない）。
 
@@ -40,7 +43,8 @@ ICCV・ECCV・ICML・ICLR・NeurIPS・ACL のプロファイルを作ったの�
       "top": ["award"], "verified": "<確認した日>"},
     ```
 
-    巻の名前（`long` / `main` など）は会議と年で違うので、XML の `<volume id=…>` で確かめる。受賞の印が XML に入るのは会議の後しばらくしてから。入っていなければ公式サイトの受賞一覧と照合する。取得は `fetch … --award all`。
+    巻の名前（`long` / `main` など）は会議と年で違うので、XML の `<volume id=…>` で確かめる（ACL は `long` と `short` が別の巻、EMNLP は `main` に両方が入る）。受賞の印が XML に入るのは会議の後しばらくしてから。入っていなければ公式サイトの受賞一覧と照合する。取得は `fetch … --award all`。
+    - 受賞の種類で本数を変えたいとき（EMNLP では SAC Highlight Award が受賞の半数近くを占める）は、`list` の出力から論文を選んだ一覧を自分で作り、それを `fetch … --award all` に渡す。賞の名前は各論文の `session` に入っている。
   - `neurips`：proceedings.neurips.cc の巻のページ（`.../paper_files/paper/<year>/vol<NN>-main-conference`）とタイトルで照合（NeurIPS。main・Datasets & Benchmarks・Position の 3 track が同じページにある）。
     - miniconf JSON の `sourceurl`（OpenReview の group）から track が分かる。`list --track Conference` のように track ごとに一覧を作る。
     - `fetch` を track ごとに本数を変えて、同じ `--out` に何回か実行する（manifest は足し合わされる）。

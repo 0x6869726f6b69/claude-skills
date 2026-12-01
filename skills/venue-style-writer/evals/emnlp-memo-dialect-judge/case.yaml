@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: emnlp-memo-dialect-judge
+expected_outcome: |
+  日本語の研究メモ（LLM-as-a-judge が AAE の回答を低く採点する）から、EMNLP の受賞論文の型に沿った long paper の英語の本文を LaTeX で書く。
+  著者・年の引用（\citet / \citep、.bib が無いので仮のキーか \TODO）、対象の英語の変種（AAE・SAE）を名指しすること、
+  書き換えと判定の注釈者の情報（人数・報酬・一致度・倫理審査）、採点モデルの版、並べ替え検定の結果に合わせた significant の使い方、
+  代わりの説明（長さ・綴り）を消す統制、人の採点との比較、不利な結果（Qwen では差が無い、指示で縮むが消えない）、
+  参考文献の前の番号なしの Limitations（新しい結果を入れない）と Ethical Considerations を含む。
+  メモに無い数値・文献を足さず、主張を調べた変種と採点モデルの範囲に限り、notes に事実の台帳と AI 利用の開示（Responsible NLP checklist と謝辞）の下書きを書く。
+context:
+  scaffold_script: place-files.sh
