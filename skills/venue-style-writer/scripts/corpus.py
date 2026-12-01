@@ -232,6 +232,63 @@ VENUES = {
         "top": ["award"],
         "verified": "2026-12-01",
     },
+    # AAAI：proceedings（ojs.aaai.org）はボット判定のページで守られているので使わない（回避しない）。
+    # 名簿は公式の Oral の発表スケジュール（PDF）と受賞の一覧から作り、本文は著者が arXiv に置いた版を
+    # `arxiv` サブコマンドで探す。fetch --check aaai で AAAI の採択版の書式のものだけを残す。
+    # 見出しに番号が無い（aaai.sty の既定）ので font_heads で太字・大きい字の行を見出しとみなす。
+    "aaai2024": {
+        "name": "AAAI 2024",
+        "pdf_from": "arxiv",
+        "font_heads": True,
+        "marks": [{"url": "https://aaai.org/about-aaai/aaai-awards/aaai-conference-paper-awards-and-recognition/",
+                   "decision": "award", "add_missing": True,
+                   "titles": [
+                       ("Outstanding Paper", "GxVAEs: Two Joint VAEs Generate Hit Molecules from Gene Expression Profiles"),
+                       ("Outstanding Paper", "Reliable Conflictive Multi-view Learning"),
+                       ("Outstanding Paper", "Proportional Aggregation of Preferences for Sequential Decision Making"),
+                       ("Best Paper, AI for Social Impact", "DISCount: Counting in Large Image Collections with Detector-Based Importance Sampling"),
+                   ]}],
+        "top": ["award"],
+        "verified": "2026-12-01",
+    },
+    "aaai2025": {
+        "name": "AAAI 2025",
+        "pdf_from": "arxiv",
+        "font_heads": True,
+        # セルの高さで切れたタイトルがある（PDF の中で切れている）。arxiv で先頭一致で探す
+        "schedule_pdfs": [{"url": "https://aaai.org/wp-content/uploads/2025/02/AAAI-25-Main-Track-Oral-Talks-Schedule-2.22.pdf",
+                           "decision": "oral", "mode": "table"}],
+        "marks": [{"url": "https://aaai.org/about-aaai/aaai-awards/aaai-conference-paper-awards-and-recognition/",
+                   "decision": "award", "add_missing": True,
+                   "titles": [
+                       ("Outstanding Paper", "Every Bit Helps: Achieving the Optimal Distortion with a Few Queries"),
+                       ("Outstanding Paper", "Efficient Rectification of Neuro-Symbolic Reasoning Inconsistencies by Abductive Reflection"),
+                       ("Outstanding Paper", "Revelations: A Decidable Class of POMDPs with Omega-Regular Objectives"),
+                       ("Outstanding Paper, AI for Social Impact", "DivShift: Exploring Domain-Specific Distribution Shifts in Large-Scale, Volunteer-Collected Biodiversity Datasets"),
+                   ]}],
+        "top": ["award", "oral"],
+        "verified": "2026-12-01",
+    },
+    "aaai2026": {
+        "name": "AAAI 2026",
+        "pdf_from": "arxiv",
+        "font_heads": True,
+        "schedule_pdfs": [{"url": "https://aaai.org/2026-main-track-presentations/", "decision": "oral", "mode": "words"}],
+        "marks": [{"url": "https://aaai.org/about-aaai/aaai-awards/aaai-conference-paper-awards-and-recognition/",
+                   "decision": "award", "add_missing": True,
+                   "titles": [
+                       ("Outstanding Paper", "Model Change for Description Logic Concepts"),
+                       ("Outstanding Paper", "Causal Structure Learning for Dynamical Systems with Theoretical Score Analysis"),
+                       ("Outstanding Paper", "ReconVLA: Reconstructive Vision-Language-Action Model as Effective Robot Perceiver"),
+                       ("Outstanding Paper", "High-Pass Matters: Theoretical Insights and Sheaflet-Based Design for Hypergraph Neural Networks"),
+                       ("Outstanding Paper", "LLM2CLIP: Powerful Language Model Unlocks Richer Cross-Modality Representation"),
+                       ("Best Paper, AI Alignment", "On the Alignment of Large Language Models with Global Human Opinion"),
+                       ("Best Paper, AI for Social Impact", "PlantTraitNet: An Uncertainty-Aware Multimodal Framework for Global-Scale Plant Trait Inference from Citizen Science Data"),
+                       ("Best Paper, AI for Social Impact", "Generalizable Slum Detection from Satellite Imagery with Mixture-of-Experts"),
+                   ]}],
+        "top": ["award", "oral"],
+        "verified": "2026-12-01",
+    },
     # NeurIPS：miniconf JSON の sourceurl で track（Conference / Datasets_and_Benchmarks_Track /
     # Position_Paper_Track）が分かる。PDF は proceedings.neurips.cc（OpenReview はスクリプトを 403 で拒む）。
     # 2026 は proceedings が会議の後に出るので、出たら同じ形で足す。
@@ -350,6 +407,8 @@ def load_venue(venue: dict) -> list[dict]:
         rows = load_anthology(venue)
     elif venue.get("pdf_from") == "ijcai":
         rows = load_ijcai(venue)
+    elif venue.get("pdf_from") == "arxiv":
+        rows = load_schedule(venue) if venue.get("schedule_pdfs") else []
     elif venue.get("miniconf"):
         rows = load_miniconf(venue)
     else:
@@ -407,6 +466,61 @@ def load_ijcai(venue: dict) -> list[dict]:
     return out
 
 
+def load_schedule(venue: dict) -> list[dict]:
+    """AAAI：公式の Oral の発表スケジュール（PDF の表：日時・セッション・Paper ID・タイトル・著者）から名簿を作る。
+    mode "table"（2025）：PyMuPDF の find_tables で行を取り、セッションは結合セルなので前の行から引き継ぐ。
+    mode "words"（2026）：表の罫線が無いので、1 ページ目の見出し（Session / Paper / Paper Title / Authors）の
+    x で列を決め、Paper ID の y を行の上端としてタイトルの語を集める。セッションは一番近いブロック。
+    タイトルがセルの高さで切れている年がある（2025）。arxiv サブコマンドが先頭一致で照合する。"""
+    import fitz  # PyMuPDF
+
+    out = []
+    for sc in venue["schedule_pdfs"]:
+        doc = fitz.open(stream=fetch_bytes(sc["url"]), filetype="pdf")
+        rows = []
+        if sc.get("mode") == "table":
+            sess = ""
+            for page in doc:
+                for tb in page.find_tables().tables:
+                    for r in tb.extract():
+                        if not r or len(r) < 5:
+                            continue
+                        if r[1] and r[1].strip() and r[1].strip() != "Session Name":
+                            sess = " ".join(r[1].split())
+                        if r[2] and r[2].strip().isdigit():
+                            rows.append((r[2].strip(), " ".join((r[3] or "").split()), sess))
+        else:
+            head = [w for w in doc[0].get_text("words") if w[1] < 50]
+            paper_x = sorted(w[0] for w in head if w[4] == "Paper")
+            id_x, title_x = paper_x[0], paper_x[1]
+            sess_x = next(w[0] for w in head if w[4] == "Session")
+            auth_x = next(w[0] for w in head if w[4] == "Authors")
+            for page in doc:
+                ws = page.get_text("words")
+                top = 50 if page.number == 0 else 0
+                ids = sorted((w for w in ws if id_x - 3 <= w[0] < title_x - 3 and w[4].isdigit() and w[1] > top),
+                             key=lambda w: w[1])
+                titles = [w for w in ws if title_x - 3 <= w[0] < auth_x - 3 and w[1] > top]
+                blocks = [b for b in page.get_text("blocks") if sess_x - 3 <= b[0] < id_x - 3]
+                ys = [w[1] for w in ids]
+                for i, w in enumerate(ids):
+                    lo, hi = ys[i] - 2, (ys[i + 1] - 2 if i + 1 < len(ys) else 1e9)
+                    tw = sorted((t for t in titles if lo <= t[1] < hi), key=lambda t: (round(t[1]), t[0]))
+                    cy = (w[1] + w[3]) / 2
+                    best = min(blocks, default=None, key=lambda b: 0 if b[1] <= cy <= b[3]
+                               else min(abs(b[1] - cy), abs(b[3] - cy)))
+                    s = " ".join(best[4].split()) if best else ""
+                    s = re.sub(r"\s*(Garnet|Peridot|Topaz|Room|Hall|Summit|Ballroom|Level|Simpor|Orchid)\b.*$", "", s)
+                    rows.append((w[4], " ".join(t[4] for t in tw), s))
+        doc.close()
+        for pid, title, sess in rows:
+            title = re.sub(r"(\w)- (\w)", r"\1-\2", title).strip()
+            out.append({"title": title, "decision": sc["decision"], "abstract": "", "session": sess,
+                        "track": "Main Track", "paper_url": "", "schedule_id": pid, "venue": venue["name"]})
+        print(f"  {venue['name']}: {sc['decision']} {len(rows)} 本（{sc['url']}）", file=sys.stderr)
+    return out
+
+
 def apply_marks(rows: list[dict], venue: dict) -> list[dict]:
     """公式ページから Oral / Highlight などのタイトルを拾い、タイトルの照合で区分を付ける（CVPR）。
     marks は [{"url", "regex", "decision", "label"?}]。regex のグループが 2 つなら (ラベル, タイトル) で、
@@ -419,6 +533,8 @@ def apply_marks(rows: list[dict], venue: dict) -> list[dict]:
             return by_key[k]
         # LaTeX の残り（\texttt{…}）などで末尾が食い違うときは、先頭 40 字が一意に合えば同じ論文とみなす
         cand = [r for kk, r in by_key.items() if len(k) >= 40 and kk.startswith(k[:40])]
+        if not cand:  # 名簿のタイトルがセルの高さで切れている（AAAI 2025 のスケジュール）
+            cand = [r for kk, r in by_key.items() if len(kk) >= 30 and k.startswith(kk)]
         return cand[0] if len(cand) == 1 else None
 
     for mk in venue["marks"]:
@@ -437,9 +553,17 @@ def apply_marks(rows: list[dict], venue: dict) -> list[dict]:
                 pairs.append((label, title))
         for label, title in pairs:
             r = find(title)
+            if r is None and mk.get("add_missing"):
+                # 名簿（AAAI の Oral の一覧）に無い受賞論文（特別トラック、Oral でない年）は行を足す
+                r = {"title": title, "decision": mk["decision"], "abstract": "", "session": label or "",
+                     "track": "", "paper_url": "", "venue": venue["name"]}
+                rows.append(r)
+                by_key[norm_title(title)] = r
             if r is None:
                 missed.append(title)
                 continue
+            if "titles" in mk and len(norm_title(r["title"])) < len(norm_title(title)):
+                r["title"] = title  # 切れたタイトルを公式の全文に直す
             r["decision"] = mk["decision"]
             if "titles" in mk and label:
                 r["session"] = label
@@ -587,8 +711,15 @@ def cmd_list(a):
     sel = [r for r in rows if r["decision"] in decisions]
     if a.track:  # 例：--track Conference（NeurIPS の main track だけ）
         sel = [r for r in sel if r.get("track") in a.track.split(",")]
-    missing = [r["title"] for r in sel if not r.get("pdf")]
-    sel = [r for r in sel if r.get("pdf")]
+    for r in sel:
+        if v.get("font_heads"):
+            r["font_heads"] = True
+    if v["pdf_from"] == "arxiv":
+        # PDF は arxiv サブコマンドで、選んだ論文だけ探す（全件を引くと arXiv に負担がかかる）
+        missing = []
+    else:
+        missing = [r["title"] for r in sel if not r.get("pdf")]
+        sel = [r for r in sel if r.get("pdf")]
     Path(a.o).parent.mkdir(parents=True, exist_ok=True)
     json.dump({"venue": v["name"], "decisions": sorted(decisions), "papers": sel},
               open(a.o, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -640,7 +771,9 @@ BOILER = re.compile(
     r"Open Access version, provided by the Computer Vision Foundation|identical to the accepted version|"
     r"^\W?\d?\s*(Equal contribution|Corresponding author|Project lead|Work done (during|while))|"
     r"@[a-z0-9\-]+\.[a-z]{2,}|^(https?://|www\.)\S+$|"
-    r"^(Published as a conference paper at|Under review as a conference paper at) ICLR \d{4}$", re.I)
+    r"^(Published as a conference paper at|Under review as a conference paper at) ICLR \d{4}$|"
+    # AAAI の 1 ページ目の著作権表示と、arXiv の版の左余白の識別子
+    r"Association for the Advancement of Artificial\s+Intelligence \(www\.aaai\.org\)|^arXiv:\d{4}\.\d{4,5}", re.I)
 
 
 def is_boilerplate(t: str) -> bool:
@@ -654,16 +787,45 @@ def is_boilerplate(t: str) -> bool:
     return False
 
 
-def pdf_to_struct(pdf_path: str) -> dict:
+def pdf_to_struct(pdf_path: str, font_heads: bool = False) -> dict:
+    """PDF を節と段落に分ける。font_heads=True なら、番号の無い見出し（AAAI の aaai.sty の既定）を、
+    ブロック全体が太字で本文より大きい字の短い行として拾う（本文より 1.5pt 以上大きければ節、それ未満なら小節）。"""
     import fitz  # PyMuPDF
 
     doc = fitz.open(pdf_path)
     blocks_all = []
+    size_chars = collections.Counter()
     for pno, page in enumerate(doc):
         W = page.rect.width
-        bl = [b for b in page.get_text("blocks") if b[6] == 0]
+        fonts = {}
+        dict_bl = []
+        if font_heads:
+            # ブロックの文字と字の情報を同じ dict から作る（get_text("blocks") と dict ではブロックの番号がずれることがある）
+            for b in page.get_text("dict")["blocks"]:
+                if b.get("type") != 0:
+                    continue
+                spans = [s for ln in b["lines"] for s in ln["spans"] if s["text"].strip()]
+                if not spans:
+                    continue
+                # 太字の判定：flags の bold か、フォント名（Times 系の太字は NimbusRomNo9L-Medi のように "Medi" になる）
+                isb = lambda s: (s["flags"] & 16) or re.search(r"bold|medi|black|heavy|demi", s["font"].lower())  # noqa: E731
+                bold = all(isb(s) for s in spans)
+                # 行ごとの (文字, 最大の字の大きさ, 全部太字か)：見出しと段落が 1 つのブロックに入っているときに切り分ける
+                lines_f = []
+                for ln in b["lines"]:
+                    ss = [s for s in ln["spans"] if s["text"].strip()]
+                    if ss:
+                        lines_f.append((clean("".join(s["text"] for s in ln["spans"])).strip(), max(s["size"] for s in ss),
+                                        all(isb(s) for s in ss)))
+                fonts[b["number"]] = (max(s["size"] for s in spans), bold, lines_f)
+                dict_bl.append((*b["bbox"], "\n".join("".join(s["text"] for s in ln["spans"]) for ln in b["lines"]),
+                                b["number"], 0))
+                if not bold:
+                    for s in spans:
+                        size_chars[round(s["size"], 1)] += len(s["text"])
+        bl = dict_bl if font_heads else [b for b in page.get_text("blocks") if b[6] == 0]
         items = []
-        for x0, y0, x1, y1, txt, *_ in bl:
+        for x0, y0, x1, y1, txt, bno, _ in bl:
             txt = clean(txt).strip()
             if not txt:
                 continue
@@ -678,7 +840,7 @@ def pdf_to_struct(pdf_path: str) -> dict:
                 continue
             wide = (x1 - x0) > 0.6 * W
             col = 0 if wide else (0 if (x0 + x1) / 2 < W / 2 else 1)
-            items.append((pno, col, y0, x0, txt, wide, x1))
+            items.append((pno, col, y0, x0, txt, wide, x1, fonts.get(bno)))
         # 2 段組のページ（左右の段に本文の段落がある）：ページ上部の横長ブロック → 左段 → 右段 → ページ下部の横長ブロック。
         # 1 段組のページ（NeurIPS など）：上から順。段落は横長、見出しは幅が狭いので、2 段組の並べ方だと見出しが段落より先に来てしまう
         long_ = [t for t in items if not t[5] and len(t[4].split()) > 15]
@@ -694,6 +856,38 @@ def pdf_to_struct(pdf_path: str) -> dict:
             items.sort(key=lambda t: (t[0], t[2], t[3]))
         blocks_all.extend(items)
     doc.close()
+    body_size = size_chars.most_common(1)[0][0] if size_chars else 10.0
+
+    def font_heading(one: str, size: float, bold: bool) -> str:
+        """番号の無い見出しの行なら "U"（節）か "U.1"（小節）を、そうでなければ "" を返す。"""
+        if not font_heads or not bold or size < body_size + 0.5:
+            return ""
+        if (len(one.split()) > 12 or not re.match(r"[A-Z0-9]", one) or one.endswith((",", ";"))
+                or re.search(r"[=<>≤≥∑@]|\d{3,}", one)):
+            return ""
+        return "U" if size >= body_size + 1.5 else "U.1"
+
+    def font_heads_of(font) -> tuple[list, list]:
+        """ブロックの先頭の見出しの行（続く同じ階層の行は 1 つの見出しにまとめる）と、残りの行を返す。"""
+        if not font_heads or not font:
+            return [], []
+        lines_f, heads, i = font[2], [], 0
+        while i < len(lines_f):
+            lvl = font_heading(*lines_f[i])
+            if not lvl:
+                break
+            text, j = lines_f[i][0], i + 1
+            while (j < len(lines_f) and font_heading(*lines_f[j]) == lvl
+                   and len((text + " " + lines_f[j][0]).split()) <= 12):
+                text += " " + lines_f[j][0]
+                j += 1
+            text = re.sub(r"\s+", " ", text).strip().rstrip(".")
+            m = re.match(r"^(\d{1,2}(?:\.\d{1,2}){0,2})\.?\s+([A-Z].*)$", text)
+            if m:  # 番号つきの見出し（secnumdepth を変えた論文）は、その番号を使う
+                lvl, text = m.group(1), m.group(2)
+            heads.append((lvl, text))
+            i = j
+        return heads, [ln[0] for ln in lines_f[i:]]
 
     sections, captions = [], []
     cur = {"num": "", "title": "_front", "paras": []}
@@ -723,6 +917,9 @@ def pdf_to_struct(pdf_path: str) -> dict:
             return None
         num, title = m.group(1), m.group(2).strip()
         if (re.search(r"\(\d+\)$|[=<>≤≥∑]", line) or not re.match(r"[A-Z][A-Za-z0-9(\-]", title)
+                # 1 ページ目の所属の脚注（"1 Max Planck Institute for …"）
+                or re.search(r"\b(Institute|University|Universit\w+|Laboratory|Inc\.|Corporation|GmbH|College|"
+                             r"School of|Department of|Faculty of|Academy)\b", title)
                 or re.search(r"\d{3,}", title) or line.endswith((",", ";"))
                 or re.search(r",\s+we\b|\bwe\s+[a-z]+", title)
                 or re.match(r"(We|Our|This|These|It|They|In this|To) [a-z]", title)  # 番号つきの箇条書きの項目
@@ -741,13 +938,32 @@ def pdf_to_struct(pdf_path: str) -> dict:
         else:
             cur["paras"].append(one)
 
-    for pno, col, y, x, txt, wide, _x1 in blocks_all:
+    for pno, col, y, x, txt, wide, _x1, font in blocks_all:
         one = re.sub(r"\s+", " ", txt).strip()
         if re.match(r"^(Figure|Fig\.|Table|Tab\.)\s*\d+[.:]", one):
             captions.append({"page": pno + 1, "text": one})
             continue
         lines = [ln.strip() for ln in txt.splitlines() if ln.strip()]
         whole = heading_of(one)
+        if not whole and font_heads:
+            fh, rest = font_heads_of(font)
+            # 1 ページ目のタイトル・所属を見出しと誤認しない（最初の見出しは序論の類か Abstract）
+            if fh and (cur["title"] != "_front" or re.match(r"(?i)in\w?troduction|overview|motivation|background", fh[0][1])):
+                stop = False
+                for lvl, t in fh:
+                    if t.lower().startswith("references"):
+                        stop = True
+                        break
+                    if t.lower() in UNNUM_HEADS:
+                        lvl = ""
+                    if lvl[:1].isdigit():
+                        last = tuple(int(v) for v in lvl.split("."))
+                    sections.append(cur)
+                    cur = {"num": lvl, "title": t, "paras": []}
+                if stop:
+                    break
+                add_para(re.sub(r"\s+", " ", " ".join(rest)).strip())
+                continue
         h = whole or (heading_of(lines[0]) if len(lines) > 1 else None)
         rest_from = 1
         # 節番号と見出しが別の行になっている（"1" の次の行に "Introduction"。ACL の PDF に多い）
@@ -758,7 +974,7 @@ def pdf_to_struct(pdf_path: str) -> dict:
             num, title = h
             if title.lower().startswith("references"):
                 break
-            if num:
+            if num and not num.startswith("U"):
                 last = tuple(int(v) for v in num.split("."))
             sections.append(cur)
             cur = {"num": num, "title": title, "paras": []}
@@ -775,6 +991,128 @@ def pdf_to_struct(pdf_path: str) -> dict:
     sections.append(cur)
     sections = [s for s in sections if s["paras"] or s["title"] != "_front"]
     return {"sections": sections, "captions": captions}
+
+
+def format_problem(pdf_path: str, rule: str, meta: dict) -> str:
+    """取得した PDF が学会の採択版の書式か確かめる。問題があれば理由を、無ければ "" を返す。
+    aaai：arXiv の版には拡張版（付録つき・1 段組）や別の会議の書式のものがあるので、
+    US レター判で、参考文献が 10 ページ目までに始まり、1 ページ目の AAAI の著作権表示か AAAI の記載
+    （arXiv のコメントか 1 ページ目）があるものだけを残す。"""
+    import fitz  # PyMuPDF
+
+    doc = fitz.open(pdf_path)
+    try:
+        p1 = doc[0].get_text()
+        if rule != "aaai":
+            return ""
+        r = doc[0].rect
+        if not (abs(r.width - 612) < 4 and abs(r.height - 792) < 4):
+            return "US レター判でない"
+        # 採択版は本文 7 ページ + 謝辞・参考文献 2 ページで、本文を 2 ページまで買い足せる（本文 9 ページなら参考文献は 10 ページ目から）
+        ref_page = next((i for i, pg in enumerate(doc) if i < 12 and re.search(r"(?m)^\s*References\s*$", pg.get_text())), None)
+        if ref_page is None or ref_page > 9:
+            return "参考文献が 10 ページ目までに始まらない（拡張版）"
+        if not (re.search(r"Association\s+for\s+the\s+Advancement\s+of\s+Artificial\s+Intelligence", p1)
+                or re.search(r"\bAAAI", (meta.get("arxiv_comment") or "") + " " + p1)):
+            return "AAAI の著作権表示も記載も無い"
+        return ""
+    finally:
+        doc.close()
+
+
+ARXIV_AREAS = [  # AAAI のセッション名 → 分野（抽出を分野で層に分けるため）
+    ("CV", r"computer vision|^cv\b|\bcv:"), ("NLP", r"natural language|^nlp\b|nlp:|speech"),
+    ("KR", r"knowledge representation|reasoning|logic|uncertainty"),
+    ("PS", r"planning|search|constraint|scheduling|optimization"),
+    ("MAS", r"multi-?agent|game theory|social choice|fair division|voting|economic"),
+    ("DM", r"data mining|dmkm|recommend|graph mining|spatiotemporal"),
+    ("ML", r"machine learning|^ml\b|\bml:|reinforcement|federated|generative|graph-based"),
+]
+
+
+def area_of(session: str) -> str:
+    s = (session or "").lower()
+    for name, pat in ARXIV_AREAS:
+        if re.search(pat, s):
+            return name
+    return "Other"
+
+
+def arxiv_lookup(title: str) -> dict | None:
+    """タイトルで arXiv の API を引く（タイトルの語の AND）。一致の基準：正規化して同じ、語の Jaccard が 0.8 以上、
+    または名簿のタイトルが切れている（30 字以上）ときは arXiv のタイトルがそれで始まる。"""
+    import urllib.parse
+    import xml.etree.ElementTree as ET
+
+    ns = {"a": "http://www.w3.org/2005/Atom", "x": "http://arxiv.org/schemas/atom"}
+    stop = {"with", "from", "that", "this", "into", "using", "toward", "towards", "via"}
+    words_ = [w for w in re.findall(r"[A-Za-z0-9]+", title) if len(w) > 3 and w.lower() not in stop]
+    if not words_:
+        return None
+    url = "http://export.arxiv.org/api/query?" + urllib.parse.urlencode(
+        {"search_query": " AND ".join(f"ti:{w}" for w in words_[:8]), "max_results": 10})
+    root = ET.fromstring(fetch_bytes(url))
+    k = norm_title(title)
+    for e in root.findall("a:entry", ns):
+        et = " ".join((e.find("a:title", ns).text or "").split())
+        ek = norm_title(et)
+        a_, b_ = set(re.findall(r"[a-z0-9]+", et.lower())), set(re.findall(r"[a-z0-9]+", title.lower()))
+        if ek == k or len(a_ & b_) / max(1, len(a_ | b_)) >= 0.8 or (len(k) >= 30 and ek.startswith(k)):
+            c = e.find("x:comment", ns)
+            aid = e.find("a:id", ns).text.rsplit("/abs/", 1)[-1]
+            return {"arxiv_id": aid, "arxiv_title": et, "pdf": f"https://arxiv.org/pdf/{aid}",
+                    "arxiv_comment": " ".join(c.text.split()) if c is not None and c.text else ""}
+    return None
+
+
+def cmd_arxiv(a):
+    """名簿から論文を選び、arXiv にある版を探して PDF の URL を付ける（AAAI）。
+    受賞は --award（all か本数）、Oral は --oral 本数を、セッションから決めた分野（area_of）の大きさに比例させて
+    （各分野 2 本以上）選ぶ。分野ごとに、見つかるまで無作為の順に引く（1 本あたり上限 4 回まで多めに引く）。
+    arXiv の API の求めに従い、問い合わせの間を 3 秒以上あける。書式の点検は fetch --check aaai で行う。"""
+    found, misses = [], []
+    for fi, path in enumerate(a.papers):
+        meta = json.load(open(path, encoding="utf-8"))
+        papers = meta["papers"]
+        rng = random.Random(a.seed + fi)
+        plan = []
+        aw = [p for p in papers if p["decision"] == "award"]
+        plan.append(("award", aw, len(aw) if a.award == "all" else int(a.award)))
+        orals = [p for p in papers if p["decision"] == "oral"]
+        n = int(a.oral)
+        if n and orals:
+            by = collections.defaultdict(list)
+            for p in orals:
+                by[area_of(p.get("session", ""))].append(p)
+            quota = {k: max(2, round(n * len(v) / len(orals))) for k, v in by.items()}
+            while sum(quota.values()) > n and max(quota.values()) > 2:
+                quota[max(quota, key=quota.get)] -= 1
+            for k in sorted(by):
+                plan.append((f"oral/{k}", by[k], quota[k]))
+        for label, pool, want in plan:
+            pool = list(pool)
+            if not label.startswith("award"):
+                rng.shuffle(pool)
+            got = 0
+            for p in pool[: max(want * 4, want)]:
+                if got >= want:
+                    break
+                try:
+                    hit = arxiv_lookup(p["title"])
+                except Exception as ex:  # noqa: BLE001
+                    hit = None
+                    print(f"  失敗：{p['title'][:60]}（{ex}）", file=sys.stderr)
+                time.sleep(3.5)
+                if hit:
+                    q = dict(p, **hit, area=area_of(p.get("session", "")), venue=p.get("venue") or meta["venue"])
+                    found.append(q)
+                    got += 1
+                else:
+                    misses.append(p["title"])
+            print(f"{meta['venue']} {label}: {got}/{want} 本を arXiv で見つけた", flush=True)
+    json.dump({"venue": " + ".join(dict.fromkeys(json.load(open(p_, encoding="utf-8"))["venue"] for p_ in a.papers)),
+               "papers": found, "not_on_arxiv": misses}, open(a.o, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"→ {a.o}：{len(found)} 本（arXiv で見つからない {len(misses)} 本）")
 
 
 def cmd_fetch(a):
@@ -803,6 +1141,12 @@ def cmd_fetch(a):
         if pid.isdigit():  # IJCAI の PDF 名は番号だけ（0225.pdf）で、年をまたぐとぶつかるので年を付ける
             year = re.search(r"/(\d{4})/", p["pdf"])
             pid = f"{year.group(1) if year else 'x'}_{pid}"
+        if "arxiv.org/pdf/" in p["pdf"]:  # arXiv の id（2412.08457v2）は Path.stem で切れるので作り直す
+            year = re.search(r"\d{4}", p.get("venue", ""))
+            pid = f"{year.group(0) if year else 'x'}_" + re.sub(r"[^0-9A-Za-z]", "_", p["pdf"].rsplit("/", 1)[-1])
+        skip = out / "json" / f"{pid}.skip"
+        if skip.exists():  # 書式の点検で外した論文は取り直さない
+            return {"id": pid, "title": p["title"], "decision": p["decision"], "skipped": skip.read_text(encoding="utf-8")}
         if len(pid) > 80:  # CVF の PDF 名はタイトルを含み長い。Windows のパス長の上限（260 字）を超えないよう短くする
             import hashlib
             pid = pid[:60] + "_" + hashlib.sha1(pid.encode("utf-8")).hexdigest()[:8]
@@ -816,7 +1160,13 @@ def cmd_fetch(a):
                     tmp.replace(pdf)
                     time.sleep(a.sleep)
                 try:
-                    st = pdf_to_struct(str(pdf))
+                    if a.check:
+                        why = format_problem(str(pdf), a.check, p)
+                        if why:
+                            skip.write_text(why, encoding="utf-8")
+                            pdf.unlink(missing_ok=True)
+                            return {"id": pid, "title": p["title"], "decision": p["decision"], "skipped": why}
+                    st = pdf_to_struct(str(pdf), font_heads=bool(p.get("font_heads")))
                     break
                 except Exception:  # noqa: BLE001  壊れた PDF は取り直す
                     if attempt:
@@ -824,6 +1174,8 @@ def cmd_fetch(a):
             st.update({"id": pid, "title": p["title"], "decision": p["decision"], "venue": p.get("venue", ""),
                        "session": p.get("session") or "", "track": p.get("track", ""),
                        "abstract_official": p.get("abstract", ""), "pdf": p["pdf"]})
+            if p.get("arxiv_comment") is not None:
+                st["arxiv_comment"] = p["arxiv_comment"]
             json.dump(st, open(jpath, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
             if not a.keep_pdf:
                 pdf.unlink(missing_ok=True)
@@ -831,11 +1183,17 @@ def cmd_fetch(a):
                 "session": p.get("session") or "", "track": p.get("track", ""), "pdf": p["pdf"]}
 
     from concurrent.futures import ThreadPoolExecutor
-    manifest = []
+    manifest, skipped = [], []
     with ThreadPoolExecutor(max_workers=max(1, a.workers)) as ex:
         for i, m in enumerate(ex.map(one, chosen), 1):
+            if m.get("skipped"):
+                skipped.append(m)
+                print(f"[{i}/{len(chosen)}] 外した    {m['title'][:60]}（{m['skipped']}）", flush=True)
+                continue
             manifest.append(m)
             print(f"[{i}/{len(chosen)}] {m['decision']:9s} {m['title'][:70]}", flush=True)
+    if skipped:
+        print(f"書式の点検で外した：{len(skipped)} 本", flush=True)
     # 同じ --out に何回かに分けて取ったとき（track ごとに本数を変えるなど）は、前の manifest に足す
     mpath = out / "manifest.json"
     if mpath.exists():
@@ -1647,7 +2005,12 @@ def main():
     p.add_argument("--poster", default="0", help="通常の採択論文の本数（最高評価が少ない学会で、標準の型を測るために足す。IJCAI）")
     p.add_argument("--seed", type=int, default=0); p.add_argument("--sleep", type=float, default=1.0)
     p.add_argument("--workers", type=int, default=4, help="同時に取得する本数（相手のサーバーに負担をかけないよう 4 程度まで）")
+    p.add_argument("--check", default="", help="採択版の書式の点検（aaai：arXiv の版から AAAI の書式のものだけを残す）")
     p.add_argument("--keep-pdf", action="store_true"); p.set_defaults(f=cmd_fetch)
+    p = sp.add_parser("arxiv", help="名簿から選んだ論文の arXiv の版を探す（AAAI）")
+    p.add_argument("papers", nargs="+"); p.add_argument("-o", required=True)
+    p.add_argument("--award", default="all"); p.add_argument("--oral", default="0")
+    p.add_argument("--seed", type=int, default=0); p.set_defaults(f=cmd_arxiv)
     p = sp.add_parser("stats"); p.add_argument("corpus"); p.add_argument("-o", required=True)
     p.add_argument("--min-df-frac", type=float, default=0.06)
     p.add_argument("--venue-name", default="", help="stats.json に書く学会名（例: 'ICCV 2025 (Oral + Highlight)'）")
