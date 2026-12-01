@@ -110,6 +110,29 @@ VENUES = {
         "top": ["oral", "spotlight"],
         "verified": "2026-12-01",
     },
+    # ICLR：proceedings.iclr.cc は proceedings.neurips.cc と同じ形なので "neurips" の取り方を使う。
+    # miniconf JSON には TMLR・Blog Posts の発表も入っているので、list では --track Conference で絞る。
+    # 2026 は Spotlight の区分が無い（Oral と Poster だけ）。要旨は別の abstracts JSON にある。
+    "iclr2025": {
+        "name": "ICLR 2025",
+        "miniconf": "https://iclr.cc/static/virtual/data/iclr-2025-orals-posters.json",
+        "index": "https://proceedings.iclr.cc/paper_files/paper/2025",
+        "pdf_from": "neurips",
+        "decision_map": {"accept (oral)": "oral", "accept (spotlight)": "spotlight",
+                         "accept (poster)": "poster"},
+        "top": ["oral", "spotlight"],
+        "verified": "2026-12-01",
+    },
+    "iclr2026": {
+        "name": "ICLR 2026",
+        "miniconf": "https://iclr.cc/static/virtual/data/iclr-2026-orals-posters.json",
+        "index": "https://proceedings.iclr.cc/paper_files/paper/2026",
+        "pdf_from": "neurips",
+        "decision_map": {"accept (oral)": "oral", "accept (poster)": "poster"},
+        "abstracts": "https://iclr.cc/static/virtual/data/iclr-2026-abstracts.json",
+        "top": ["oral"],
+        "verified": "2026-12-01",
+    },
 }
 
 
@@ -281,7 +304,13 @@ UNNUM_HEADS = {"abstract", "references", "acknowledgments", "acknowledgements", 
                "acknowledgement", "appendix", "supplementary material", "impact statement",
                "broader impact", "broader impact statement", "ethics statement", "ethical considerations",
                "ethical statement", "ethics", "software and data",
-               "limitations"}
+               "limitations",
+               # ICLR の番号なしの節（Reproducibility Statement、2026 の LLM 利用の開示など）
+               "reproducibility statement", "reproducibility", "ethics and reproducibility statement",
+               "the use of large language models (llms)", "the use of large language models",
+               "use of large language models (llms)", "use of large language models", "llm usage",
+               "llm usage statement", "llm usage disclosure", "usage of large language models",
+               "author contributions"}
 
 
 def clean(s: str) -> str:
@@ -304,7 +333,8 @@ def looks_like_prose(t: str) -> bool:
 BOILER = re.compile(
     r"Open Access version, provided by the Computer Vision Foundation|identical to the accepted version|"
     r"^\W?\d?\s*(Equal contribution|Corresponding author|Project lead|Work done (during|while))|"
-    r"@[a-z0-9\-]+\.[a-z]{2,}|^(https?://|www\.)\S+$", re.I)
+    r"@[a-z0-9\-]+\.[a-z]{2,}|^(https?://|www\.)\S+$|"
+    r"^(Published as a conference paper at|Under review as a conference paper at) ICLR \d{4}$", re.I)
 
 
 def is_boilerplate(t: str) -> bool:
@@ -520,7 +550,10 @@ def words(s: str) -> list[str]:
 CANON = [  # 上から順に照合する
     ("abstract", r"^abstract"),
     ("acknowledgments", r"^acknowledg"),
-    ("impact", r"impact statement|broader impact|societal impact|ethics statement|ethical (considerations|statement)|^ethics$"),
+    # ICLR の Reproducibility Statement と LLM 利用の開示（本文の節名と混ざらないよう、見出し全体で照合する）
+    ("llm_usage", r"^(the )?(use|usage) of (large )?language models( \(llms?\))?$|^llm (usage|use)( statement| disclosure)?$"),
+    ("reproducibility", r"^reproducibility( statement)?$"),
+    ("impact",r"impact statement|broader impact|societal impact|ethics statement|ethical (considerations|statement)|^ethics$"),
     ("introduction", r"^in\w?troduction"),
     ("related", r"related work|background|prior work|literature"),
     ("preliminaries", r"preliminar|problem (formulation|setup|statement|definition)|notation"),
@@ -667,7 +700,8 @@ FOOTER_RE = re.compile(
     r"|Proceedings of the \d+\s*(st|nd|rd|th)? Annual Meeting of the Association for Computational Linguistics[^©]*©\s*\d{4} Association for Computational Linguistics"
     r"|©\s*\d{4} Association for Computational Linguistics"
     r"|\d+\s*(st|nd|rd|th) Conference on Neural Information Processing Systems \(NeurIPS \d{4}\)\.?"
-    r"( Track on Datasets and Benchmarks\.?| Position Paper Track\.?)?", re.I)
+    r"( Track on Datasets and Benchmarks\.?| Position Paper Track\.?)?"
+    r"|(Published as a conference paper at|Under review as a conference paper at) ICLR \d{4}", re.I)
 
 
 def scrub(p: str) -> str:
@@ -932,7 +966,9 @@ def cmd_abstracts(a):
     rows = [r for x in vs for r in load_venue(x) if r["abstract"]]
     if a.exclude_title_prefix:  # 例：ICML の Position 論文（"Position: …"）は要旨の型が違うので比較から外す
         rows = [r for r in rows if not r["title"].lower().startswith(a.exclude_title_prefix.lower())]
-    top = [r for r in rows if r["decision"] in v["top"]]
+    if a.track:  # 例：ICLR の miniconf JSON に入っている TMLR・Blog Posts を外す（--track Conference）
+        rows = [r for r in rows if r.get("track") in a.track.split(",")]
+    top =[r for r in rows if r["decision"] in v["top"]]
     rest = [r for r in rows if r["decision"] not in v["top"]]
     out = {"venue": v["name"], "n_top": len(top), "n_rest": len(rest),
            "decisions": dict(collections.Counter(r["decision"] for r in rows))}
@@ -1082,8 +1118,9 @@ def cmd_check(a):
     if sig and not re.search(r"\bp\s*[<=≤]|p-value|confidence interval|\bCI\b|t-test|bootstrap|Wilcoxon|Mann-Whitney"
                              r"|chi-squared|χ2|ANOVA|permutation test|McNemar|statistical(?:ly)? significan", body, re.I):
         flags.append(f"- 検定・区間の記述が無いのに「significant(ly)」を {len(sig)} 回使っている。検定を書くか、substantially・数値に言い換える")
-    # コーパスのほぼ全論文にある節（ACL の Limitations、ICML の Impact Statement）が無い
-    for sec, lab_ in (("limitations", "Limitations"), ("impact", "Impact Statement / Ethics")):
+    # コーパスのほぼ全論文にある節（ACL の Limitations、ICML の Impact Statement、ICLR の Reproducibility Statement）が無い
+    for sec, lab_ in (("limitations", "Limitations"), ("impact", "Impact Statement / Ethics"),
+                      ("reproducibility", "Reproducibility Statement"), ("llm_usage", "LLM 利用の開示")):
         ref = st.get("section_words", {}).get(sec)
         if full and ref and ref["n"] / st["n_papers"] >= 0.8 and sec not in m["sections"]:
             flags.append(f"- {lab_} の節が無い（コーパスでは {round(100 * ref['n'] / st['n_papers'])}% が持つ。学会の規定で必須かどうかを profile.md で確かめる）")
@@ -1279,6 +1316,7 @@ def main():
     p = sp.add_parser("families"); p.add_argument("corpus"); p.add_argument("-o", required=True); p.set_defaults(f=cmd_families)
     p = sp.add_parser("abstracts"); p.add_argument("--venue", required=True, nargs="+", choices=sorted(VENUES))
     p.add_argument("--exclude-title-prefix", default="", help="このタイトルの接頭辞の論文を比較から外す（例：'Position:'）")
+    p.add_argument("--track", default="", help="track で絞る（ICLR：Conference で TMLR・Blog Posts を外す。カンマ区切り）")
     p.add_argument("-o", required=True); p.set_defaults(f=cmd_abstracts)
     p = sp.add_parser("check"); p.add_argument("draft"); p.add_argument("--stats", required=True); p.set_defaults(f=cmd_check)
     p = sp.add_parser("search"); p.add_argument("corpus"); p.add_argument("pattern"); p.add_argument("-n", type=int, default=10)

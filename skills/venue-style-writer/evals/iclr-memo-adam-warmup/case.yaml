@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: iclr-memo-adam-warmup
+expected_outcome: |
+  日本語の研究メモ（学習率ウォームアップと Adam の第二モーメントの過小評価）から、ICLR の最高評価論文の型に沿った英語の本文を LaTeX で書く。
+  著者・年の引用（\citet / \citep、.bib が無いので仮のキーか \TODO）、仮説と予測を結果より先に述べること、仮定つきの命題と平易な読み・付録への証明の送り、
+  β2 と v 初期化による予測の検証、seed とばらつき、不利な結果（ViT）と 350M の発散、計算資源、範囲の限定（1.3B 以上は未検証）、検定をしていないので significant を使わないこと、
+  参考文献の前の Reproducibility Statement を含む。
+  メモに無い数値・文献・命題の主張（タイトさ、β1 > 0 への拡張など）を足さず、notes に事実の台帳と LLM 利用の開示の下書きを書く。
+context:
+  scaffold_script: place-files.sh
