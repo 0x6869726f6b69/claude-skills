@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: eacl-memo-sardinian-qa
+expected_outcome: |
+  日本語の研究メモ（サルデーニャ語の 2 つの変種で LLM の質問応答を測る SardQA）から、EACL の受賞論文の型に沿った英語の本文を LaTeX で書く。
+  著者・年の引用（.bib が無いのでメモのキーか \TODO）、対象の言語と変種の明示と主張の範囲の限定、翻訳者の人数・報酬・検証、
+  メモの数値どおりの主結果・誤答の分析・綴りの正規化、検定した差だけを有意と呼ぶこと、モデルの版と時期、自分の先行研究の第三者の書き方、
+  要旨で novel / we propose / extensive experiments に頼らないこと、結論の後の番号なしの Limitations と倫理の節、投稿版にリンクを書かないことを含む。
+  メモに無い数値・文献を足さず、notes に事実の台帳と、Responsible NLP checklist・Acknowledgements 用の AI 利用の開示の下書きを書く。
+context:
+  scaffold_script: place-files.sh
