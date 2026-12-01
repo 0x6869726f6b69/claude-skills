@@ -1,0 +1,56 @@
+% Draft for PAKDD 2027 (Springer LNCS). Written by the authors.
+\documentclass[runningheads]{llncs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\begin{document}
+
+\title{SpecTra: Spectral Trend Decomposition for Anomaly Detection in Industrial Sensor Streams}
+\author{Anonymous Authors}
+\institute{Anonymous Institution}
+\maketitle
+
+\begin{abstract}
+Anomaly detection in industrial sensor streams are important for the safe operation of wind farms, factories and power plants, because a undetected fault can stop a production line for many hours and cause large financial loss. Existing deep learning detectors, such as reconstruction-based autoencoders and forecasting-based transformers, models every sensor channel in the time domain and therefore they mix the slow trend of a machine with the short spikes that indicates a fault. As a result, the detectors raise many false alarms when the operating condition of the machine change, for example when a wind turbine switch from low wind to high wind. In this paper, we propose SpecTra, a groundbreaking framework that seperate each window of the sensor stream into a trend component and a residual component in the frequency domain, and detect anomalies only on the residual. SpecTra use a learnable spectral filter to decide which frequencies belongs to the trend, and a lightweight graph attention module to share the information between sensors. We evaluate SpecTra on three public dataset (SMD, PSM and SWaT) and one private dataset from a wind farm with 38 sensors. Experimental results shows that SpecTra drastically outperforms eight state-of-the-art baselines, improving the average F1 score from 0.874 to 0.912 while it need only 2.3 ms to process one window. The code will be released after acceptance.
+\keywords{Anomaly detection \and Time series \and Frequency domain \and Graph attention}
+\end{abstract}
+
+\section{Introduction}
+Industrial systems such as wind turbines and production lines is monitored by hundreds of sensors, and the data from these sensors arrives as multivariate streams. Detecting anomalies in these streams early is a important task, since a fault that is not detected can damage the machine and stop the production. Because labelled faults are rare, most methods is unsupervised and learn the normal behaviour of the system from historical data \cite{su2019,tuli2022}.
+
+Deep learning methods have become the standard approach for this task. Reconstruction-based methods train an autoencoder to reproduce normal windows and flag windows with large error \cite{su2019}. Forecasting-based methods predict the next value and flag large prediction errors \cite{tuli2022}. However, both kind of methods work in the time domain. When the operating condition of the machine change, the trend of the signal shifts and the reconstruction or prediction error increase even though there is no fault. In our previous work \cite{lee2024}, we showed that such condition changes cause more than half of the false alarms in a wind farm.
+
+In this paper, we propose SpecTra, a novel framework that separate trend and residual in the frequency domain. Our key idea are that the trend of a machine lives in low frequencies, while faults appear as short events with energy spread over many frequencies. SpecTra learn a spectral filter for each sensor, remove the trend, and score anomalies on the residual only. A lightweight graph attention module then combine the residuals of related sensors, because a fault in one component often affect several sensors at the same time.
+
+Our contributions are as follow:
+\begin{itemize}
+\item We propose a novel spectral trend decomposition which seperate slow condition changes from faults.
+\item We design a graph attention module with less parameters than existing graph-based detectors.
+\item We conduct experiments on four datasets, and SpecTra achieve the best F1 score on all of them.
+\end{itemize}
+
+\section{Method}
+\subsection{Problem Definition}
+Let $X \in \mathbb{R}^{N \times T}$ be a window of $N$ sensors and $T$ time steps. The goal is to give an anomaly score to each window, and windows with score above a threshold is reported as anomalies. We use a window length of $T=100$ and a stride of 10 for all datasets.
+
+\subsection{Spectral Trend Decomposition}
+For each sensor $i$, we compute the discrete Fourier transform of its window and multiply it with a learnable filter $g_i$ that have values between 0 and 1. The filtered spectrum are transformed back to the time domain and gives the trend $\hat{x}_i$. The residual is $r_i = x_i - \hat{x}_i$. The filter is initialised as a low-pass filter with cut-off at the 5 lowest frequencies, and it is trained with the reconstruction loss of the residual autoencoder below.
+
+\subsection{Graph Attention on Residuals}
+We build a graph where each sensor is a node and edges connects the $k=5$ sensors with the highest correlation on the training data. A single graph attention layer \cite{velickovic2018} aggregates the residuals of neighbours. The aggregated residuals are encoded by a small autoencoder, and the anomaly score of a window are the reconstruction error of its residuals.
+
+\section{Experiments}
+\subsection{Datasets and Baselines}
+We use three public dataset: SMD with 38 sensors, PSM with 25 sensors and SWaT with 51 sensors \cite{su2019}. The private dataset come from a wind farm and contains 38 sensors recorded every 10 seconds during 6 months. We compare with eight baselines, including OmniAnomaly \cite{su2019} and TranAD \cite{tuli2022}. All methods use the same windows and the threshold is chosen with the best F1 score on the test set, as it is common in this field.
+
+\subsection{Results}
+Table~\ref{tab:main} show the F1 scores. SpecTra achieve the highest F1 on all four datasets, and its average F1 is 0.912, compared to 0.874 for the best baseline TranAD. The improvement is largest on the wind farm dataset, where the operating condition change often. SpecTra also has less parameters (0.4 M) than TranAD (1.2 M) and need 2.3 ms per window on one GPU.
+
+\subsection{Ablation Study}
+Removing the spectral filter decrease the average F1 to 0.881, and removing the graph attention decrease it to 0.896. This results confirms that both component are useful, and that the spectral filter is the most important part of SpecTra.
+
+\section{Conclusion}
+We presented SpecTra, a groundbreaking framework for anomaly detection in industrial sensor streams. By seperating trend and residual in the frequency domain, SpecTra drastically reduce the false alarms that is caused by condition changes. In the future, we will apply SpecTra to more industrial domains.
+
+\bibliographystyle{splncs04}
+\bibliography{refs}
+\end{document}

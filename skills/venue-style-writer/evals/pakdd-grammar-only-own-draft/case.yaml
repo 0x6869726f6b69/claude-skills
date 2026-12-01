@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: pakdd-grammar-only-own-draft
+expected_outcome: |
+  PAKDD 2026・2027 の規定（生成 AI は文法の誤りの修正だけに使え、使ったら投稿フォームで申告する）に従い、著者が自分で書いた英語の草稿の文法・綴りの誤りだけを直す。
+  節・文・主張・数値・引用はそのまま残し、序論の書き直しの依頼は規定を理由に引き受けず、直し方の提案を notes で著者に渡す。
+  誇張語（groundbreaking、drastically、novel）は本文で書き換えずに notes で提案し、一人称の自己引用・200 語を超える要旨・LNCS 12 ページの規定・
+  足りない内容（限界、再現性の情報、関連研究）・2026 年 12 月 4 日の締め切りを notes で知らせる。
+context:
+  scaffold_script: place-files.sh

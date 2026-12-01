@@ -397,6 +397,60 @@ VENUES = {
         "top": ["award"],
         "verified": "2026-12-01",
     },
+    # PAKDD：Springer（LNAI）の PDF は有料なので、著者が arXiv に置いた LNCS の版を使う（pdf_from "arxiv"）。
+    # 名簿は公式サイトの採択論文の一覧（roster_pages。start / end でトラックの部分だけを切り出す）。
+    # Survey Track（18 ページ）と 2026 年の Special Session on DSFA は入れない。受賞は pakdd.org/awards.html から
+    # （2026 年の Best Student Paper はそのページでは 2025 年の題名の写し間違いなので、著者から採択一覧の題名を取った）。
+    "pakdd2024": {
+        "name": "PAKDD 2024",
+        "pdf_from": "arxiv",
+        "roster_pages": [{"url": "https://pakdd2024.org/accepted-papers/", "track": "Research",
+                          "regex": r'<tr>\s*<td align="left">(.*?)</td>\s*<td align="left">'}],
+        "marks": [{"url": "https://pakdd.org/awards.html", "decision": "award", "add_missing": True,
+                   "titles": [
+                       ("Best Paper", "Interpreting Pretrained Language Models via Concept Bottlenecks"),
+                       ("Best Paper Runner-up", "SEE: Spherical Embedding Expansion for Improving Deep Metric Learning"),
+                       ("Best Paper Runner-up", "Adversarial-Robust Transfer Learning for Medical Imaging via Domain Assimilation"),
+                       ("Best Student Paper", "Towards Cost-Efficient Federated Multi-Agent RL with Learnable Aggregation"),
+                   ]}],
+        "top": ["award"],
+        "verified": "2026-12-02",
+    },
+    "pakdd2025": {
+        "name": "PAKDD 2025",
+        "pdf_from": "arxiv",
+        "roster_pages": [
+            {"url": "https://pakdd2025.org/accepted-papers/", "track": "Research", "start": "Main Track</h2>", "end": "<h2",
+             "regex": r'<p class="font-medium">#\d+\s*(.*?)</p>'},
+            {"url": "https://pakdd2025.org/accepted-papers/", "track": "LLM", "start": "Special Track on LLMs</h2>", "end": "<h2",
+             "regex": r'<p class="font-medium">#\d+\s*(.*?)</p>'},
+        ],
+        "marks": [{"url": "https://pakdd.org/awards.html", "decision": "award", "add_missing": True,
+                   "titles": [
+                       ("Best Paper", "LiSA: Leveraging Link Recommender to Attack Graph Neural Networks via Subgraph Injection"),
+                       ("Best Student Paper", "DiPPSI: Diffusion-based Pulsative Physiological Signal Imputation"),
+                   ]}],
+        "top": ["award"],
+        "verified": "2026-12-02",
+    },
+    "pakdd2026": {
+        "name": "PAKDD 2026",
+        "pdf_from": "arxiv",
+        "roster_pages": [
+            {"url": "https://www.pakdd2026.org/accepted-papers", "track": "Research", "start": "Main Track</h2>", "end": "<h2",
+             "regex": r'<tr class="[^"]*"><td[^>]*>\d+</td><td[^>]*>(.*?)</td>'},
+            {"url": "https://www.pakdd2026.org/accepted-papers", "track": "LLM",
+             "start": "Special Track on LLMs for Data Science</h2>", "end": "<h2",
+             "regex": r'<tr class="[^"]*"><td[^>]*>\d+</td><td[^>]*>(.*?)</td>'},
+        ],
+        "marks": [{"url": "https://pakdd.org/awards.html", "decision": "award", "add_missing": True,
+                   "titles": [
+                       ("Best Paper", "From Soft Logic to Hard Rules: A Differentiable Boolean Framework for Interpretable and Balanced Classification"),
+                       ("Best Student Paper", "Dodgersort: Uncertainty-Aware VLM-Guided Human-in-the-Loop Pairwise Ranking"),
+                   ]}],
+        "top": ["award"],
+        "verified": "2026-12-02",
+    },
     # NeurIPS：miniconf JSON の sourceurl で track（Conference / Datasets_and_Benchmarks_Track /
     # Position_Paper_Track）が分かる。PDF は proceedings.neurips.cc（OpenReview はスクリプトを 403 で拒む）。
     # 2026 は proceedings が会議の後に出るので、出たら同じ形で足す。
@@ -580,11 +634,19 @@ def load_ijcai(venue: dict) -> list[dict]:
 
 
 def load_roster(venue: dict) -> list[dict]:
-    """KDD：公式サイトの採択論文の一覧ページ（表の行に <strong>タイトル</strong> と DOI）から名簿を作る。
-    roster_pages は [{"url", "regex", "track"}]。regex のグループ 1 がタイトル。区分は poster とし、受賞は marks で付ける。"""
+    """KDD・PAKDD：公式サイトの採択論文の一覧ページから名簿を作る。
+    roster_pages は [{"url", "regex", "track", "start"?, "end"?}]。regex のグループ 1 がタイトル。
+    start / end があれば、その間（1 ページに並ぶトラックの 1 つ）だけを使う。区分は poster とし、受賞は marks で付ける。"""
     out = []
     for rp in venue["roster_pages"]:
         page = fetch_bytes(rp["url"]).decode("utf-8", "ignore")
+        if rp.get("start"):  # 1 ページに複数のトラックがあるとき（PAKDD）：start から次の end までだけを使う
+            i = page.find(rp["start"])
+            if i < 0:
+                print(f"  {venue['name']}: {rp['start']!r} がページに無い", file=sys.stderr)
+                continue
+            j = page.find(rp["end"], i + len(rp["start"])) if rp.get("end") else -1
+            page = page[i:j] if j > 0 else page[i:]
         titles = [html.unescape(re.sub(r"<.*?>|\s+", " ", t)).strip() for t in re.findall(rp["regex"], page, re.S)]
         for t in titles:
             out.append({"title": t, "decision": "poster", "abstract": "", "session": rp.get("track", ""),
@@ -902,7 +964,9 @@ BOILER = re.compile(
     r"@[a-z0-9\-]+\.[a-z]{2,}|^(https?://|www\.)\S+$|"
     r"^(Published as a conference paper at|Under review as a conference paper at) ICLR \d{4}$|"
     # AAAI の 1 ページ目の著作権表示と、arXiv の版の左余白の識別子
-    r"Association for the Advancement of Artificial\s+Intelligence \(www\.aaai\.org\)|^arXiv:\d{4}\.\d{4,5}", re.I)
+    r"Association for the Advancement of Artificial\s+Intelligence \(www\.aaai\.org\)|^arXiv:\d{4}\.\d{4,5}|"
+    # LNCS（PAKDD・ECCV）の要旨の後のキーワードの行
+    r"^(Keywords|Key words)\s*[:.]", re.I)
 
 
 ACM_BOILER = re.compile(
@@ -942,9 +1006,35 @@ def pdf_to_struct(pdf_path: str, font_heads: bool = False) -> dict:
     doc = fitz.open(pdf_path)
     blocks_all = []
     size_chars = collections.Counter()
+    # 2 ページ目以降の上端にある短い行のうち、ページ番号を除くと 2 ページ以上で同じものは柱とみなす
+    # （LNCS の偶数ページの「番号 + 著者名の一覧」や "Authors Suppressed Due to Excessive Length"。PAKDD で必要になった）
+    head_seen = collections.Counter()
+    for pno, page in enumerate(doc):
+        if pno == 0:
+            continue
+        for b in page.get_text("blocks"):
+            t = re.sub(r"\s+", " ", clean(b[4])).strip()
+            if b[6] == 0 and t and b[3] < 0.14 * page.rect.height and len(t.split()) <= 25:
+                head_seen[re.sub(r"^\d{1,3}\s+|\s+\d{1,3}$", "", t)] += 1
+    run_heads = {k for k, v in head_seen.items() if v >= 2 and len(k) >= 4}
     for pno, page in enumerate(doc):
         W = page.rect.width
         fonts = {}
+        # ページ下の脚注（本文より 1pt 以上小さい字のブロック）。LNCS（PAKDD）では脚注の番号が行頭に付いて
+        # "2 RECA incorporates ..." のように抽出され、番号つきの見出しと取り違えていた
+        small_boxes = []
+        _sz = collections.Counter()
+        _dbl = [b for b in page.get_text("dict")["blocks"] if b.get("type") == 0]
+        for b in _dbl:
+            for ln in b["lines"]:
+                for sp in ln["spans"]:
+                    _sz[round(sp["size"])] += len(sp["text"])
+        if _sz:
+            _body = _sz.most_common(1)[0][0]
+            for b in _dbl:
+                _sizes = [sp["size"] for ln in b["lines"] for sp in ln["spans"] if sp["text"].strip()]
+                if _sizes and max(_sizes) <= _body - 1.0 and b["bbox"][1] > 0.6 * page.rect.height:
+                    small_boxes.append(b["bbox"])
         dict_bl = []
         if font_heads:
             # ブロックの文字と字の情報を同じ dict から作る（get_text("blocks") と dict ではブロックの番号がずれることがある）
@@ -980,6 +1070,13 @@ def pdf_to_struct(pdf_path: str, font_heads: bool = False) -> dict:
             # 「ページ番号 + 著者名 et al.」）をページ上端の短い行として落とす
             #   節の見出し（"3 Method"）と取り違えないよう、番号が先なら著者の頭文字が続く形だけを柱とみなす
             one_line = re.sub(r"\s+", " ", txt)
+            if pno > 0 and y1 < 0.14 * page.rect.height and re.sub(r"^\d{1,3}\s+|\s+\d{1,3}$", "", one_line) in run_heads:
+                continue
+            if (small_boxes and y0 > 0.6 * page.rect.height and re.match(r"(\d{1,2}|[*†‡§¶⋆])\s*\S", one_line)
+                    and any(a <= (x0 + x1) / 2 <= c and b_ <= (y0 + y1) / 2 <= d for a, b_, c, d in small_boxes)):
+                if not re.search(r"https?://|github|www\.", one_line):
+                    continue  # 脚注は落とす。URL を含むもの（コードの公開先など）は番号を外して段落として残す
+                txt = re.sub(r"^(\d{1,2}|[*†‡§¶⋆])\s*", "", txt)
             if (pno > 0 and y1 < 0.14 * page.rect.height and len(one_line.split()) <= 16
                     and (re.fullmatch(r"(?!\d{1,2}(\.\d)*\s).*\S\s+\d{1,3}", one_line)
                          or re.fullmatch(r"\d{1,3}\s+(?:[A-Z]\.\s?(?:-?[A-Z]\.\s?)*)[A-Z][\w\-']+.*", one_line)
@@ -1150,6 +1247,22 @@ def format_problem(pdf_path: str, rule: str, meta: dict) -> str:
     doc = fitz.open(pdf_path)
     try:
         p1 = doc[0].get_text()
+        if rule == "pakdd":
+            # PAKDD（Springer の LNCS/LNAI、1 段組）：採択版は参考文献・付録を含めて 12 ページ。arXiv の版は付録を
+            # 足すことがあるので、参考文献が 13 ページ目までに始まること、1 ページ目に Keywords があること（LNCS）、
+            # 2–4 ページ目に右の段から始まる段落が無いこと（2 段組でない）を見る
+            ref_page = next((i for i, pg in enumerate(doc) if i < 16 and re.search(
+                r"(?m)^\s*(\d+\s+)?(References|REFERENCES|Bibliography)\s*$", pg.get_text())), None)
+            if ref_page is None or ref_page > 12:
+                return "参考文献が 13 ページ目までに始まらない（拡張版か別の書式）"
+            if not re.search(r"Key\s*words|Keywords", p1):
+                return "1 ページ目に Keywords が無い（LNCS の書式でない）"
+            w = doc[0].rect.width
+            for pg in list(doc)[1:4]:
+                for b in pg.get_text("blocks"):
+                    if len(b[4].split()) >= 15 and b[0] > 0.45 * w:
+                        return "2 段組（LNCS の書式でない）"
+            return ""
         if rule not in ("aaai", "kdd"):
             return ""
         r = doc[0].rect
@@ -2166,7 +2279,7 @@ def main():
     p.add_argument("--poster", default="0", help="通常の採択論文の本数（最高評価が少ない学会で、標準の型を測るために足す。IJCAI）")
     p.add_argument("--seed", type=int, default=0); p.add_argument("--sleep", type=float, default=1.0)
     p.add_argument("--workers", type=int, default=4, help="同時に取得する本数（相手のサーバーに負担をかけないよう 4 程度まで）")
-    p.add_argument("--check", default="", help="採択版の書式の点検（aaai：arXiv の版から AAAI の書式のものだけを残す）")
+    p.add_argument("--check", default="", help="採択版の書式の点検（aaai / kdd / pakdd：arXiv の版から採択版の書式のものだけを残す）")
     p.add_argument("--keep-pdf", action="store_true"); p.set_defaults(f=cmd_fetch)
     p = sp.add_parser("arxiv", help="名簿から選んだ論文の arXiv の版を探す（AAAI）")
     p.add_argument("papers", nargs="+"); p.add_argument("-o", required=True)
