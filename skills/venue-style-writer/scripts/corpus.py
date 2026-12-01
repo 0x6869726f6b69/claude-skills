@@ -183,6 +183,55 @@ VENUES = {
         "top": ["award"],
         "verified": "2026-12-01",
     },
+    # IJCAI：Oral / Spotlight の区分が無く、本会議の論文の賞は Distinguished Paper だけ（毎年 3 本）。
+    # 名簿と PDF は ijcai.org の proceedings のページ（load_ijcai）。受賞は AIhub の発表（開会式で発表された
+    # 一覧を載せている）から書き写す。最高評価が少ないので、fetch で --poster を使って通常の採択論文も足す。
+    "ijcai2024": {
+        "name": "IJCAI 2024",
+        "index": "https://www.ijcai.org/proceedings/2024/",
+        "pdf_from": "ijcai",
+        "tracks": ["Main Track"],
+        "marks": [{"url": "https://aihub.org/2024/08/07/congratulations-to-the-ijcai2024-distinguished-paper-award-winners/",
+                   "decision": "award",
+                   "titles": [
+                       ("Distinguished Paper", "Online Combinatorial Optimization with Group Fairness Constraints"),
+                       ("Distinguished Paper", "Enhancing Controlled Query Evaluation Through Epistemic Policies"),
+                       ("Distinguished Paper", "Online Learning of Capacity-Based Preference Models"),
+                   ]}],
+        "top": ["award"],
+        "verified": "2026-12-01",
+    },
+    "ijcai2025": {
+        "name": "IJCAI 2025",
+        "index": "https://www.ijcai.org/proceedings/2025/",
+        "pdf_from": "ijcai",
+        "tracks": ["Main Track"],
+        "marks": [{"url": "https://aihub.org/2025/08/20/congratulations-to-the-ijcai2025-distinguished-paper-award-winners/",
+                   "decision": "award",
+                   "titles": [
+                       ("Distinguished Paper", "Combining MORL with Restraining Bolts to Learn Normative Behaviour"),
+                       ("Distinguished Paper", "Boost Embodied AI Models with Robust Compression Boundary"),
+                       ("Distinguished Paper", "Speeding Up Hyper-Heuristics With Markov-Chain Operator Selection and the Only-Worsening Acceptance Operator"),
+                   ]}],
+        "top": ["award"],
+        "verified": "2026-12-01",
+    },
+    "ijcai2026": {
+        "name": "IJCAI 2026",
+        "index": "https://www.ijcai.org/proceedings/2026/",
+        "pdf_from": "ijcai",
+        # 2026 年のページでは Main Track の分野のうち Search と Uncertainty in AI が section_title として出る
+        "tracks": ["Main Track", "Search", "Uncertainty in AI"],
+        "marks": [{"url": "https://aihub.org/?p=21111",
+                   "decision": "award",
+                   "titles": [
+                       ("Distinguished Paper", "Approximate Strategyproofness in Approval-Based Budget Division"),
+                       ("Distinguished Paper", "Tuple Inconsistency Measures: Toward Explaining Query Answers"),
+                       ("Distinguished Paper", "StreamTimer: Efficient Inference for Long-Context Time Series Transformers"),
+                   ]}],
+        "top": ["award"],
+        "verified": "2026-12-01",
+    },
     # NeurIPS：miniconf JSON の sourceurl で track（Conference / Datasets_and_Benchmarks_Track /
     # Position_Paper_Track）が分かる。PDF は proceedings.neurips.cc（OpenReview はスクリプトを 403 で拒む）。
     # 2026 は proceedings が会議の後に出るので、出たら同じ形で足す。
@@ -299,6 +348,8 @@ def load_venue(venue: dict) -> list[dict]:
     """学会の採択論文の一覧（タイトル・区分・要旨・PDF）を返す。"""
     if venue.get("anthology_xml"):
         rows = load_anthology(venue)
+    elif venue.get("pdf_from") == "ijcai":
+        rows = load_ijcai(venue)
     elif venue.get("miniconf"):
         rows = load_miniconf(venue)
     else:
@@ -313,6 +364,47 @@ def load_openaccess(venue: dict) -> list[dict]:
     titles = re.findall(r'<dt class="ptitle"><br><a href="[^"]+">(.*?)</a></dt>', idx, re.S)
     return [{"title": html.unescape(re.sub(r"<.*?>", "", t)).strip(), "decision": "poster", "abstract": "",
              "session": "", "track": "", "paper_url": "", "venue": venue["name"]} for t in titles]
+
+
+def load_ijcai(venue: dict) -> list[dict]:
+    """IJCAI の proceedings のページ（ijcai.org/proceedings/<year>/）から。論文は
+    <div class="paper_wrapper paper-row"> に並び、トラックは section_title、分野は subsection_title に出る。
+    venue["tracks"] に入っているトラックだけを残す（Main Track。2026 年は Search と Uncertainty in AI の
+    分野が section_title として出るので、tracks に足す）。区分は poster とし、受賞は marks で付ける。
+    要旨はこのページに無い（論文ごとのページにある）ので空にし、stats は本文の Abstract の節で数える。"""
+    page = fetch_bytes(venue["index"]).decode("utf-8", "ignore")
+    base = re.match(r"https?://[^/]+", venue["index"]).group(0)
+
+    def clean(s):
+        return html.unescape(re.sub(r"<.*?>|\s+", " ", s)).strip()
+
+    heads = [(m.start(), "section", clean(m.group(1)))
+             for m in re.finditer(r'<div class="section_title"[^>]*>(.*?)</div>', page, re.S)]
+    heads += [(m.start(), "subsection", clean(m.group(1)))
+              for m in re.finditer(r'<div class="subsection_title"[^>]*>(.*?)</div>', page, re.S)]
+    heads.sort()
+    out = []
+    for m in re.finditer(r'<div class="paper_wrapper paper-row"', page):
+        block = page[m.start():m.start() + 6000]
+        t = re.search(r'<a class="title" href="([^"]+)">(.*?)</a>', block, re.S)
+        pdf = re.search(r'href="([^"]+\.pdf)"', block)
+        if not t or not pdf:
+            continue
+        sec = sub = ""
+        for pos, kind, name in heads:
+            if pos > m.start():
+                break
+            if kind == "section":
+                sec, sub = name, ""
+            else:
+                sub = name
+        if sec not in venue.get("tracks", ["Main Track"]):
+            continue
+        url = lambda h: h if h.startswith("http") else base + h  # noqa: E731
+        out.append({"title": clean(t.group(2)), "decision": "poster", "abstract": "", "session": sub or sec,
+                    "track": sec, "paper_url": url(t.group(1)), "pdf": url(pdf.group(1)),
+                    "html": url(t.group(1)), "venue": venue["name"]})
+    return out
 
 
 def apply_marks(rows: list[dict], venue: dict) -> list[dict]:
@@ -586,11 +678,16 @@ def pdf_to_struct(pdf_path: str) -> dict:
                 continue
             wide = (x1 - x0) > 0.6 * W
             col = 0 if wide else (0 if (x0 + x1) / 2 < W / 2 else 1)
-            items.append((pno, col, y0, x0, txt, wide))
+            items.append((pno, col, y0, x0, txt, wide, x1))
         # 2 段組のページ（左右の段に本文の段落がある）：ページ上部の横長ブロック → 左段 → 右段 → ページ下部の横長ブロック。
         # 1 段組のページ（NeurIPS など）：上から順。段落は横長、見出しは幅が狭いので、2 段組の並べ方だと見出しが段落より先に来てしまう
         long_ = [t for t in items if not t[5] and len(t[4].split()) > 15]
-        two_col = sum(t[1] == 1 for t in long_) >= 2 and sum(t[1] == 0 for t in long_) >= 2
+        # IJCAI の 1 ページ目は右段が 1 つの長いブロックになるので、ブロックの数に加えて語数でも判定する。
+        # 語数で数えるのは、ページの左半分か右半分に収まるブロックだけ（LNCS の中央寄せの 1 段組を 2 段組と誤認しない）
+        words_l = sum(len(t[4].split()) for t in long_ if t[1] == 0 and t[6] <= 0.55 * W)
+        words_r = sum(len(t[4].split()) for t in long_ if t[1] == 1 and t[3] >= 0.45 * W)
+        two_col = ((sum(t[1] == 1 for t in long_) >= 2 and sum(t[1] == 0 for t in long_) >= 2)
+                   or (words_l >= 100 and words_r >= 100))
         if two_col:
             items.sort(key=lambda t: (t[0], 0 if (t[5] and t[2] < 0.25 * page.rect.height) else 1 + t[1] if not t[5] else 3, t[2], t[3]))
         else:
@@ -644,7 +741,7 @@ def pdf_to_struct(pdf_path: str) -> dict:
         else:
             cur["paras"].append(one)
 
-    for pno, col, y, x, txt, wide in blocks_all:
+    for pno, col, y, x, txt, wide, _x1 in blocks_all:
         one = re.sub(r"\s+", " ", txt).strip()
         if re.match(r"^(Figure|Fig\.|Table|Tab\.)\s*\d+[.:]", one):
             captions.append({"page": pno + 1, "text": one})
@@ -690,7 +787,8 @@ def cmd_fetch(a):
         for p in papers:
             p.setdefault("venue", meta["venue"])
         rng = random.Random(a.seed + fi)
-        for dec, n in (("oral", a.oral), ("highlight", a.highlight), ("spotlight", a.spotlight), ("award", a.award)):
+        for dec, n in (("oral", a.oral), ("highlight", a.highlight), ("spotlight", a.spotlight), ("award", a.award),
+                       ("poster", a.poster)):
             pool = [p for p in papers if p["decision"] == dec]
             if n == "all":
                 chosen += pool
@@ -702,6 +800,9 @@ def cmd_fetch(a):
 
     def one(p):
         pid = Path(p["pdf"]).stem.replace("_paper", "")
+        if pid.isdigit():  # IJCAI の PDF 名は番号だけ（0225.pdf）で、年をまたぐとぶつかるので年を付ける
+            year = re.search(r"/(\d{4})/", p["pdf"])
+            pid = f"{year.group(1) if year else 'x'}_{pid}"
         if len(pid) > 80:  # CVF の PDF 名はタイトルを含み長い。Windows のパス長の上限（260 字）を超えないよう短くする
             import hashlib
             pid = pid[:60] + "_" + hashlib.sha1(pid.encode("utf-8")).hexdigest()[:8]
@@ -927,7 +1028,11 @@ FOOTER_RE = re.compile(
     r"|©\s*\d{4} Association for Computational Linguistics"
     r"|\d+\s*(st|nd|rd|th) Conference on Neural Information Processing Systems \(NeurIPS \d{4}\)\.?"
     r"( Track on Datasets and Benchmarks\.?| Position Paper Track\.?)?"
-    r"|(Published as a conference paper at|Under review as a conference paper at) ICLR \d{4}", re.I)
+    r"|(Published as a conference paper at|Under review as a conference paper at) ICLR \d{4}"
+    # IJCAI の各ページの柱（段落の頭に付いて抽出される）。2026 年は IJCAI-ECAI の合同開催
+    r"|Proceedings of the [A-Z][a-z]+(?:-[A-Z][a-z]+)? International Joint Conference on Artificial Intelligence"
+    r"(?: and the [A-Z][a-z]+(?:-[A-Z][a-z]+)? European Conference on Artificial Intelligence)? \((?:IJCAI|IJCAI-ECAI)-\d{2}\)"
+    r"(?:\s*Special Track on [^.]{3,60}?(?=[A-Z][a-z]|$))?", re.I)
 
 
 def scrub(p: str) -> str:
@@ -1539,6 +1644,7 @@ def main():
     p = sp.add_parser("fetch"); p.add_argument("papers", nargs="+"); p.add_argument("--out", required=True)
     p.add_argument("--oral", default="all"); p.add_argument("--highlight", default="0"); p.add_argument("--spotlight", default="0")
     p.add_argument("--award", default="0", help="受賞論文（ACL など、区分が award の学会）の本数。all で全部")
+    p.add_argument("--poster", default="0", help="通常の採択論文の本数（最高評価が少ない学会で、標準の型を測るために足す。IJCAI）")
     p.add_argument("--seed", type=int, default=0); p.add_argument("--sleep", type=float, default=1.0)
     p.add_argument("--workers", type=int, default=4, help="同時に取得する本数（相手のサーバーに負担をかけないよう 4 程度まで）")
     p.add_argument("--keep-pdf", action="store_true"); p.set_defaults(f=cmd_fetch)

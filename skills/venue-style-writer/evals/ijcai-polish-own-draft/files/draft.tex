@@ -1,0 +1,34 @@
+% Draft written by the authors for IJCAI 2027. Please polish the English.
+
+\begin{abstract}
+Scheduling exam timetables is a groundbreaking problem that university face every semester.
+We propose a novel approach that combine a SAT encoding with a learned variable ordering, which drastically improves the solving speed.
+The ordering is learned by a small graph neural network from 300 past timetables of our university.
+On 40 benchmark instances, the solver with the learned ordering solves 34 instances within the time limit, while the default ordering solves 27.
+The median solving time decreases from 412 seconds to 156 seconds.
+\end{abstract}
+
+\section{Introduction}
+Exam timetabling is a important and challenging task in many universities [Carter and Laporte, 1996].
+It need to assign each exam to a time slot and a room so that no student have two exams at the same time.
+SAT solvers has been used for timetabling with good success [Bittner et al., 2018], but their performance depend heavily on the variable ordering.
+In our previous work [Tanaka et al., 2025], we showed that a fixed ordering by exam size is better than the default ordering.
+However, a fixed ordering ignore the structure of each instance.
+
+In this paper we propose to learn the ordering.
+Our contributions are: (1) a graph representation of timetabling instances, (2) a learned ordering that is plugged into the SAT solver, and (3) experiments on 40 instances showing 26\% more instances solved.
+
+\section{Method}
+We represent an instance as a bipartite graph between exams and students.
+A graph neural network with 3 layers outputs a score for each exam, and the solver branches on the variables of the exam with the highest score first.
+The network is trained to predict the order in which an oracle solver assigned the exams.
+
+\section{Experiments}
+We use 40 instances from the ITC 2007 benchmark.
+The time limit is 600 seconds per instance.
+With the learned ordering, 34 of 40 instances are solved, versus 27 with the default ordering.
+The median time on the instances solved by both is 156 seconds versus 412 seconds.
+On 3 instances the learned ordering is slower than the default.
+
+\section{Conclusion}
+We showed that learned variable ordering make SAT-based exam timetabling much faster.

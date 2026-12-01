@@ -1,6 +1,6 @@
 # 学会を追加する（EACL・COLING など）
 
-ICCV・CVPR・ECCV・ICML・ICLR・NeurIPS・ACL・EMNLP・NAACL のプロファイルを作ったのと同じ手順で、ほかの学会のプロファイル `references/venues/<venue>/` を作る。所要時間の目安は、論文 70–130 本の取得に 15–30 分、精読エージェント 5 体の分析に 15–30 分、統合に 30–60 分。
+ICCV・CVPR・ECCV・ICML・ICLR・NeurIPS・ACL・EMNLP・NAACL・IJCAI のプロファイルを作ったのと同じ手順で、ほかの学会のプロファイル `references/venues/<venue>/` を作る。所要時間の目安は、論文 70–130 本の取得に 15–30 分、精読エージェント 5 体の分析に 15–30 分、統合に 30–60 分。
 
 ## 0. 先に決めること
 
@@ -12,6 +12,8 @@ ICCV・CVPR・ECCV・ICML・ICLR・NeurIPS・ACL・EMNLP・NAACL のプロファ
     - 賞の種類：Best / Outstanding / Best Resource / Best Theme / Best Social Impact。EMNLP にはさらに SAC Highlight と People's Choice がある。
     - ACL Anthology の XML の `<award>` に入っている。
     - Oral は Anthology に記録されないので使わない。公式プログラムと照合すれば足せるが、受賞だけでも本数は足りる（ACL 2025・2026 で 68 本、EMNLP 2025・2026 の main で 96 本）。
+  - IJCAI：Oral・Spotlight の区分が無く、本会議の賞は Distinguished Paper（毎年 3 本）だけ。3 年分の 9 本では足りないので、Main Track の採択論文から無作為に足し（`fetch … --award all --poster 51 --seed 0`）、統計は「採択論文の標準」として書き、受賞との違いは精読から傾向として書く。
+- **学会の生成 AI の方針**：Call for Papers と学会の方針のページで、AI に本文を書かせてよいかを確かめる。多くの学会は著者の責任で使ってよい（開示が要る学会もある）が、**IJCAI は自分で書いた文を磨くことだけを認め、新しい文・アイデア・論証の生成を禁じる**。そういう学会では、プロファイルを「推敲と点検だけ」の形にする：`profile.md` の最初に規定と「頼まれたこと → 動き方」の表と推敲モードの手順を置き、`style.md`・`structure.md`・`phrasebook.md` の冒頭に「著者が自分で書くための指針・推敲の基準として使う」と書き、SKILL.md の 0 節に断る条件を足す。評価には「メモから書いてと頼まれて断る」ケースと「著者の草稿を推敲だけする」ケースを入れる（`evals/ijcai-memo-policy-refusal`、`evals/ijcai-polish-own-draft`）。
 - **年度**：直近 2 回。隔年開催（ICCV は奇数年、ECCV は偶数年）や、毎年は開かれない会議（NAACL は 2024・2025 の後、2026 年が無く次は 2027 年）に注意し、存在しない年度を探さない。Anthology の XML が 404 なら、その年の回は無いか、まだ出ていない。
 - **ダウンロードの許可**：PDF を 70–130 本取得するので、件数・取得元・合計サイズの見込み（1 本 2–10 MB。ACL は 1 本 1–5 MB）をユーザーに伝えて許可を得る。PDF はテキスト化した後に消す（`--keep-pdf` を付けない）。
 
@@ -64,6 +66,7 @@ ICCV・CVPR・ECCV・ICML・ICLR・NeurIPS・ACL・EMNLP・NAACL のプロファ
     - ECCV 2024 は ecva.net の公式公開版、2026 は公式バーチャルサイトのメディアサーバー（media.eventhosts.cc）を指す。
     - ECCV の `decision` は空（2024）か全部 "Accept Poster"（2026）。Oral と Spotlight は発表枠で決まるので、`oral_event: True` と `spotlight_event: True` を付ける。
     - 2026 年の要旨は `eccv-2026-abstracts.json` にある。
+  - `ijcai`：ijcai.org の proceedings のページ（`https://www.ijcai.org/proceedings/<year>/`）から名簿を作る（`load_ijcai`）。各論文は `paper_wrapper` の行で、タイトル・PDF・節（`section_title`：Main Track、Special Track、Survey Track など）・分野（`subsection_title`）が取れる。`tracks` で使う節を選ぶ（2024・2025 は `["Main Track"]`。2026 は Main Track の中の Search と Uncertainty in AI が別の節に分かれていたので足した）。区分はすべて poster で、Distinguished Paper は公式の発表（AIhub の記事など）から `marks` の `titles` で付ける。要旨は proceedings のページに無いので、`abstracts` の比較は使わない（本文から抽出した Abstract の節で数える）。
 - `decision` の名前が学会・年度で違うので、最初に `collections.Counter` で中身を確かめる。
   - `decision_map` で区分名をそろえる（例：ICML 2025 の `accept (spotlight poster)` → `spotlight`、2026 の `accept (regular)` → `poster`）。
   - **decision に Oral が無く、Oral の発表枠（`eventtype == "Oral"`）で決まる年** がある（ICML 2026、ECCV）。そのときは `oral_event: True`。Spotlight も発表枠で決まるなら `spotlight_event: True`（ECCV 2026）。
@@ -81,6 +84,10 @@ python -P <skill_dir>/scripts/corpus.py fetch <work>/papers.json --out <work>/co
 - 3–5 本を `--keep-pdf` で取り、`json/` の節の切れ方を目で確かめてから全件を取る。数式番号を見出しと誤認していないか（`next_ok` の判定）を見る。
 - NeurIPS / ICLR / ICML は付録（NeurIPS はチェックリストも）が本文の後ろに続く。`References` で止めているので付録は入らない（それでよい）。
 - CVF の PDF 名はタイトルを含むので長く、Windows ではパスが 260 字を超えて保存に失敗した。`fetch` は 80 字を超える名前を「先頭 60 字 + ハッシュ 8 字」に縮める。
+- IJCAI の PDF 名は通し番号だけ（`0225.pdf`）で、年が違うと同じ名前になる（60 本が 59 個の JSON になった）。`fetch` は数字だけの名前に URL の年を付ける（`2025_0225`）。
+- `fetch` の `--poster N` で、受賞などの最高評価に加えて通常の採択論文を N 本無作為に取れる（IJCAI）。
+- 2 段組の判定（IJCAI で直した）：1 ページ目は要旨が左段を占め、右段は序論の長い段落が 1–2 個しか無いことがあり、「左右に 2 つ以上」の条件では 1 段組と誤認して右段を要旨より先に読んでいた（要旨が 600 語になった）。左段だけ（ページ幅の 55% より左で終わる）・右段だけ（45% より右で始まる）の段落の語数がどちらも 100 語以上あれば、段落の数が少なくても 2 段組とみなす。x の位置で絞っているので、LNCS の中央寄せの 1 段組は誤認しない。
+- IJCAI の各ページの上の柱（`Proceedings of the Thirty-Fourth International Joint Conference on Artificial Intelligence (IJCAI-25)`、2026 は IJCAI-ECAI と Special Track の名前つき）は `FOOTER_RE` が消す。直した後で、段落にこの文字列が残っていないことを数えて確かめた。
 
 ## 3. 集計する（`stats`、`abstracts`）
 
@@ -121,6 +128,7 @@ ICCV・ICML・ACL のファイルと同じ構成にする（ほかの学会と�
 
 - ページ数（本文の上限、参考文献・付録・Limitations・Broader Impact・Checklist の扱い）
 - 必須の節（ICML の Impact Statement、NeurIPS の Paper Checklist、ICLR の Reproducibility / Ethics Statement（任意）と 2026 年からの LLM 利用の開示、ACL の Limitations は必須でページ数に数えない、など）
+- 生成 AI の方針（使ってよいか、開示が要るか、生成を禁じるか。IJCAI は推敲だけ）
 - 書式（1 段組か 2 段組か、`\paragraph` の多さ、図表の位置）
 - 相互参照の書式（CVF 系は `Fig.` `Tab.` `Sec.` `Eq.` の省略形が多い。ACL は `Figure` `Table` `Section` が多い）
 - 文化（理論の比重、定理・命題の書き方、統計的な有意性の書き方、ACL の "we" の使い方など）
