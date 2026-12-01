@@ -119,6 +119,70 @@ VENUES = {
         "top": ["award"],
         "verified": "2026-12-01",
     },
+    # NAACL：2026 年の回は無い（2024 メキシコシティ、2025 アルバカーキ、次は 2027）。Anthology の XML に
+    # 受賞の印が無いので、公式の発表（2024 は公式サイトのニュースから張られた発表スライド、2025 は公式ブログ）
+    # から本会議の賞を書き写し、marks の titles で付ける。Demo・Industry・SRW の賞は入れない。
+    "naacl2024": {
+        "name": "NAACL 2024",
+        "anthology_xml": "https://raw.githubusercontent.com/acl-org/acl-anthology/master/data/xml/2024.naacl.xml",
+        "anthology_prefix": "2024.naacl",
+        "volumes": ["long", "short"],
+        "pdf_from": "anthology",
+        "marks": [{"url": "https://docs.google.com/presentation/d/1TVDooAZqkNObz5ysVhDFtqnnVHR-u8wqYvgix-gzPMs",
+                   "decision": "award",
+                   "titles": [
+                       ("Best Paper", "Visual Grounding Helps Learn Word Meanings in Low-Data Regimes"),
+                       ("Best Paper", "Evaluating the Deductive Competence of Large Language Models"),
+                       ("Outstanding Paper", "LM-Infinite: Zero-Shot Extreme Length Generalization for Large Language Models"),
+                       ("Outstanding Paper", "Defining and Detecting Vulnerability in Human Evaluation Guidelines: A Preliminary Study Towards Reliable NLG Evaluation"),
+                       ("Outstanding Paper", "Unlocking Emergent Modularity in Large Language Models"),
+                       ("Outstanding Paper", "R-Tuning: Instructing Large Language Models to Say 'I Don't Know'"),
+                       ("Outstanding Paper", "Teaching Language Models to Self-Improve through Interactive Demonstrations"),
+                       ("Outstanding Paper", "A Pretrainer's Guide to Training Data: Measuring the Effects of Data Age, Domain Coverage, Quality, & Toxicity"),
+                       ("Theme Track", "Grammar-based Data Augmentation for Low-Resource Languages: The Case of Guarani-Spanish Neural Machine Translation"),
+                       ("Social Impact", "Understanding the Capabilities and Limitations of Large Language Models for Cultural Commonsense"),
+                       ("Resource", "Exploring Cross-Cultural Differences in English Hate Speech Annotations: From Dataset Construction to Analysis"),
+                   ]}],
+        "top": ["award"],
+        "verified": "2026-12-01",
+    },
+    "naacl2025": {
+        "name": "NAACL 2025",
+        "anthology_xml": "https://raw.githubusercontent.com/acl-org/acl-anthology/master/data/xml/2025.naacl.xml",
+        "anthology_prefix": "2025.naacl",
+        "volumes": ["long", "short"],
+        "pdf_from": "anthology",
+        "marks": [{"url": "https://2025.naacl.org/blog/best-papers/",
+                   "decision": "award",
+                   "titles": [
+                       ("Best Paper", "The BiGGen Bench: A Principled Benchmark for Fine-grained Evaluation of Language Models with Language Models"),
+                       ("Best Paper Runner-Up", "REL-A.I.: An Interaction-Centered Approach To Measuring Human-LM Reliance"),
+                       ("Best Social Impact", "FLEURS-ASL: Including American Sign Language in Massively Multilingual Multitask Evaluation"),
+                       ("Best Theme Paper", "WorldCuisines: A Massive-Scale Benchmark for Multilingual and Multicultural Visual Question Answering on Global Cuisines"),
+                       ("Best Theme Paper Runner-Up", "Developing multilingual speech synthesis system for Ojibwe, Mi'kmaq, and Maliseet"),
+                       ("Outstanding Paper", "PeerQA: A Scientific Question Answering Dataset from Peer Reviews"),
+                       ("Outstanding Paper", "Is your benchmark truly adversarial? AdvScore: Evaluating Human-Grounded Adversarialness"),
+                       ("Outstanding Paper", "NLI under the Microscope: What Atomic Hypothesis Decomposition Reveals"),
+                       ("Outstanding Paper", "IrokoBench: A New Benchmark for African Languages in the Age of Large Language Models"),
+                       ("Outstanding Paper", "ACCORD: Closing the Commonsense Measurability Gap"),
+                       ("Outstanding Paper", "DrawEduMath: Evaluating Vision Language Models with Expert-Annotated Students' Hand-Drawn Math Images"),
+                       ("Outstanding Paper", "A Logical Fallacy-Informed Framework for Argument Generation"),
+                       ("Outstanding Paper", "Learning vs Retrieval: The Role of In-Context Examples in Regression with Large Language Models"),
+                       ("Outstanding Paper", "Multi3Hate: Multimodal, Multilingual, and Multicultural Hate Speech Detection with Vision-Language Models"),
+                       ("Outstanding Paper", "How Good Are LLMs for Literary Translation, Really? Literary Translation Evaluation with Humans and LLMs"),
+                       ("SAC Award (Generation)", "Decoding Speculative Decoding"),
+                       ("SAC Award (Interpretability)", "On Behalf of the Stakeholders: Trends in NLP Model Interpretability in the Era of LLMs"),
+                       ("SAC Award (Language Modeling)", "In-Context Learning with Long-Context Models: An In-Depth Exploration"),
+                       ("SAC Award (Linguistic Theories)", "Language Models Largely Exhibit Human-like Constituent Ordering Preferences"),
+                       ("SAC Award (Low-resource)", "Advancing MoE Efficiency: A Collaboration-Constrained Routing (C2R) Strategy for Better Expert Parallelism Design"),
+                       ("SAC Award (Resources and Evaluation)", "Unifying AI Tutor Evaluation: An Evaluation Taxonomy for Pedagogical Ability Assessment of LLM-Powered AI Tutors"),
+                       ("SAC Award (Special Theme)", "Meta-Cultural Competence: Climbing the Right Hill of Cultural Awareness"),
+                       ("SAC Award (Speech)", "Behavior-SD: Behaviorally Aware Spoken Dialogue Generation with Large Language Models"),
+                       ("SAC Award (Summarization)", "Coverage-based Fairness in Multi-document Summarization"),
+                   ]}],
+        "top": ["award"],
+        "verified": "2026-12-01",
+    },
     # NeurIPS：miniconf JSON の sourceurl で track（Conference / Datasets_and_Benchmarks_Track /
     # Position_Paper_Track）が分かる。PDF は proceedings.neurips.cc（OpenReview はスクリプトを 403 で拒む）。
     # 2026 は proceedings が会議の後に出るので、出たら同じ形で足す。
@@ -256,18 +320,41 @@ def apply_marks(rows: list[dict], venue: dict) -> list[dict]:
     marks は [{"url", "regex", "decision", "label"?}]。regex のグループが 2 つなら (ラベル, タイトル) で、
     label に一致する行だけを使う。後に書いた mark ほど優先する（Highlight の後に Oral を書く）。"""
     by_key = {norm_title(r["title"]): r for r in rows}
+
+    def find(title: str):
+        k = norm_title(re.sub(r"<.*?>", "", title))
+        if k in by_key:
+            return by_key[k]
+        # LaTeX の残り（\texttt{…}）などで末尾が食い違うときは、先頭 40 字が一意に合えば同じ論文とみなす
+        cand = [r for kk, r in by_key.items() if len(k) >= 40 and kk.startswith(k[:40])]
+        return cand[0] if len(cand) == 1 else None
+
     for mk in venue["marks"]:
-        page = fetch_bytes(mk["url"]).decode("utf-8", "ignore")
-        hit = 0
-        for m in re.findall(mk["regex"], page, re.S):
-            label, title = (m if isinstance(m, tuple) else (None, m))
-            if mk.get("label") and (label or "").strip() != mk["label"]:
+        hit, missed = 0, []
+        if "titles" in mk:
+            # 受賞の記録が XML にもページの決まった形にも無いとき（NAACL）は、公式の発表から書き写した
+            # (賞の名前, タイトル) の一覧を使う。出典は mk["url"] に書く。
+            pairs = mk["titles"]
+        else:
+            page = fetch_bytes(mk["url"]).decode("utf-8", "ignore")
+            pairs = []
+            for m in re.findall(mk["regex"], page, re.S):
+                label, title = (m if isinstance(m, tuple) else (None, m))
+                if mk.get("label") and (label or "").strip() != mk["label"]:
+                    continue
+                pairs.append((label, title))
+        for label, title in pairs:
+            r = find(title)
+            if r is None:
+                missed.append(title)
                 continue
-            r = by_key.get(norm_title(re.sub(r"<.*?>", "", title)))
-            if r is not None:
-                r["decision"] = mk["decision"]
-                hit += 1
+            r["decision"] = mk["decision"]
+            if "titles" in mk and label:
+                r["session"] = label
+            hit += 1
         print(f"  {venue['name']}: {mk['decision']} を {hit} 本に付けた（{mk['url']}）", file=sys.stderr)
+        if "titles" in mk and missed:
+            print(f"  照合できなかったタイトル {len(missed)} 本: {missed[:3]}", file=sys.stderr)
     return rows
 
 

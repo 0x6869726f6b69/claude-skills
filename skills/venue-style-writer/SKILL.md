@@ -1,6 +1,6 @@
 ---
 name: venue-style-writer
-description: 論文の原案（日本語のメモ・下書き・英語の草稿・LaTeX）を、投稿先の学会で最高評価を受けた論文（Oral・Highlight・Spotlight・受賞論文）の書き方に合わせて、英語の論文本文に書き上げる。`/venue-style-writer CVPR paper.tex` のように学会名と原稿を付けて起動し、学会が無ければ選んでもらう。学会ごとのプロファイル（最高評価論文を精読・集計して作った語の選び方・論証の運び・文のリズム・定型表現・節ごとの型・形式の規定）に沿って書き、原稿の事実（数値・実験・引用）は台帳で管理して捏造せず、足りない所は \TODO{} で残す。対応は ICCV（2025）・CVPR（2025・2026）の Oral・Highlight、ECCV（2026 の Oral・Spotlight）、ICML・ICLR（2025・2026 の Oral・Spotlight）、NeurIPS（2025 の Oral・Spotlight）、ACL・EMNLP（2025・2026 の受賞論文。必須の Limitations も書く）。NAACL は ACL で代用でき、他の学会は手順書で追加できる。「CVPR・ICCV・ECCV に出す論文を書いて」「ICML に投稿する原稿を Oral レベルに」「NeurIPS・ICLR 向けに書き直して」「ACL・EMNLP 向けに書き直して」「Limitations を ACL 風に」「定理の書き方を ICML 風に」「この下書きをトップ会議の採択論文の水準に」「日本語のメモから英語論文を起こして」「Introduction / Abstract / 貢献の書き方を学会風に」などと頼まれたら、スキル名が出ていなくても使うこと。英文校正だけなら academic-writing-loop、誤りの検証は deep-review-modoki、査読→改訂のループは review2revise-loop、図は nature-figure-composer。Use for drafting or rewriting a paper in the style of a venue's top-rated papers; ICCV, CVPR, ECCV, ICML, ICLR, NeurIPS, ACL and EMNLP profiles are included.
+description: 論文の原案（日本語のメモ・下書き・英語の草稿・LaTeX）を、投稿先の学会で最高評価を受けた論文（Oral・Highlight・Spotlight・受賞論文）の書き方に合わせて、英語の論文本文に書き上げる。`/venue-style-writer CVPR paper.tex` のように学会名と原稿を付けて起動し、学会が無ければ選んでもらう。学会ごとのプロファイル（最高評価論文を精読・集計して作った語の選び方・論証の運び・リズム・定型表現・節の型・形式の規定）に沿って書き、原稿の事実（数値・実験・引用）は台帳で管理して捏造せず、足りない所は \TODO{} で残す。対応は ICCV（2025）・CVPR（2025・2026）の Oral・Highlight、ECCV（2026 の Oral・Spotlight）、ICML・ICLR（2025・2026）・NeurIPS（2025）の Oral・Spotlight、ACL・EMNLP（2025・2026）・NAACL（2024・2025）の受賞論文（必須の Limitations も書く）。EACL は ACL で代用でき、他の学会は手順書で追加できる。「CVPR・ICCV・ECCV に出す論文を書いて」「ICML に投稿する原稿を Oral レベルに」「NeurIPS・ICLR 向けに書き直して」「ACL・EMNLP・NAACL 向けに書き直して」「Limitations を ACL 風に」「定理の書き方を ICML 風に」「この下書きをトップ会議の採択論文の水準に」「日本語のメモから英語論文を起こして」「Introduction / Abstract / 貢献の書き方を学会風に」などと頼まれたら、スキル名が出ていなくても使うこと。英文校正だけなら academic-writing-loop、誤りの検証は deep-review-modoki、査読→改訂のループは review2revise-loop、図は nature-figure-composer。Use for drafting or rewriting a paper in the style of a venue's top-rated papers; profiles for ICCV, CVPR, ECCV, ICML, ICLR, NeurIPS, ACL, EMNLP and NAACL.
 ---
 
 # Venue Style Writer：最高評価論文の書き方で、原案を投稿先の水準に書き上げる
@@ -21,20 +21,21 @@ description: 論文の原案（日本語のメモ・下書き・英語の草稿�
 | **NeurIPS** | 対応 | `references/venues/neurips/`（NeurIPS 2025 の Oral・Spotlight 60 本——main track 48、Datasets & Benchmarks 4、Position 8——の本文、うち 40 本を精読、採択 5,849 本の要旨。2026 年は proceedings が未刊行のため含めていない） |
 | **ACL** | 対応 | `references/venues/acl/`（ACL 2025・2026 の受賞論文 68 本——Best / Outstanding / Resource / Theme / Social Impact——の本文、うち 40 本を精読、long paper 3,824 本の要旨。ACL Anthology は Oral を記録しないので、最高評価 = 受賞とした） |
 | **EMNLP** | 対応 | `references/venues/emnlp/`（EMNLP 2025・2026 の受賞論文 60 本——Best・Outstanding・特別賞をすべてと SAC Highlight の一部——の本文、うち 40 本を精読、main の巻の 4,513 本の要旨。ACL と同じく ACL Rolling Review を通る） |
-| NAACL / EACL | 未作成。ACL か EMNLP で代用可 | 同じ ACL Rolling Review を通り、テンプレート・Limitations の必須・Responsible NLP checklist が共通。テーマやページ数は回ごとの Call for Papers で確かめる。代用したことを出力に明記する |
+| **NAACL** | 対応 | `references/venues/naacl/`（NAACL 2024・2025 の本会議の受賞論文 35 本すべて——Best・Outstanding・Theme・Social Impact・Resource・SAC——の本文と精読、long・short 1,280 本の要旨とタイトル。NAACL は 2026 年の回が無く、次は 2027 年。ACL と同じく ACL Rolling Review を通る） |
+| EACL | 未作成。ACL・EMNLP・NAACL で代用可 | 同じ ACL Rolling Review を通り、テンプレート・Limitations の必須・Responsible NLP checklist が共通。テーマやページ数は回ごとの Call for Papers で確かめる。代用したことを出力に明記する |
 | その他 | 未作成 | `references/adding_a_venue.md` の手順で作る |
 
 ## 0. 起動と学会の選択
 
 - `/venue-style-writer ICCV paper.tex` のように学会と原稿を受け取る。原稿はファイル（.tex / .md / .docx / .pdf / .txt）でも、チャットへの貼り付けでもよい。
 - **学会の指定が無ければ**、質問ツール（AskUserQuestion など）で選んでもらう。1 問に出せる選択肢は 4 つまでなので、2 段で聞く。
-  - 1 問目：「CV 系（CVPR・ICCV・ECCV）」「ML 系（ICML・ICLR・NeurIPS）」「NLP 系（ACL・EMNLP。NAACL・EACL もこれで代用）」。
-  - CV 系なら 2 問目：「CVPR」「ICCV」「ECCV」。ML 系なら 2 問目：「ICML」「ICLR」「NeurIPS」。NLP 系なら 2 問目：「ACL」「EMNLP」。
+  - 1 問目：「CV 系（CVPR・ICCV・ECCV）」「ML 系（ICML・ICLR・NeurIPS）」「NLP 系（ACL・EMNLP・NAACL。EACL もこれで代用）」。
+  - CV 系なら 2 問目：「CVPR」「ICCV」「ECCV」。ML 系なら 2 問目：「ICML」「ICLR」「NeurIPS」。NLP 系なら 2 問目：「ACL」「EMNLP」「NAACL」。
   - それ以外の学会は自由入力で受け、プロファイルを作るか聞く。
   - 質問ツールが無ければチャットで聞く。
 - **プロファイルが無い学会** を選ばれたら、そのことを伝えて次のどちらにするかを聞く。
   1. プロファイルを作る（`references/adding_a_venue.md`。論文 70–130 本の PDF を取得するので、件数・取得元・サイズの見込みを伝えて許可を得る。30–90 分かかる）
-  2. 近い学会のプロファイルで代用する（WACV など CVF の 2 段組の会議 → CVPR か ICCV、NAACL / EACL → ACL か EMNLP、ML 系のほかの学会（AISTATS、COLT など）→ ICML か ICLR。CV 系・ML 系・NLP 系をまたいで代用するのは勧めない：引用の形式、定理の比重、必須の節（ACL の Limitations、ICML の Impact Statement、NeurIPS の Paper Checklist、ICLR 2026 の LLM 利用の開示）が違う）
+  2. 近い学会のプロファイルで代用する（WACV など CVF の 2 段組の会議 → CVPR か ICCV、EACL → ACL・EMNLP・NAACL のどれか、ML 系のほかの学会（AISTATS、COLT など）→ ICML か ICLR。CV 系・ML 系・NLP 系をまたいで代用するのは勧めない：引用の形式、定理の比重、必須の節（ACL の Limitations、ICML の Impact Statement、NeurIPS の Paper Checklist、ICLR 2026 の LLM 利用の開示）が違う）
 - 原稿のほかに、あれば受け取る：結果の数値・表、図（何が描いてあるか）、参考文献（.bib）、書いてほしい範囲（全部 / 特定の節）、最初から英語か日本語のメモか。足りなくても進め、無いものは `\TODO{}` にする。質問は 1 回にまとめる。
 
 ## 1. プロファイルを読む
@@ -42,7 +43,7 @@ description: 論文の原案（日本語のメモ・下書き・英語の草稿�
 `references/venues/<venue>/` を次の順で読む。
 
 1. `profile.md`：**必ず最初に全部読む**。形式の規定（ページ数、匿名性、LLM 利用の方針）、数字の要約、最重要の原則。
-2. `structure.md`：書く節の型を読む（全部書くなら全部）。9 節の表から論文の種類を選ぶ（ICCV：単一の洞察型 / 部品を積む型 / 効率型 / データセット型 / 分析型 / 理論・幾何型、CVPR：再定式化・単一の洞察型 / 部品を積む型 / 効率・システム・ハードウェア / 3D・幾何・最適化 / データセット・ベンチマーク / 分析・診断 / 応用・計測システム、ECCV：再定式化型 / 部品を積む型 / 3D・幾何・計算撮像 / 分析・診断 / データセット・ベンチマーク / 攻撃・プライバシー、ICML：理論 / 手法 / 分析 / ベンチマーク / Position、NeurIPS：理論 / 手法 / 分析・科学 / システム / D&B / Position、ICLR：理論 / 理論＋手法 / 手法 / 分析・理解 / 大規模の実証・システム / データ・ベンチマーク、ACL：分析 / 資源・ベンチマーク / 手法 / 社会的影響 / テーマ、EMNLP：分析・解釈 / 評価方法・ベンチマーク / 資源 / 手法 / 社会的影響 / テーマ）。
+2. `structure.md`：書く節の型を読む（全部書くなら全部）。9 節の表から論文の種類を選ぶ（ICCV：単一の洞察型 / 部品を積む型 / 効率型 / データセット型 / 分析型 / 理論・幾何型、CVPR：再定式化・単一の洞察型 / 部品を積む型 / 効率・システム・ハードウェア / 3D・幾何・最適化 / データセット・ベンチマーク / 分析・診断 / 応用・計測システム、ECCV：再定式化型 / 部品を積む型 / 3D・幾何・計算撮像 / 分析・診断 / データセット・ベンチマーク / 攻撃・プライバシー、ICML：理論 / 手法 / 分析 / ベンチマーク / Position、NeurIPS：理論 / 手法 / 分析・科学 / システム / D&B / Position、ICLR：理論 / 理論＋手法 / 手法 / 分析・理解 / 大規模の実証・システム / データ・ベンチマーク、ACL：分析 / 資源・ベンチマーク / 手法 / 社会的影響 / テーマ、EMNLP：分析・解釈 / 評価方法・ベンチマーク / 資源 / 手法 / 社会的影響 / テーマ、NAACL：評価方法・測定 / 資源・ベンチマーク / 分析・理解 / 手法 / 効率・システム / 社会的影響・文化 / 低資源・テーマ / position・サーベイ）。
 3. `style.md`：語の選び方・論証の運び・主張の強さ・リズム・時制・引用と相互参照（ACL は言語・データ・人の書き方も）。**2 節（論証の運び）が最も重要**：どの学会でも、精読した論文の評価の差は語の飾りより論証の組み立てに表れていた。
 4. `phrasebook.md`：書きながら、働き（move）ごとに引く。
 5. `corpus.md` と `stats.json`：根拠を確かめたいとき、`check` を走らせるとき。
@@ -61,7 +62,8 @@ description: 論文の原案（日本語のメモ・下書き・英語の草稿�
 
 - 本文に書く数値・比較・データセット名・引用は、台帳にあるものだけにする。ACL では注釈者の人数・一致度・報酬・言語の一覧も「事実」として台帳に入れる。
 - 原稿に無いが論文に必要なもの（例：比較手法の数値、計算時間、限界）は `\TODO{...}` にし、台帳に「TODO」として残す。
-- 文献は、ユーザーの .bib のキーか原稿に書かれた文献だけを引用する（ICCV・CVPR・ECCV は `\cite{}`、ICML・ICLR・ACL・EMNLP は `\citep{}` / `\citet{}`。ACL・EMNLP は `\citealp{}` / `\citeposs{}` も。NeurIPS は原稿の .bib と著者の好みに合わせ、決まっていなければ最高評価論文の多数派の番号形式 `\cite{}`）。
+- 一般に知られた数値（データセットのクラス数・規模、指標の慣習的な閾値、話者数など）も、原稿に無ければ本文に数値として書かず、`\TODO{...}` にする（例：`\TODO{conventional threshold for Krippendorff's alpha, with citation}`）。記憶の数値は正しくても出典を確かめられないので、台帳の外の事実になる。評価でも、スキルあり・なしの両方でこの失敗が出た。
+- 文献は、ユーザーの .bib のキーか原稿に書かれた文献だけを引用する（ICCV・CVPR・ECCV は `\cite{}`、ICML・ICLR・ACL・EMNLP・NAACL は `\citep{}` / `\citet{}`。ACL・EMNLP・NAACL は `\citealp{}` / `\citeposs{}` も。NeurIPS は原稿の .bib と著者の好みに合わせ、決まっていなければ最高評価論文の多数派の番号形式 `\cite{}`）。
   - 原稿に名前だけ出てくる文献（.bib のキーが無い）は `\cite{todo_midas}` のような仮のキーにし、notes の「文献の一覧」に、原稿のどこに出てきたかと一緒に載せる。
   - 原稿に無い文献を足したいときは、知っている論文でも `\TODO{cite: 著者 年 タイトルの手がかり}` とし、「追加を提案する文献（要確認）」として列挙する。実在の確認は著者に任せる。
 - 主張の強さは根拠に合わせる（`style.md` の「主張の強さ」）。"first" や "state-of-the-art" は、ユーザーが根拠を示したときだけ使う。
@@ -75,7 +77,7 @@ description: 論文の原案（日本語のメモ・下書き・英語の草稿�
 - **鍵となる洞察**（key insight / key observation）：手法がなぜ効くかの一言。原稿から読み取れないときは候補を 2–3 案出し、「著者が確認する」と書く（勝手に決めない）。
 - **Fig. 1 で伝える 1 つのこと**と、そのキャプション案（ICCV・CVPR は 1 ページ目の teaser が標準（CVPR は 88%）。ECCV は LNCS で 1 ページ目がタイトルと要旨で埋まるので、2 ページ目が 60%、1 ページ目が 28%。ICML は 1 ページ目の図が 31%、ACL は 52% で、無くてもよい。NeurIPS は 1 ページ目が 5%、2 ページ目の上が 51% で、序論から参照する。ICLR は 1 ページ目が 22%、2 ページ目が 47%）。
 - **理論がある場合**（ICML・ICLR・NeurIPS に多い）：定理の役割（主張そのもの / 設計の導出 / なぜ効くかの説明）、仮定とその擁護、特殊例として回収できる既知の手法。
-- **ACL・EMNLP の場合**（`emnlp/structure.md` の 0 節も同じ型）：借りる他分野の枠組み、gap を示す監査（数えた事実・比較表）、名前を付ける現象、代替説明とそれを消す統制、言語と人（対象言語、注釈者、LLM の判定の検証）、Limitations の芯（結果がどちら向きに偏りうるか）。`acl/structure.md` の 0 節。
+- **ACL・EMNLP・NAACL の場合**（`emnlp/structure.md` と `naacl/structure.md` の 0 節も同じ型）：借りる他分野の枠組み、gap を示す監査（数えた事実・比較表）、名前を付ける現象、代替説明とそれを消す統制、言語と人（対象言語、注釈者、LLM の判定の検証）、Limitations の芯（結果がどちら向きに偏りうるか）。`acl/structure.md` の 0 節。
 - **鍵となる設計**（1–2 個）と、gap との対応、各設計の「素朴な案 → 駄目な理由 → 我々の選択」。
 - **貢献**（通常 3 項目）と、各貢献を支える実験（台帳の ID）。
 - **骨格の用語**：gap・要因・手法の名前を決め、全節で同じ語を使う。
@@ -87,17 +89,17 @@ description: 論文の原案（日本語のメモ・下書き・英語の草稿�
 
 `structure.md` の型と `phrasebook.md` の言い回しで、次の順に書く。この順にするのは、手法と実験が固まってから序論と要旨を書く方が、主張と証拠がずれないから。
 
-1. 手法 → 2. 実験（主結果 → アブレーション → 分析） → 3. 序論（貢献の箇条書きを含む） → 4. 関連研究 → 5. 結論と限界（CVPR・ECCV は結論の中か独立の節で限界を書く。ACL・EMNLP は Limitations の節と、必要なら倫理の節。ICML は Impact Statement。ICLR は Reproducibility Statement と、必要なら Ethics Statement） → 6. 要旨 → 7. タイトル（2–3 案） → 8. キャプション
+1. 手法 → 2. 実験（主結果 → アブレーション → 分析） → 3. 序論（貢献の箇条書きを含む） → 4. 関連研究 → 5. 結論と限界（CVPR・ECCV は結論の中か独立の節で限界を書く。ACL・EMNLP・NAACL は Limitations の節と、必要なら倫理の節。ICML は Impact Statement。ICLR は Reproducibility Statement と、必要なら Ethics Statement） → 6. 要旨 → 7. タイトル（2–3 案） → 8. キャプション
 
 書き方の要点（詳しくは `style.md`）：
 
 - **段落は主題文から**：各段落の最初の文で、その段落の主張を言う。読者が最初の文だけを拾い読みしても論旨が追えるようにする。
 - **「なぜ」を書く**：設計の選択ごとに、何のためか・なぜそれで足りるかを 1 文添える。最高評価論文は手法の説明と動機の説明が交互に出る。
 - **結果は数値と比較対象で**：最強の比較手法との差を本文に書き、比較手法の失敗を設計前提の言葉で説明し、負けた所・トレードオフも書く（原稿に負けの情報が無ければ `\TODO` で著者に聞く）。
-- **要旨と序論の語**：学会の `style.md` 1 節にある「最高評価の要旨で少ない語」を避け、「何を示したか」で書く。ICCV では *utilize / framework / crucial / enhance / extensive experiments* が少なく *we show / we derive / we present* が多い。CVPR では *we propose*（49% vs 56%）/ *enhance / achieves / However, / extensive experiments* とコードのリンクが少なく、*we present / we show* と、カメラ・姿勢・幾何の語彙（*camera / pose / stereo / geometry / depth / multi-view*）が多い。ICML では *we propose / achieves / strategy / However,* とコードの URL が少なく、*we show / surprisingly / we prove* と問いの文が多い。ACL では *framework / we propose / enhance / strategy / state-of-the-art* が少なく、*we derive / fundamental* と言語・話者・現象・理論の語彙が多い。NeurIPS では *we propose / extensive experiments / framework / novel / However,* が少なく、*we show / surprisingly* と *scaling / tradeoff / unclear / why / bounds* の語彙が多い。ICLR では *framework / extensive experiments / paradigm / we propose / enhance / state-of-the-art* が少なく、*we show / we prove / surprisingly* と *emergence / discover / laws / how / connection* の語彙が多い。ECCV では *extensive experiments / we propose / enhance / framework / However,* が少なく（差は小さめ）、*we show* と幾何・計測の語彙（*geometry / ray / kernel / sparse / error / feed-forward*）が多い。EMNLP では *we propose*（28% vs 43%）/ *extensive experiments / mechanism / state-of-the-art / However,* とコードのリンクが少なく、*surprisingly* と、仮説・言語の多様性・公平性の語彙（*hypotheses / theories / variation / dialect / pragmatic / disparities / reliably*）が多い。
+- **要旨と序論の語**：学会の `style.md` 1 節にある「最高評価の要旨で少ない語」を避け、「何を示したか」で書く。ICCV では *utilize / framework / crucial / enhance / extensive experiments* が少なく *we show / we derive / we present* が多い。CVPR では *we propose*（49% vs 56%）/ *enhance / achieves / However, / extensive experiments* とコードのリンクが少なく、*we present / we show* と、カメラ・姿勢・幾何の語彙（*camera / pose / stereo / geometry / depth / multi-view*）が多い。ICML では *we propose / achieves / strategy / However,* とコードの URL が少なく、*we show / surprisingly / we prove* と問いの文が多い。ACL では *framework / we propose / enhance / strategy / state-of-the-art* が少なく、*we derive / fundamental* と言語・話者・現象・理論の語彙が多い。NeurIPS では *we propose / extensive experiments / framework / novel / However,* が少なく、*we show / surprisingly* と *scaling / tradeoff / unclear / why / bounds* の語彙が多い。ICLR では *framework / extensive experiments / paradigm / we propose / enhance / state-of-the-art* が少なく、*we show / we prove / surprisingly* と *emergence / discover / laws / how / connection* の語彙が多い。ECCV では *extensive experiments / we propose / enhance / framework / However,* が少なく（差は小さめ）、*we show* と幾何・計測の語彙（*geometry / ray / kernel / sparse / error / feed-forward*）が多い。EMNLP では *we propose*（28% vs 43%）/ *extensive experiments / mechanism / state-of-the-art / However,* とコードのリンクが少なく、*surprisingly* と、仮説・言語の多様性・公平性の語彙（*hypotheses / theories / variation / dialect / pragmatic / disparities / reliably*）が多い。NAACL では受賞の要旨に *novel* がほぼ無く（35 本中 1 本、それ以外 28%）、*we propose*（18% vs 38%）/ *enhance / strategy / extensive experiments / framework / Specifically,* が少なく、何を集め・測り・確かめたかの語彙（*collect / measure / examine / whether / annotated / cultural*）が多い。最後の文は意義・含意で閉じる。
 - **型の言い回しは繰り返さない**：同じ定型句（"To this end," "Specifically," など）を何度も使わない。`phrasebook.md` の言い換えから変える。
-- **文の長さを節に合わせて混ぜる**：目安は学会の `style.md` 4 節（ICCV：序論 23 語・関連研究と実験 19–20 語、CVPR：序論と手法 23 語・関連研究 21 語・実験 20 語、ECCV：序論 24 語・関連研究 20 語・実験 19 語、ICML：序論と関連研究 25 語・実験 21 語、ACL：序論 25 語・関連研究 23.5 語・実験 21 語、EMNLP：序論 25 語・関連研究 23.6 語・実験 21 語・Limitations 20.6 語、NeurIPS：序論 24 語・関連研究 22 語・実験 20.6 語、ICLR：序論と関連研究 25 語・実験 21.5 語）。6–10 語の短い文を転回点と締めに置き、30 語台の文で条件・理由を書く。
-- **主張の範囲**：ヘッジ語は ICCV 0.9、ECCV 1.0、CVPR 1.1、ICLR 1.5、ICML 1.7、NeurIPS 1.9、ACL・EMNLP 3.0（1,000 語あたり）。ICML・ACL・EMNLP は主張に条件を付け（"under mild assumptions"、"in English"、"within the scope of our experiments"）、ACL は解釈の文を丁寧にヘッジする。ICCV・CVPR は数値で強く言う所と控えめに言う所を分ける。ICLR は「何を示さないか」を自分で切り、全称（"all existing methods"）を避ける。どの学会も貢献の箇条書きは断定で書く。ACL・EMNLP・ICLR では検定の無い "significant(ly)" を使わない（EMNLP の受賞論文は 37% が検定を書く）。
+- **文の長さを節に合わせて混ぜる**：目安は学会の `style.md` 4 節（ICCV：序論 23 語・関連研究と実験 19–20 語、CVPR：序論と手法 23 語・関連研究 21 語・実験 20 語、ECCV：序論 24 語・関連研究 20 語・実験 19 語、ICML：序論と関連研究 25 語・実験 21 語、ACL：序論 25 語・関連研究 23.5 語・実験 21 語、EMNLP：序論 25 語・関連研究 23.6 語・実験 21 語・Limitations 20.6 語、NAACL：序論 28 語・関連研究 25 語・実験 21 語・Limitations 22 語、NeurIPS：序論 24 語・関連研究 22 語・実験 20.6 語、ICLR：序論と関連研究 25 語・実験 21.5 語）。6–10 語の短い文を転回点と締めに置き、30 語台の文で条件・理由を書く。
+- **主張の範囲**：ヘッジ語は ICCV 0.9、ECCV 1.0、CVPR 1.1、ICLR 1.5、ICML 1.7、NeurIPS 1.9、ACL・EMNLP 3.0、NAACL 3.75（1,000 語あたり）。ICML・ACL・EMNLP・NAACL は主張に条件を付け（"under mild assumptions"、"in English"、"within the scope of our experiments"）、ACL は解釈の文を丁寧にヘッジする。ICCV・CVPR は数値で強く言う所と控えめに言う所を分ける。ICLR は「何を示さないか」を自分で切り、全称（"all existing methods"）を避ける。どの学会も貢献の箇条書きは断定で書く。ACL・EMNLP・NAACL・ICLR では検定の無い "significant(ly)" を使わない（EMNLP の受賞論文は 37% が検定を書く）。
 - **書式は学会のテンプレートに合わせる**（`profile.md` の「形式の規定」）：
   - ICCV：番号の引用 `\cite{}`、`\cref{}`（文頭は `\Cref{}`）で Fig. / Tab. / Sec. / Eq.、`\eg` `\ie` `\etal` マクロ、`\TODO{...}` は Author Kit の preamble にある。
   - CVPR：
@@ -131,10 +133,14 @@ description: 論文の原案（日本語のメモ・下書き・英語の草稿�
     - 受賞論文の Limitations は約 220 語（ACL は 175 語）と長めで、93% が持つ。倫理の節は 52%。
     - 2026 年は Paper Integrity Policy があり、実在しない文献の引用や AI だけで書いた論文は査読なしで不採択、著者全員が 2 年間 EMNLP に投稿できなくなりうる。
     - その年のテーマ（2025 は Interdisciplinary Recontextualization of NLP、2026 は New Missions for NLP Research）に合う論文は、Theme の賞の対象になる。
+  - NAACL：ACL と同じ（ARR の規定、`acl_latex.tex`、著者・年の引用、必須の `\section*{Limitations}`）。
+    - 受賞論文の Limitations は約 170 語で、94% が持つ。倫理の節は 49%（約 140 語と、ACL・EMNLP より長い）。
+    - 2027 年の回は ARR の 2026 年 10 月の締め切り（10 月 12 日）で、COLING 2027 と同じ回を使う。この締め切りは 2026-12-01 の時点で過ぎているので、これから書く原稿は NAACL 2027 に間に合わない（ARR で査読済みの論文は 12 月 23 日までコミットできる）。投稿の予定を notes で確かめる。コミットのときに主にする会議を 1 つ選ぶ。著者は全員、査読者の登録が要り、OpenReview のプロフィール（ORCID・所属・利益相反）を整える。
+    - その年のテーマ（2024 は Languages of Latin America、2025 は NLP in a Multicultural World、2027 は Language as a Medium for Agentic Communication）に合う論文は、Theme の賞の対象になる。2027 年は「エージェントを複数使うだけではテーマに合わない」と明記されている。
   - 共通：貢献は `itemize` か太字ラベルの段落、太字の小見出しは `\paragraph{...}`。
 - **匿名性**：著者が分かる書き方（"our previous work [X]"、所属、身元が分かるリンク、謝辞）を入れない。自分たちの先行研究は第三者として引用する。
 - **コーパスの論文の文章を写さない**：`phrasebook.md` にあるのは多くの論文で共通の定型句と、構造だけを抜き出したテンプレート。特定の論文の文を流用すると、剽窃の検査（ICCV は IEEE の剽窃規定で扱う）に掛かるおそれがある。
-- **隠し文を入れない**：白文字・極小文字などで LLM の査読を操作しようとする文（プロンプトインジェクション）は、ICML・ACL・EMNLP・ECCV・CVPR（2026 年から）では即不採択。
+- **隠し文を入れない**：白文字・極小文字などで LLM の査読を操作しようとする文（プロンプトインジェクション）は、ICML・ACL・EMNLP・NAACL・ECCV・CVPR（2026 年から）では即不採択。
 
 既存の英語の草稿を書き直すときは、著者の用語（手法名・記号・専門用語）と事実はそのまま残し、変えた理由を notes の「3. 変更点」に節ごとに短く書く。
 
@@ -154,7 +160,7 @@ description: 論文の原案（日本語のメモ・下書き・英語の草稿�
 
 ## 6. 渡す
 
-- `<ws>/<venue>_draft.tex`（原稿が .md なら .md）：論文本文。学会のテンプレートの `main.tex`（ICCV・CVPR の Author Kit、ECCV の公式キットの `main.tex`、ICML の `example_paper.tex`、NeurIPS の `neurips_2025.tex`、ICLR の `iclr2026_conference.tex`、ACL・EMNLP の `acl_latex.tex` の構成）に `\input` できるよう、節ごとの本文だけを書く（プリアンブルは書かない。ICML は Impact Statement、ACL・EMNLP は Limitations と必要なら Ethical Considerations の節も含める。NeurIPS は限界の段落か節を本文に置き、Paper Checklist の回答の下書きを notes に書く。ICLR は Reproducibility Statement と、必要なら Ethics Statement を参考文献の前に置く）。部分だけ頼まれたらその部分だけ。
+- `<ws>/<venue>_draft.tex`（原稿が .md なら .md）：論文本文。学会のテンプレートの `main.tex`（ICCV・CVPR の Author Kit、ECCV の公式キットの `main.tex`、ICML の `example_paper.tex`、NeurIPS の `neurips_2025.tex`、ICLR の `iclr2026_conference.tex`、ACL・EMNLP・NAACL の `acl_latex.tex` の構成）に `\input` できるよう、節ごとの本文だけを書く（プリアンブルは書かない。ICML は Impact Statement、ACL・EMNLP・NAACL は Limitations と必要なら Ethical Considerations の節も含める。NeurIPS は限界の段落か節を本文に置き、Paper Checklist の回答の下書きを notes に書く。ICLR は Reproducibility Statement と、必要なら Ethics Statement を参考文献の前に置く）。部分だけ頼まれたらその部分だけ。
 - `<ws>/<venue>_writing_notes.md`：1. 事実の台帳、2. 物語の設計、3. 変更点（節ごと、何をなぜ）、4. 著者への提案（論旨・追加実験・図）、5. `\TODO` の一覧、6. `check` の結果、7. 使ったプロファイル（代用ならその旨）、8. NeurIPS なら Paper Checklist の回答の下書き（項目ごとに Yes / No / NA と、本文の根拠の場所。No なら理由）。ICLR なら LLM 利用の開示の節の下書き（このスキルが本文を書いたこと、著者が確かめるべきこと。2026 年からは大きく関わった場合に必須）。
 
 チャットでは次を短く伝える：一文要約、選んだ型とその理由、タイトル案、`\TODO` の数と主なもの（特に、根拠が弱い主張）、代用プロファイルを使ったか。日本語で説明し、英文はそのまま貼れる形で渡す。
