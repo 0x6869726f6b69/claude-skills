@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: cvpr-titles-contributions
+expected_outcome: |
+  CVPR のプロファイル（references/venues/cvpr/）を使い、ICCV で代用しない。CVPR の最高評価論文のタイトルの型に沿ったタイトル案を 2–3 個と、3 項目前後の貢献の箇条書き（動詞の選び方・具体性が型に沿ったもの）を作る。与えられた数値だけを使う。

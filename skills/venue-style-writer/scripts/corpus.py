@@ -132,6 +132,38 @@ VENUES = {
         "top": ["oral", "spotlight"],
         "verified": "2026-12-01",
     },
+    # CVPR：PDF は CVF Open Access。Oral / Highlight の記録が年で違う。
+    #   2025：miniconf JSON の decision は空。Oral は発表枠（oral_event）、Highlight は Accepted Papers の
+    #         ページのアイコン（<img title="Highlight">）で付ける。要旨は JSON にある。
+    #   2026：miniconf JSON は一部の論文（200 件）しか含まないので、名簿は Open Access の一覧ページにする。
+    #         Oral は Oral セッションのページ、Highlight は awards_detail のページで付ける。要旨は無い。
+    "cvpr2025": {
+        "name": "CVPR 2025",
+        "miniconf": "https://cvpr.thecvf.com/static/virtual/data/cvpr-2025-orals-posters.json",
+        "index": "https://openaccess.thecvf.com/CVPR2025?day=all",
+        "pdf_from": "cvf",
+        "decision_map": {"": "poster"},
+        "oral_event": True,
+        "marks": [{"url": "https://cvpr.thecvf.com/Conferences/2025/AcceptedPapers",
+                   # タイトルの <strong> とアイコンの間に Project Page のリンクが入る行がある
+                   "regex": r'<strong>((?:(?!</strong>).)*?)</strong>(?:(?!<strong>).){0,400}?<img title="Highlight"',
+                   "decision": "highlight"}],
+        "top": ["oral", "highlight"],
+        "verified": "2026-12-01",
+    },
+    "cvpr2026": {
+        "name": "CVPR 2026",
+        "index": "https://openaccess.thecvf.com/CVPR2026?day=all",
+        "pdf_from": "cvf",
+        "marks": [{"url": "https://cvpr.thecvf.com/virtual/2026/awards_detail",
+                   "regex": r'<div>([^<]+)</div>\s*</td>\s*<td>\s*<div class="displaycards[^"]*"[^>]*>\s*<div[^>]*>\s*'
+                            r'<a href="/virtual/2026/poster/\d+"[^>]*>(.*?)</a>',
+                   "decision": "highlight", "label": "Highlight"},
+                  {"url": "https://cvpr.thecvf.com/virtual/2026/events/oral",
+                   "regex": r'<a href="/virtual/2026/oral/\d+">(.*?)</a>', "decision": "oral"}],
+        "top": ["oral", "highlight"],
+        "verified": "2026-12-01",
+    },
     # ICLR：proceedings.iclr.cc は proceedings.neurips.cc と同じ形なので "neurips" の取り方を使う。
     # miniconf JSON には TMLR・Blog Posts の発表も入っているので、list では --track Conference で絞る。
     # 2026 は Spotlight の区分が無い（Oral と Poster だけ）。要旨は別の abstracts JSON にある。
@@ -201,7 +233,42 @@ def norm_title(s: str) -> str:
 
 def load_venue(venue: dict) -> list[dict]:
     """学会の採択論文の一覧（タイトル・区分・要旨・PDF）を返す。"""
-    return load_anthology(venue) if venue.get("anthology_xml") else load_miniconf(venue)
+    if venue.get("anthology_xml"):
+        rows = load_anthology(venue)
+    elif venue.get("miniconf"):
+        rows = load_miniconf(venue)
+    else:
+        rows = load_openaccess(venue)
+    return apply_marks(rows, venue) if venue.get("marks") else rows
+
+
+def load_openaccess(venue: dict) -> list[dict]:
+    """miniconf JSON が使えない年（CVPR 2026 は JSON が一部の論文しか含まない）は、CVF Open Access の
+    一覧ページを全採択論文の名簿にする。区分は poster とし、Oral / Highlight は marks で付ける。要旨は無い。"""
+    idx = fetch_bytes(venue["index"]).decode("utf-8", "ignore")
+    titles = re.findall(r'<dt class="ptitle"><br><a href="[^"]+">(.*?)</a></dt>', idx, re.S)
+    return [{"title": html.unescape(re.sub(r"<.*?>", "", t)).strip(), "decision": "poster", "abstract": "",
+             "session": "", "track": "", "paper_url": "", "venue": venue["name"]} for t in titles]
+
+
+def apply_marks(rows: list[dict], venue: dict) -> list[dict]:
+    """公式ページから Oral / Highlight などのタイトルを拾い、タイトルの照合で区分を付ける（CVPR）。
+    marks は [{"url", "regex", "decision", "label"?}]。regex のグループが 2 つなら (ラベル, タイトル) で、
+    label に一致する行だけを使う。後に書いた mark ほど優先する（Highlight の後に Oral を書く）。"""
+    by_key = {norm_title(r["title"]): r for r in rows}
+    for mk in venue["marks"]:
+        page = fetch_bytes(mk["url"]).decode("utf-8", "ignore")
+        hit = 0
+        for m in re.findall(mk["regex"], page, re.S):
+            label, title = (m if isinstance(m, tuple) else (None, m))
+            if mk.get("label") and (label or "").strip() != mk["label"]:
+                continue
+            r = by_key.get(norm_title(re.sub(r"<.*?>", "", title)))
+            if r is not None:
+                r["decision"] = mk["decision"]
+                hit += 1
+        print(f"  {venue['name']}: {mk['decision']} を {hit} 本に付けた（{mk['url']}）", file=sys.stderr)
+    return rows
 
 
 def load_anthology(venue: dict) -> list[dict]:
@@ -548,6 +615,9 @@ def cmd_fetch(a):
 
     def one(p):
         pid = Path(p["pdf"]).stem.replace("_paper", "")
+        if len(pid) > 80:  # CVF の PDF 名はタイトルを含み長い。Windows のパス長の上限（260 字）を超えないよう短くする
+            import hashlib
+            pid = pid[:60] + "_" + hashlib.sha1(pid.encode("utf-8")).hexdigest()[:8]
         jpath = out / "json" / f"{pid}.json"
         if not jpath.exists():
             pdf = out / "pdf" / f"{pid}.pdf"
@@ -798,6 +868,13 @@ def label_sections(sections: list[dict]) -> list[tuple[dict, str]]:
     return out
 
 
+def _abs_text(d: dict) -> str:
+    """公式の要旨。無ければ本文から抽出した Abstract の節の段落。"""
+    if d.get("abstract_official"):
+        return d["abstract_official"]
+    return " ".join(scrub(p) for s in d.get("sections", []) if s["title"].lower() == "abstract" for p in s["paras"])
+
+
 def paper_metrics(sections: list[dict]) -> dict:
     labeled = label_sections(sections)
     heads = [{"num": s["num"], "title": s["title"], "canon": lab} for s, lab in labeled if s["title"] != "Abstract"]
@@ -919,8 +996,9 @@ def cmd_stats(a):
                     "we_per_1k": m["we_per_1k"], "our_per_1k": m["our_per_1k"],
                     "passive_per_1k": m["passive_per_1k"], "hedge_per_1k": m["hedge_per_1k"],
                     "booster_per_1k": m["booster_per_1k"],
-                    "abstract_words": len(words(d.get("abstract_official", ""))),
-                    "abstract_sentences": len(split_sentences(d.get("abstract_official", ""))),
+                    # 公式の要旨が無い年（CVPR 2026）は、本文から抽出した Abstract の節で数える
+                    "abstract_words": len(words(_abs_text(d))),
+                    "abstract_sentences": len(split_sentences(_abs_text(d))),
                     "n_sections": sum(1 for h in m["headings"] if h["num"] and "." not in h["num"]),
                     "n_subsections": sum(1 for h in m["headings"] if h["num"] and "." in h["num"]),
                     "n_captions": len(d.get("captions", []))})

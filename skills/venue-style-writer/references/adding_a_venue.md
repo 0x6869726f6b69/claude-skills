@@ -1,6 +1,6 @@
-# 学会を追加する（CVPR / NAACL など）
+# 学会を追加する（NAACL など）
 
-ICCV・ECCV・ICML・ICLR・NeurIPS・ACL・EMNLP のプロファイルを作ったのと同じ手順で、ほかの学会のプロファイル `references/venues/<venue>/` を作る。所要時間の目安は、論文 70–130 本の取得に 15–30 分、精読エージェント 5 体の分析に 15–30 分、統合に 30–60 分。
+ICCV・CVPR・ECCV・ICML・ICLR・NeurIPS・ACL・EMNLP のプロファイルを作ったのと同じ手順で、ほかの学会のプロファイル `references/venues/<venue>/` を作る。所要時間の目安は、論文 70–130 本の取得に 15–30 分、精読エージェント 5 体の分析に 15–30 分、統合に 30–60 分。
 
 ## 0. 先に決めること
 
@@ -33,6 +33,12 @@ ICCV・ECCV・ICML・ICLR・NeurIPS・ACL・EMNLP のプロファイルを作っ
 - `miniconf`：公式バーチャルサイト（ICCV / CVPR / NeurIPS / ICML / ICLR は同じ仕組み）のページ `.../virtual/<year>/papers.html` のソースに出てくる `orals-posters.json`。各論文の `decision`（oral / highlight / spotlight / poster）が入っている。**URL は推測で書かず、ページのソースで確かめる。**
 - `pdf_from`（実装済みのもの）：
   - `cvf`：CVF Open Access の一覧ページとタイトルで照合（ICCV・CVPR）。
+    - **区分が miniconf JSON に無い年**（CVPR）：2025 年は `decision` が空で、Highlight は公式の Accepted Papers のページのアイコンでしか分からない。2026 年は miniconf JSON に 200 本しか入っていない。そこで `marks` を使う。公式ページから区分ごとにタイトルを拾い、一覧の `decision` を付ける仕組み。
+      - `marks` の各項目は `url`・`regex`・`decision` を持つ。`regex` のグループが 1 つならタイトル、2 つなら（ラベル, タイトル）で、`label` が一致する行だけを使う。
+      - 照合はタイトルの正規化で行い、合った本数を stderr に出す。公式の本数と比べて確かめる。
+      - 正規表現は行をまたがないように tempered で書く（`(?:(?!<strong>).)*?`）。素朴な `.*?` は隣の行のアイコンまで伸び、CVPR 2025 の Highlight が 388 本中 19 本しか合わなかった。
+      - 実例は `VENUES` の `cvpr2025`（Accepted Papers のアイコン + `oral_event`）と `cvpr2026`（受賞ページの "Highlight" と Oral セッションのページ）。
+    - **miniconf が無い年**：`miniconf` を書かなければ、CVF Open Access の一覧ページのタイトルから名簿を作る（`load_openaccess`。区分は poster、要旨は空）。区分は `marks` で付ける。要旨が無いので、`abstracts` の比較にはその年を入れない。
   - `pmlr`：PMLR の巻のページ（`https://proceedings.mlr.press/v<番号>/`）とタイトルで照合（ICML。2025 は v267、2026 は v306）。PDF の実体は GitHub の mlresearch にある。
   - `anthology`：ACL Anthology（ACL。EMNLP・NAACL・EACL も同じ形）。miniconf の代わりに、GitHub の `acl-org/acl-anthology` にある会議ごとの XML（`data/xml/<year>.<venue>.xml`）を `anthology_xml` に指定する。`anthology_prefix`（例 `2025.acl`）と `volumes`（`["long"]` など。Findings・Demo・SRW は別の巻なので入れない）で範囲を決める。`<award>` がある論文が `decision = "award"`、それ以外が `poster` になり、賞の名前は `session` に入る。PDF は `https://aclanthology.org/<id>.pdf`。
 
@@ -73,6 +79,7 @@ python -P <skill_dir>/scripts/corpus.py fetch <work>/papers.json --out <work>/co
 - `pdf_to_struct` はページごとに 1 段組か 2 段組かを判定する（左右の段に 15 語を超える段落がそれぞれ 2 つ以上あれば 2 段組）。2 段組（ICCV・CVPR・ICML・ACL）は左段 → 右段の順、1 段組（NeurIPS・ICLR）は上から順に読む。NeurIPS を作るまでは 2 段組の並べ方だけで、1 段組のページでは幅の狭い見出しが段落より先に並び、段落が隣の節に入っていた。ACL の PDF は節番号と題が別の行に分かれることがある（`1` / `Introduction`）が、`pdf_to_struct` はこれを 1 つの見出しにつなぐ。1 ページ目の下にある会議の脚注（`Proceedings of the … Annual Meeting …`）は `scrub()` が消す。ICLR の各ページの上にある "Published as a conference paper at ICLR 2025" は `BOILER` と `FOOTER_RE` が消す。LNCS（ECCV）の 2 ページ目以降の柱（奇数ページは「短いタイトル + ページ番号」、偶数ページは「ページ番号 + 著者名 et al.」）は、`pdf_to_struct` がページ上端の短い行として落とす。これを落とさないと、"2 Kim et al." が節の見出しとして切り出され、節番号の判定も狂う。LNCS の箇条書きの記号（–）は、`intro_features` が段落の頭の "- " として数える。ほかの学会で同様の脚注・ヘッダが本文に混ざったら `FOOTER_RE` に足す。番号なしの節（ICLR の Reproducibility Statement、LLM 利用の開示など）は `UNNUM_HEADS` と `CANON` に足すと、見出しとして切り出され、`check` でコーパスの 80% 以上にある節が欠けていれば知らせる。
 - 3–5 本を `--keep-pdf` で取り、`json/` の節の切れ方を目で確かめてから全件を取る。数式番号を見出しと誤認していないか（`next_ok` の判定）を見る。
 - NeurIPS / ICLR / ICML は付録（NeurIPS はチェックリストも）が本文の後ろに続く。`References` で止めているので付録は入らない（それでよい）。
+- CVF の PDF 名はタイトルを含むので長く、Windows ではパスが 260 字を超えて保存に失敗した。`fetch` は 80 字を超える名前を「先頭 60 字 + ハッシュ 8 字」に縮める。
 
 ## 3. 集計する（`stats`、`abstracts`）
 
@@ -81,11 +88,13 @@ python -P <skill_dir>/scripts/corpus.py stats <work>/corpus -o <work>/stats.json
 python -P <skill_dir>/scripts/corpus.py abstracts --venue cvpr2025 -o <work>/abstract_stats.json
 ```
 
+公式の要旨が無い論文（CVPR 2026 など）は、`stats` が本文から抽出した Abstract の節で要旨の語数・文数を数える。
+
 `stats.json` は `references/venues/<venue>/stats.json` にコピーする（`check` が使う）。ただし `per_paper` と `ngrams` の長いリストはそのまま残してよい（数百 KB 程度）。
 
 ## 4. 精読する（エージェント 5 体）
 
-`references/analyst_brief.md` の依頼文を使う。Oral から会場のセッション（分野）ごとに 2 本ずつ 24 本、Highlight / Spotlight から 16 本、計 40 本を選び、8 本ずつ 5 体に割り当てる。分野が偏らないように、1 体に同じセッションの論文を集めない。受賞論文で作るとき（ACL）は、特別賞（Best / Resource / Theme / Social Impact）をすべてと、Outstanding から年ごとに同数を選び、1 体に論文の種類（分析・資源・手法）が混ざるようにする。依頼文の「学会に固有の項目」に、その学会の必須の節（ACL なら Limitations・倫理・言語の明示・注釈・LLM の評価）を足す。
+`references/analyst_brief.md` の依頼文を使う。Oral から会場のセッション（分野）ごとに 2 本ずつ 24 本、Highlight / Spotlight から 16 本、計 40 本を選び、8 本ずつ 5 体に割り当てる。分野が偏らないように、1 体に同じセッションの論文を集めない。受賞論文で作るとき（ACL）は、特別賞（Best / Resource / Theme / Social Impact）をすべてと、Outstanding から年ごとに同数を選び、1 体に論文の種類（分析・資源・手法）が混ざるようにする。依頼文の「学会に固有の項目」に、その学会の必須の節（ACL なら Limitations・倫理・言語の明示・注釈・LLM の評価）を足す。各エージェントには、担当する論文のファイル名をそのまま並べて渡す。「deep_batches.json の 1 番目の配列（要素 1）」のような指し方は、1 から数えるか 0 から数えるかで読みが割れる。CVPR では、5 体中 2 体が 1 から数えて、8 本を 2 回読み、別の 8 本を誰も読まなかった。
 
 ## 5. プロファイルを書く
 
