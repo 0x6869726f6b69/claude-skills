@@ -1,0 +1,5678 @@
+{
+ "n_papers": 29,
+ "decisions": {
+  "award": 29
+ },
+ "words": {
+  "n": 29,
+  "mean": 4764.66,
+  "median": 4822,
+  "p10": 3437.6,
+  "p25": 4512,
+  "p75": 5299,
+  "p90": 5852.6
+ },
+ "we_per_1k": {
+  "n": 29,
+  "mean": 16.45,
+  "median": 16.49,
+  "p10": 11.24,
+  "p25": 13.64,
+  "p75": 19.38,
+  "p90": 22.34
+ },
+ "our_per_1k": {
+  "n": 29,
+  "mean": 5.39,
+  "median": 5.1,
+  "p10": 3.09,
+  "p25": 3.72,
+  "p75": 6.82,
+  "p90": 8.14
+ },
+ "passive_per_1k": {
+  "n": 29,
+  "mean": 9.91,
+  "median": 9.95,
+  "p10": 7.18,
+  "p25": 8.1,
+  "p75": 10.75,
+  "p90": 12.13
+ },
+ "hedge_per_1k": {
+  "n": 29,
+  "mean": 3.12,
+  "median": 2.78,
+  "p10": 1.01,
+  "p25": 1.72,
+  "p75": 4.28,
+  "p90": 5.18
+ },
+ "booster_per_1k": {
+  "n": 29,
+  "mean": 4.06,
+  "median": 3.7,
+  "p10": 2.26,
+  "p25": 2.61,
+  "p75": 5.1,
+  "p90": 6.89
+ },
+ "abstract_words": {
+  "n": 29,
+  "mean": 162.83,
+  "median": 162,
+  "p10": 120.2,
+  "p25": 136,
+  "p75": 199,
+  "p90": 208.0
+ },
+ "abstract_sentences": {
+  "n": 29,
+  "mean": 6.52,
+  "median": 6,
+  "p10": 4.0,
+  "p25": 5,
+  "p75": 8,
+  "p90": 9.0
+ },
+ "n_sections": {
+  "n": 29,
+  "mean": 6.83,
+  "median": 7,
+  "p10": 5.0,
+  "p25": 6,
+  "p75": 8,
+  "p90": 8.0
+ },
+ "n_subsections": {
+  "n": 29,
+  "mean": 6.79,
+  "median": 7,
+  "p10": 1.8,
+  "p25": 4,
+  "p75": 10,
+  "p90": 11.0
+ },
+ "n_captions": {
+  "n": 29,
+  "mean": 7.69,
+  "median": 8,
+  "p10": 4.8,
+  "p25": 6,
+  "p75": 9,
+  "p90": 10.0
+ },
+ "section_words": {
+  "abstract": {
+   "n": 29,
+   "mean": 162.07,
+   "median": 162,
+   "p10": 118.6,
+   "p25": 133,
+   "p75": 203,
+   "p90": 206.4
+  },
+  "introduction": {
+   "n": 29,
+   "mean": 661.48,
+   "median": 650,
+   "p10": 423.6,
+   "p25": 535,
+   "p75": 819,
+   "p90": 862.2
+  },
+  "experiments": {
+   "n": 26,
+   "mean": 1679.62,
+   "median": 1492.5,
+   "p10": 831.5,
+   "p25": 1135.75,
+   "p75": 1926.0,
+   "p90": 2910.0
+  },
+  "related": {
+   "n": 25,
+   "mean": 520.76,
+   "median": 432,
+   "p10": 275.4,
+   "p25": 352,
+   "p75": 607,
+   "p90": 850.8
+  },
+  "conclusion": {
+   "n": 27,
+   "mean": 204.15,
+   "median": 150,
+   "p10": 78.0,
+   "p25": 103.0,
+   "p75": 223.0,
+   "p90": 471.6
+  },
+  "limitations": {
+   "n": 26,
+   "mean": 250.92,
+   "median": 212.5,
+   "p10": 69.5,
+   "p25": 136.25,
+   "p75": 370.25,
+   "p90": 453.0
+  },
+  "impact": {
+   "n": 10,
+   "mean": 105.3,
+   "median": 108.0,
+   "p10": 68.1,
+   "p25": 79.25,
+   "p75": 129.25,
+   "p90": 144.8
+  },
+  "ablation": {
+   "n": 11,
+   "mean": 774.82,
+   "median": 495,
+   "p10": 243,
+   "p25": 366.0,
+   "p75": 729.5,
+   "p90": 1747
+  },
+  "method": {
+   "n": 23,
+   "mean": 1500.61,
+   "median": 1374,
+   "p10": 585.6,
+   "p25": 884.5,
+   "p75": 1765.0,
+   "p90": 2700.6
+  }
+ },
+ "section_share_pct": {
+  "abstract": {
+   "n": 29,
+   "mean": 3.59,
+   "median": 3.36,
+   "p10": 2.23,
+   "p25": 2.83,
+   "p75": 4.01,
+   "p90": 5.46
+  },
+  "introduction": {
+   "n": 29,
+   "mean": 14.32,
+   "median": 14.22,
+   "p10": 9.04,
+   "p25": 10.62,
+   "p75": 17.31,
+   "p90": 19.1
+  },
+  "experiments": {
+   "n": 26,
+   "mean": 35.15,
+   "median": 32.57,
+   "p10": 21.3,
+   "p25": 25.13,
+   "p75": 40.4,
+   "p90": 61.09
+  },
+  "related": {
+   "n": 25,
+   "mean": 10.98,
+   "median": 9.95,
+   "p10": 5.22,
+   "p25": 7.8,
+   "p75": 11.63,
+   "p90": 16.78
+  },
+  "conclusion": {
+   "n": 27,
+   "mean": 4.27,
+   "median": 3.13,
+   "p10": 1.64,
+   "p25": 2.33,
+   "p75": 5.04,
+   "p90": 8.17
+  },
+  "limitations": {
+   "n": 26,
+   "mean": 5.12,
+   "median": 4.27,
+   "p10": 1.84,
+   "p25": 2.85,
+   "p75": 7.18,
+   "p90": 9.76
+  },
+  "impact": {
+   "n": 10,
+   "mean": 2.32,
+   "median": 1.99,
+   "p10": 1.45,
+   "p25": 1.7,
+   "p75": 2.43,
+   "p90": 3.96
+  },
+  "ablation": {
+   "n": 11,
+   "mean": 16.88,
+   "median": 11.99,
+   "p10": 6.16,
+   "p25": 7.84,
+   "p75": 19.76,
+   "p90": 35.12
+  },
+  "method": {
+   "n": 23,
+   "mean": 30.64,
+   "median": 27.6,
+   "p10": 14.42,
+   "p25": 20.57,
+   "p75": 34.08,
+   "p90": 50.65
+  }
+ },
+ "section_sentence_length": {
+  "abstract": {
+   "n": 197,
+   "mean": 23.86,
+   "median": 23,
+   "p10": 12.6,
+   "p25": 18,
+   "p75": 30,
+   "p90": 34.0
+  },
+  "introduction": {
+   "n": 725,
+   "mean": 26.46,
+   "median": 23,
+   "p10": 11.0,
+   "p25": 17,
+   "p75": 32,
+   "p90": 44.0
+  },
+  "experiments": {
+   "n": 1958,
+   "mean": 22.3,
+   "median": 20.0,
+   "p10": 9.0,
+   "p25": 14.0,
+   "p75": 28.0,
+   "p90": 37.0
+  },
+  "related": {
+   "n": 521,
+   "mean": 24.99,
+   "median": 23,
+   "p10": 11,
+   "p25": 16,
+   "p75": 31,
+   "p90": 40
+  },
+  "conclusion": {
+   "n": 228,
+   "mean": 24.18,
+   "median": 23.0,
+   "p10": 13.0,
+   "p25": 17.0,
+   "p75": 30.0,
+   "p90": 37.0
+  },
+  "limitations": {
+   "n": 296,
+   "mean": 22.04,
+   "median": 19.0,
+   "p10": 10.0,
+   "p25": 14.0,
+   "p75": 27.0,
+   "p90": 36.0
+  },
+  "impact": {
+   "n": 58,
+   "mean": 18.16,
+   "median": 15.0,
+   "p10": 8.0,
+   "p25": 11.0,
+   "p75": 24.0,
+   "p90": 31.0
+  },
+  "ablation": {
+   "n": 407,
+   "mean": 20.94,
+   "median": 18,
+   "p10": 9.0,
+   "p25": 13.0,
+   "p75": 25.0,
+   "p90": 34.0
+  },
+  "preliminaries": {
+   "n": 57,
+   "mean": 25.91,
+   "median": 25,
+   "p10": 8.6,
+   "p25": 15,
+   "p75": 35,
+   "p90": 43.8
+  },
+  "method": {
+   "n": 1516,
+   "mean": 22.77,
+   "median": 20.0,
+   "p10": 9.0,
+   "p25": 14.0,
+   "p75": 28.0,
+   "p90": 38.0
+  }
+ },
+ "section_sentence_length_sd": {
+  "abstract": {
+   "n": 26,
+   "mean": 8.23,
+   "median": 7.61,
+   "p10": 5.99,
+   "p25": 6.69,
+   "p75": 8.93,
+   "p90": 11.91
+  },
+  "introduction": {
+   "n": 29,
+   "mean": 14.16,
+   "median": 12.8,
+   "p10": 9.54,
+   "p25": 10.78,
+   "p75": 15.87,
+   "p90": 18.86
+  },
+  "experiments": {
+   "n": 26,
+   "mean": 11.72,
+   "median": 10.33,
+   "p10": 8.05,
+   "p25": 9.15,
+   "p75": 13.2,
+   "p90": 16.69
+  },
+  "related": {
+   "n": 25,
+   "mean": 13.6,
+   "median": 12.16,
+   "p10": 7.82,
+   "p25": 9.42,
+   "p75": 14.12,
+   "p90": 18.28
+  },
+  "limitations": {
+   "n": 23,
+   "mean": 10.78,
+   "median": 8.35,
+   "p10": 4.89,
+   "p25": 5.91,
+   "p75": 11.01,
+   "p90": 13.54
+  },
+  "impact": {
+   "n": 7,
+   "mean": 7.15,
+   "median": 5.75,
+   "p10": 4.93,
+   "p25": 5.36,
+   "p75": 7.27,
+   "p90": 10.18
+  },
+  "ablation": {
+   "n": 11,
+   "mean": 11.35,
+   "median": 9.29,
+   "p10": 7.6,
+   "p25": 7.66,
+   "p75": 13.47,
+   "p90": 19.16
+  },
+  "conclusion": {
+   "n": 20,
+   "mean": 8.24,
+   "median": 7.81,
+   "p10": 4.27,
+   "p25": 6.33,
+   "p75": 10.55,
+   "p90": 11.98
+  },
+  "method": {
+   "n": 23,
+   "mean": 13.71,
+   "median": 13.39,
+   "p10": 8.41,
+   "p25": 11.05,
+   "p75": 15.69,
+   "p90": 19.52
+  }
+ },
+ "section_mean_sentence_length": {
+  "abstract": {
+   "n": 26,
+   "mean": 24.16,
+   "median": 23.0,
+   "p10": 19.5,
+   "p25": 21.72,
+   "p75": 26.41,
+   "p90": 28.28
+  },
+  "introduction": {
+   "n": 29,
+   "mean": 27.71,
+   "median": 25.91,
+   "p10": 21.84,
+   "p25": 23.37,
+   "p75": 28.79,
+   "p90": 32.99
+  },
+  "experiments": {
+   "n": 26,
+   "mean": 22.11,
+   "median": 21.71,
+   "p10": 18.0,
+   "p25": 19.18,
+   "p75": 24.42,
+   "p90": 27.31
+  },
+  "related": {
+   "n": 25,
+   "mean": 26.13,
+   "median": 25.44,
+   "p10": 19.21,
+   "p25": 22.74,
+   "p75": 30.31,
+   "p90": 31.07
+  },
+  "limitations": {
+   "n": 23,
+   "mean": 22.11,
+   "median": 20.08,
+   "p10": 16.16,
+   "p25": 17.82,
+   "p75": 23.02,
+   "p90": 27.84
+  },
+  "ablation": {
+   "n": 11,
+   "mean": 21.35,
+   "median": 20.27,
+   "p10": 18.78,
+   "p25": 19.8,
+   "p75": 21.7,
+   "p90": 24.08
+  },
+  "conclusion": {
+   "n": 20,
+   "mean": 24.32,
+   "median": 23.25,
+   "p10": 19.93,
+   "p25": 21.56,
+   "p75": 26.59,
+   "p90": 29.27
+  },
+  "method": {
+   "n": 23,
+   "mean": 23.43,
+   "median": 24,
+   "p10": 17.96,
+   "p25": 21.38,
+   "p75": 25.61,
+   "p90": 27.86
+  }
+ },
+ "lexicon_per_1k": {
+  "utilize / employ": {
+   "n": 29,
+   "mean": 0.78,
+   "median": 0.35,
+   "p10": 0.0,
+   "p25": 0.17,
+   "p75": 1.43,
+   "p90": 1.73,
+   "papers_pct": 79.3
+  },
+  "crucial / pivotal / vital": {
+   "n": 29,
+   "mean": 0.12,
+   "median": 0.0,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.2,
+   "p90": 0.43,
+   "papers_pct": 34.5
+  },
+  "intricate / nuanced": {
+   "n": 29,
+   "mean": 0.03,
+   "median": 0.0,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.0,
+   "p90": 0.17,
+   "papers_pct": 13.8
+  },
+  "paradigm": {
+   "n": 29,
+   "mean": 0.24,
+   "median": 0.17,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.4,
+   "p90": 0.64,
+   "papers_pct": 51.7
+  },
+  "framework": {
+   "n": 29,
+   "mean": 0.58,
+   "median": 0.17,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.46,
+   "p90": 1.59,
+   "papers_pct": 55.2
+  },
+  "module": {
+   "n": 29,
+   "mean": 0.1,
+   "median": 0.0,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.0,
+   "p90": 0.21,
+   "papers_pct": 13.8
+  },
+  "mechanism": {
+   "n": 29,
+   "mean": 0.31,
+   "median": 0.0,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.23,
+   "p90": 0.83,
+   "papers_pct": 48.3
+  },
+  "strategy": {
+   "n": 29,
+   "mean": 0.61,
+   "median": 0.21,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.4,
+   "p90": 2.21,
+   "papers_pct": 58.6
+  },
+  "enhance": {
+   "n": 29,
+   "mean": 0.28,
+   "median": 0.0,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.42,
+   "p90": 0.77,
+   "papers_pct": 44.8
+  },
+  "Specifically,": {
+   "n": 29,
+   "mean": 0.13,
+   "median": 0.0,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.21,
+   "p90": 0.38,
+   "papers_pct": 44.8
+  },
+  "extensive experiments": {
+   "n": 29,
+   "mean": 0.05,
+   "median": 0.0,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.0,
+   "p90": 0.07,
+   "papers_pct": 10.3
+  },
+  "superiority": {
+   "n": 29,
+   "mean": 0.02,
+   "median": 0.0,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.0,
+   "p90": 0.0,
+   "papers_pct": 3.4
+  },
+  "demonstrate the effectiveness": {
+   "n": 29,
+   "mean": 0.04,
+   "median": 0.0,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.0,
+   "p90": 0.04,
+   "papers_pct": 10.3
+  },
+  "to the best of our knowledge": {
+   "n": 29,
+   "mean": 0.08,
+   "median": 0.0,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.0,
+   "p90": 0.25,
+   "papers_pct": 24.1
+  },
+  "novel": {
+   "n": 29,
+   "mean": 0.41,
+   "median": 0.23,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.42,
+   "p90": 1.08,
+   "papers_pct": 62.1
+  },
+  "state-of-the-art / SOTA": {
+   "n": 29,
+   "mean": 0.36,
+   "median": 0.0,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.4,
+   "p90": 1.12,
+   "papers_pct": 44.8
+  },
+  "significantly": {
+   "n": 29,
+   "mean": 0.43,
+   "median": 0.4,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.64,
+   "p90": 1.05,
+   "papers_pct": 62.1
+  },
+  "seamless(ly)": {
+   "n": 29,
+   "mean": 0.0,
+   "median": 0.0,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.0,
+   "p90": 0.0,
+   "papers_pct": 0.0
+  },
+  "remarkable": {
+   "n": 29,
+   "mean": 0.07,
+   "median": 0.0,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.0,
+   "p90": 0.22,
+   "papers_pct": 24.1
+  },
+  "delve": {
+   "n": 29,
+   "mean": 0.01,
+   "median": 0.0,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.0,
+   "p90": 0.0,
+   "papers_pct": 3.4
+  },
+  "very / quite / really": {
+   "n": 29,
+   "mean": 0.45,
+   "median": 0.17,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.69,
+   "p90": 1.39,
+   "papers_pct": 55.2
+  },
+  "in order to": {
+   "n": 29,
+   "mean": 0.18,
+   "median": 0.0,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.22,
+   "p90": 0.52,
+   "papers_pct": 44.8
+  },
+  "However,": {
+   "n": 29,
+   "mean": 1.28,
+   "median": 1.19,
+   "p10": 0.41,
+   "p25": 0.82,
+   "p75": 1.71,
+   "p90": 2.01,
+   "papers_pct": 96.6
+  },
+  "we present": {
+   "n": 29,
+   "mean": 0.24,
+   "median": 0.17,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.41,
+   "p90": 0.64,
+   "papers_pct": 55.2
+  },
+  "we show (that)": {
+   "n": 29,
+   "mean": 0.28,
+   "median": 0.18,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.41,
+   "p90": 0.68,
+   "papers_pct": 58.6
+  },
+  "we derive / derived": {
+   "n": 29,
+   "mean": 0.31,
+   "median": 0.19,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.35,
+   "p90": 0.83,
+   "papers_pct": 55.2
+  },
+  "fundamental": {
+   "n": 29,
+   "mean": 0.05,
+   "median": 0.0,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.0,
+   "p90": 0.21,
+   "papers_pct": 24.1
+  },
+  "in-depth / thorough": {
+   "n": 29,
+   "mean": 0.03,
+   "median": 0.0,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.0,
+   "p90": 0.18,
+   "papers_pct": 17.2
+  },
+  "approach": {
+   "n": 29,
+   "mean": 1.81,
+   "median": 0.61,
+   "p10": 0.0,
+   "p25": 0.38,
+   "p75": 2.26,
+   "p90": 3.33,
+   "papers_pct": 75.9
+  },
+  "we propose": {
+   "n": 29,
+   "mean": 0.44,
+   "median": 0.18,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.81,
+   "p90": 1.04,
+   "papers_pct": 55.2
+  },
+  "achieves": {
+   "n": 29,
+   "mean": 0.52,
+   "median": 0.33,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.69,
+   "p90": 1.25,
+   "papers_pct": 65.5
+  },
+  "code link / code is available": {
+   "n": 29,
+   "mean": 0.75,
+   "median": 0.5,
+   "p10": 0.0,
+   "p25": 0.38,
+   "p75": 0.81,
+   "p90": 1.92,
+   "papers_pct": 79.3
+  },
+  "we prove / theorem": {
+   "n": 29,
+   "mean": 0.01,
+   "median": 0.0,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.0,
+   "p90": 0.0,
+   "papers_pct": 6.9
+  },
+  "surprisingly": {
+   "n": 29,
+   "mean": 0.05,
+   "median": 0.0,
+   "p10": 0.0,
+   "p25": 0.0,
+   "p75": 0.0,
+   "p90": 0.19,
+   "papers_pct": 17.2
+  }
+ },
+ "section_short_long_pct": {
+  "abstract": {
+   "lt12": 8.6,
+   "gt35": 9.1
+  },
+  "introduction": {
+   "lt12": 10.5,
+   "gt35": 20.4
+  },
+  "experiments": {
+   "lt12": 17.0,
+   "gt35": 11.5
+  },
+  "related": {
+   "lt12": 12.1,
+   "gt35": 15.9
+  },
+  "conclusion": {
+   "lt12": 6.6,
+   "gt35": 12.7
+  },
+  "limitations": {
+   "lt12": 15.5,
+   "gt35": 11.1
+  },
+  "impact": {
+   "lt12": 29.3,
+   "gt35": 8.6
+  },
+  "ablation": {
+   "lt12": 20.4,
+   "gt35": 8.4
+  },
+  "preliminaries": {
+   "lt12": 15.8,
+   "gt35": 24.6
+  },
+  "method": {
+   "lt12": 16.4,
+   "gt35": 12.3
+  }
+ },
+ "top_headings": [
+  [
+   "Introduction",
+   29
+  ],
+  [
+   "Related Work",
+   21
+  ],
+  [
+   "Conclusion",
+   21
+  ],
+  [
+   "Limitations",
+   10
+  ],
+  [
+   "Experiments",
+   9
+  ],
+  [
+   "Methodology",
+   5
+  ],
+  [
+   "Experimental Setup",
+   3
+  ],
+  [
+   "Background",
+   3
+  ],
+  [
+   "Results and Discussion",
+   3
+  ],
+  [
+   "Model",
+   2
+  ],
+  [
+   "Data Construction",
+   2
+  ],
+  [
+   "Methods",
+   2
+  ],
+  [
+   "Discussion",
+   2
+  ],
+  [
+   "Results",
+   2
+  ],
+  [
+   "Experiment",
+   2
+  ],
+  [
+   "Conclusion and Future Work",
+   2
+  ],
+  [
+   "Survey of human evaluation practices",
+   1
+  ],
+  [
+   "The LONGEVAL guidelines for faithfulness human evaluation",
+   1
+  ],
+  [
+   "Instruction Bias in NLU Benchmarks",
+   1
+  ],
+  [
+   "Effect on Model Learning",
+   1
+  ],
+  [
+   "Conclusions and Discussion",
+   1
+  ],
+  [
+   "Problem Formulation",
+   1
+  ],
+  [
+   "Analysis",
+   1
+  ],
+  [
+   "Analysis of Training Setups",
+   1
+  ],
+  [
+   "The ZELDA Benchmark",
+   1
+  ],
+  [
+   "Conceptual Minimal Pair Sentences (COMPS)",
+   1
+  ],
+  [
+   "Experiments and Analyses",
+   1
+  ],
+  [
+   "General Discussion and Conclusion",
+   1
+  ],
+  [
+   "Datasets Construction",
+   1
+  ],
+  [
+   "Our Proposed Framework",
+   1
+  ],
+  [
+   "Invoke the paraphrase candidate generator",
+   1
+  ],
+  [
+   "Invoke the mutual implication classifier for each",
+   1
+  ],
+  [
+   "Calculate the textual similarity for each",
+   1
+  ],
+  [
+   "Filter the generated paraphrase candidates with",
+   1
+  ],
+  [
+   "Assign a difficulty measure d to the filtered",
+   1
+  ],
+  [
+   "Focus Languages",
+   1
+  ],
+  [
+   "NusaX Benchmark",
+   1
+  ],
+  [
+   "Data Collection Challenges",
+   1
+  ],
+  [
+   "Prompt Analysis",
+   1
+  ],
+  [
+   "New Word Analysis",
+   1
+  ]
+ ],
+ "section_orders": [
+  [
+   "introduction > related > method > experiments > conclusion",
+   4
+  ],
+  [
+   "introduction > related > method > experiments > conclusion > limitations",
+   3
+  ],
+  [
+   "introduction > method > experiments > ablation > related > conclusion",
+   2
+  ],
+  [
+   "introduction > related > method > experiments > ablation > conclusion",
+   2
+  ],
+  [
+   "introduction > related > preliminaries > method > experiments > conclusion",
+   2
+  ],
+  [
+   "introduction > experiments > related > conclusion",
+   1
+  ],
+  [
+   "introduction > experiments > ablation > conclusion",
+   1
+  ],
+  [
+   "introduction > preliminaries > method > experiments > ablation > related > conclusion > limitations",
+   1
+  ],
+  [
+   "introduction > experiments > related > conclusion > limitations",
+   1
+  ],
+  [
+   "introduction > method > experiments > conclusion",
+   1
+  ],
+  [
+   "introduction > related > method > experiments > ablation > conclusion > limitations",
+   1
+  ],
+  [
+   "introduction > related > method",
+   1
+  ],
+  [
+   "introduction > experiments > conclusion > limitations > impact",
+   1
+  ],
+  [
+   "introduction > experiments > ablation > related > conclusion > limitations",
+   1
+  ],
+  [
+   "introduction > related > preliminaries > method > experiments > conclusion > impact > limitations",
+   1
+  ]
+ ],
+ "sentence_starters_df": [
+  [
+   "our",
+   29
+  ],
+  [
+   "the",
+   29
+  ],
+  [
+   "in",
+   29
+  ],
+  [
+   "for",
+   29
+  ],
+  [
+   "this",
+   29
+  ],
+  [
+   "we",
+   29
+  ],
+  [
+   "to",
+   28
+  ],
+  [
+   "however",
+   28
+  ],
+  [
+   "as",
+   27
+  ],
+  [
+   "these",
+   26
+  ],
+  [
+   "while",
+   26
+  ],
+  [
+   "it",
+   24
+  ],
+  [
+   "a",
+   22
+  ],
+  [
+   "finally",
+   19
+  ],
+  [
+   "each",
+   19
+  ],
+  [
+   "on",
+   19
+  ],
+  [
+   "although",
+   19
+  ],
+  [
+   "moreover",
+   16
+  ],
+  [
+   "since",
+   16
+  ],
+  [
+   "with",
+   16
+  ],
+  [
+   "first",
+   16
+  ],
+  [
+   "despite",
+   15
+  ],
+  [
+   "overall",
+   14
+  ],
+  [
+   "given",
+   14
+  ],
+  [
+   "when",
+   14
+  ],
+  [
+   "additionally",
+   13
+  ],
+  [
+   "by",
+   13
+  ],
+  [
+   "specifically",
+   13
+  ],
+  [
+   "here",
+   13
+  ],
+  [
+   "table",
+   13
+  ],
+  [
+   "furthermore",
+   13
+  ],
+  [
+   "some",
+   12
+  ],
+  [
+   "all",
+   12
+  ],
+  [
+   "more",
+   12
+  ],
+  [
+   "notably",
+   12
+  ],
+  [
+   "figure",
+   12
+  ],
+  [
+   "other",
+   12
+  ],
+  [
+   "following",
+   12
+  ],
+  [
+   "thus",
+   12
+  ],
+  [
+   "they",
+   11
+  ],
+  [
+   "interestingly",
+   11
+  ],
+  [
+   "based",
+   11
+  ],
+  [
+   "from",
+   11
+  ],
+  [
+   "instead",
+   11
+  ],
+  [
+   "an",
+   11
+  ],
+  [
+   "then",
+   11
+  ],
+  [
+   "there",
+   10
+  ],
+  [
+   "one",
+   10
+  ],
+  [
+   "another",
+   10
+  ],
+  [
+   "second",
+   10
+  ],
+  [
+   "similarly",
+   10
+  ],
+  [
+   "using",
+   10
+  ],
+  [
+   "therefore",
+   10
+  ],
+  [
+   "after",
+   10
+  ],
+  [
+   "(2)",
+   9
+  ],
+  [
+   "most",
+   9
+  ],
+  [
+   "model",
+   9
+  ],
+  [
+   "at",
+   9
+  ],
+  [
+   "further",
+   9
+  ],
+  [
+   "due",
+   9
+  ]
+ ],
+ "sentence_starters2_df": [
+  [
+   "in this",
+   24
+  ],
+  [
+   "in the",
+   19
+  ],
+  [
+   "this is",
+   18
+  ],
+  [
+   "we also",
+   18
+  ],
+  [
+   "in our",
+   17
+  ],
+  [
+   "in contrast",
+   17
+  ],
+  [
+   "it is",
+   17
+  ],
+  [
+   "we use",
+   16
+  ],
+  [
+   "for example",
+   16
+  ],
+  [
+   "however, the",
+   14
+  ],
+  [
+   "the results",
+   14
+  ],
+  [
+   "these results",
+   13
+  ],
+  [
+   "however, we",
+   13
+  ],
+  [
+   "for each",
+   12
+  ],
+  [
+   "we then",
+   11
+  ],
+  [
+   "based on",
+   11
+  ],
+  [
+   "for instance",
+   11
+  ],
+  [
+   "for the",
+   11
+  ],
+  [
+   "we present",
+   10
+  ],
+  [
+   "on average",
+   10
+  ],
+  [
+   "in particular",
+   10
+  ],
+  [
+   "our results",
+   10
+  ],
+  [
+   "our work",
+   9
+  ],
+  [
+   "we investigate",
+   9
+  ],
+  [
+   "in addition",
+   9
+  ],
+  [
+   "we observe",
+   9
+  ],
+  [
+   "we show",
+   9
+  ],
+  [
+   "we have",
+   9
+  ],
+  [
+   "our contributions",
+   9
+  ],
+  [
+   "as a",
+   9
+  ],
+  [
+   "thus, we",
+   9
+  ],
+  [
+   "we believe",
+   9
+  ],
+  [
+   "we provide",
+   8
+  ],
+  [
+   "we further",
+   8
+  ],
+  [
+   "moreover, the",
+   8
+  ],
+  [
+   "we compare",
+   8
+  ],
+  [
+   "we refer",
+   8
+  ],
+  [
+   "in general",
+   8
+  ],
+  [
+   "specifically, we",
+   8
+  ],
+  [
+   "given the",
+   8
+  ],
+  [
+   "on the",
+   8
+  ],
+  [
+   "to address",
+   8
+  ],
+  [
+   "due to",
+   8
+  ],
+  [
+   "we report",
+   8
+  ],
+  [
+   "since the",
+   8
+  ],
+  [
+   "finally, we",
+   8
+  ],
+  [
+   "we consider",
+   8
+  ],
+  [
+   "moreover, we",
+   7
+  ],
+  [
+   "we find",
+   7
+  ],
+  [
+   "we focus",
+   7
+  ],
+  [
+   "however, it",
+   7
+  ],
+  [
+   "this indicates",
+   7
+  ],
+  [
+   "given a",
+   7
+  ],
+  [
+   "note that",
+   7
+  ],
+  [
+   "we evaluate",
+   7
+  ],
+  [
+   "we propose",
+   7
+  ],
+  [
+   "we compute",
+   7
+  ],
+  [
+   "table 3",
+   7
+  ],
+  [
+   "to this",
+   7
+  ],
+  [
+   "proceedings of",
+   7
+  ],
+  [
+   "while we",
+   7
+  ],
+  [
+   "we can",
+   7
+  ],
+  [
+   "at the",
+   7
+  ],
+  [
+   "finally, the",
+   7
+  ],
+  [
+   "the dataset",
+   7
+  ],
+  [
+   "first, we",
+   7
+  ],
+  [
+   "in table",
+   6
+  ],
+  [
+   "our findings",
+   6
+  ],
+  [
+   "while this",
+   6
+  ],
+  [
+   "however, these",
+   6
+  ],
+  [
+   "we conduct",
+   6
+  ],
+  [
+   "we release",
+   6
+  ],
+  [
+   "despite the",
+   6
+  ],
+  [
+   "this suggests",
+   6
+  ],
+  [
+   "we analyze",
+   6
+  ],
+  [
+   "for this",
+   6
+  ],
+  [
+   "we hope",
+   6
+  ],
+  [
+   "however, this",
+   6
+  ],
+  [
+   "the first",
+   6
+  ],
+  [
+   "instead, we",
+   6
+  ]
+ ],
+ "connectives_df": [
+  [
+   "However,",
+   28
+  ],
+  [
+   "While",
+   26
+  ],
+  [
+   "Finally,",
+   19
+  ],
+  [
+   "Although",
+   19
+  ],
+  [
+   "In contrast,",
+   17
+  ],
+  [
+   "Moreover,",
+   16
+  ],
+  [
+   "With",
+   16
+  ],
+  [
+   "First,",
+   16
+  ],
+  [
+   "Despite",
+   15
+  ],
+  [
+   "In this work,",
+   15
+  ],
+  [
+   "Overall,",
+   14
+  ],
+  [
+   "Given",
+   14
+  ],
+  [
+   "Additionally,",
+   13
+  ],
+  [
+   "By",
+   13
+  ],
+  [
+   "Specifically,",
+   13
+  ],
+  [
+   "Furthermore,",
+   13
+  ],
+  [
+   "Notably,",
+   12
+  ],
+  [
+   "Thus,",
+   12
+  ],
+  [
+   "Interestingly,",
+   11
+  ],
+  [
+   "In particular,",
+   10
+  ],
+  [
+   "Second,",
+   10
+  ],
+  [
+   "Therefore,",
+   9
+  ],
+  [
+   "In this paper,",
+   9
+  ],
+  [
+   "Recent",
+   9
+  ],
+  [
+   "Hence,",
+   8
+  ],
+  [
+   "Instead,",
+   8
+  ],
+  [
+   "To address",
+   8
+  ],
+  [
+   "Unlike",
+   8
+  ],
+  [
+   "Nevertheless,",
+   7
+  ],
+  [
+   "To this end,",
+   7
+  ],
+  [
+   "In addition,",
+   6
+  ],
+  [
+   "Nonetheless,",
+   6
+  ],
+  [
+   "Inspired by",
+   6
+  ],
+  [
+   "Consequently,",
+   6
+  ],
+  [
+   "Intuitively,",
+   5
+  ],
+  [
+   "Importantly,",
+   5
+  ],
+  [
+   "As a result,",
+   5
+  ],
+  [
+   "Concretely,",
+   4
+  ],
+  [
+   "Third,",
+   3
+  ],
+  [
+   "Meanwhile,",
+   3
+  ],
+  [
+   "Surprisingly,",
+   2
+  ],
+  [
+   "Formally,",
+   2
+  ],
+  [
+   "In summary,",
+   2
+  ],
+  [
+   "In practice,",
+   2
+  ],
+  [
+   "Recently,",
+   2
+  ]
+ ],
+ "watch_df": {
+  "we propose": 16,
+  "we present": 16,
+  "we introduce": 10,
+  "in this paper": 13,
+  "in this work": 18,
+  "to this end": 7,
+  "our key insight": 1,
+  "we observe": 23,
+  "simple yet effective": 0,
+  "state-of-the-art": 13,
+  "novel": 18,
+  "first": 29,
+  "training-free": 0,
+  "plug-and-play": 0,
+  "zero-shot": 13,
+  "scalab": 3,
+  "code release": 4,
+  "contributions": 24,
+  "in summary": 3,
+  "limitation": 20,
+  "future work": 19,
+  "Fig.": 1,
+  "Figure": 26,
+  "Tab.": 1,
+  "Table": 27,
+  "Sec.": 3,
+  "Section": 17,
+  "Eq.": 2,
+  "Equation": 4
+ },
+ "watch_total": {
+  "we propose": 55,
+  "we present": 34,
+  "we introduce": 16,
+  "in this paper": 21,
+  "in this work": 43,
+  "to this end": 8,
+  "our key insight": 1,
+  "we observe": 111,
+  "simple yet effective": 0,
+  "state-of-the-art": 44,
+  "novel": 57,
+  "first": 202,
+  "training-free": 0,
+  "plug-and-play": 0,
+  "zero-shot": 59,
+  "scalab": 4,
+  "code release": 4,
+  "contributions": 29,
+  "in summary": 3,
+  "limitation": 48,
+  "future work": 55,
+  "Fig.": 12,
+  "Figure": 121,
+  "Tab.": 11,
+  "Table": 217,
+  "Sec.": 15,
+  "Section": 77,
+  "Eq.": 15,
+  "Equation": 11
+ },
+ "caption_words": {
+  "n": 223,
+  "mean": 30.33,
+  "median": 26,
+  "p10": 8.2,
+  "p25": 14.0,
+  "p75": 39.0,
+  "p90": 57.0
+ },
+ "fig1_on_page1_pct": 31.0,
+ "intro": {
+  "paragraphs": {
+   "n": 29,
+   "mean": 8.03,
+   "median": 8,
+   "p10": 2.8,
+   "p25": 5,
+   "p75": 10,
+   "p90": 12.2
+  },
+  "has_bullets_pct": 31.0,
+  "bullets": {
+   "n": 9,
+   "mean": 3,
+   "median": 3,
+   "p10": 2.8,
+   "p25": 3,
+   "p75": 3,
+   "p90": 3.2
+  },
+  "has_contrib_statement_pct": 58.6,
+  "mentions_fig1_pct": 41.4
+ },
+ "ngrams": {
+  "abstract": [
+   [
+    "large language models",
+    7
+   ],
+   [
+    "we show that",
+    6
+   ],
+   [
+    "in this work , we",
+    5
+   ],
+   [
+    "large language models llms",
+    5
+   ],
+   [
+    "we find that",
+    5
+   ],
+   [
+    "as well as",
+    4
+   ],
+   [
+    "however , the",
+    4
+   ],
+   [
+    "natural language processing",
+    4
+   ],
+   [
+    "results show that",
+    4
+   ]
+  ],
+  "introduction": [
+   [
+    "chapter of the association for computational",
+    25
+   ],
+   [
+    "proceedings of the th conference of",
+    25
+   ],
+   [
+    "of the european chapter of the",
+    25
+   ],
+   [
+    "european chapter of the association for",
+    25
+   ],
+   [
+    "the th conference of the european",
+    25
+   ],
+   [
+    "the european chapter of the association",
+    25
+   ],
+   [
+    "conference of the european chapter of",
+    25
+   ],
+   [
+    "th conference of the european chapter",
+    25
+   ],
+   [
+    "of the association for computational linguistics",
+    25
+   ],
+   [
+    "of the th conference of the",
+    25
+   ],
+   [
+    "the association for computational linguistics volume",
+    14
+   ],
+   [
+    "for computational linguistics volume : long",
+    14
+   ],
+   [
+    "volume : long papers , pages",
+    14
+   ],
+   [
+    "computational linguistics volume : long papers",
+    14
+   ],
+   [
+    "long papers , pages march",
+    14
+   ],
+   [
+    "et al , and",
+    12
+   ],
+   [
+    "for computational linguistics , pages may",
+    11
+   ],
+   [
+    "association for computational linguistics , pages",
+    11
+   ],
+   [
+    "et al , b",
+    11
+   ],
+   [
+    "our contributions are",
+    9
+   ],
+   [
+    "large language models",
+    9
+   ],
+   [
+    "march , c association for computational",
+    8
+   ],
+   [
+    "pages march , c association for",
+    8
+   ],
+   [
+    "papers , pages march , c",
+    8
+   ],
+   [
+    "et al , , and",
+    8
+   ],
+   [
+    "c association for computational linguistics",
+    8
+   ],
+   [
+    "https : github com",
+    8
+   ],
+   [
+    "in natural language",
+    8
+   ],
+   [
+    "in this paper , we",
+    7
+   ],
+   [
+    "large language models llms",
+    7
+   ],
+   [
+    "wang et al",
+    7
+   ],
+   [
+    "as well as",
+    7
+   ],
+   [
+    "in this work , we",
+    5
+   ],
+   [
+    "we find that",
+    5
+   ],
+   [
+    "in recent years",
+    5
+   ],
+   [
+    "we propose a",
+    5
+   ],
+   [
+    "we show that",
+    5
+   ],
+   [
+    "a variety of",
+    5
+   ],
+   [
+    "brown et al",
+    5
+   ],
+   [
+    "devlin et al",
+    5
+   ],
+   [
+    "the performance of",
+    5
+   ],
+   [
+    "to the best of our knowledge",
+    4
+   ],
+   [
+    "et al , , we",
+    4
+   ],
+   [
+    "at https : github com",
+    4
+   ],
+   [
+    "our contributions are as follows",
+    4
+   ],
+   [
+    "in natural language processing",
+    4
+   ],
+   [
+    "which can be",
+    4
+   ],
+   [
+    "the effect of",
+    4
+   ],
+   [
+    "li et al",
+    4
+   ],
+   [
+    "these models are",
+    4
+   ],
+   [
+    "the ability to",
+    4
+   ],
+   [
+    "we use the",
+    4
+   ],
+   [
+    "have been proposed",
+    4
+   ],
+   [
+    "lewis et al",
+    4
+   ],
+   [
+    "this , we",
+    4
+   ],
+   [
+    "we demonstrate that",
+    4
+   ],
+   [
+    "vaswani et al",
+    4
+   ]
+  ],
+  "experiments": [
+   [
+    "the number of",
+    15
+   ],
+   [
+    "et al , and",
+    14
+   ],
+   [
+    "the performance of",
+    14
+   ],
+   [
+    "et al , , and",
+    12
+   ],
+   [
+    "based on the",
+    11
+   ],
+   [
+    "due to the",
+    11
+   ],
+   [
+    "shown in table",
+    10
+   ],
+   [
+    "experiments , we",
+    9
+   ],
+   [
+    "as well as",
+    9
+   ],
+   [
+    "are shown in table",
+    8
+   ],
+   [
+    "we observe that",
+    8
+   ],
+   [
+    "evaluation , we",
+    8
+   ],
+   [
+    "we use the",
+    8
+   ],
+   [
+    "et al , b",
+    7
+   ],
+   [
+    "et al , a",
+    7
+   ],
+   [
+    "to evaluate the",
+    7
+   ],
+   [
+    "et al and",
+    7
+   ],
+   [
+    "of the training",
+    7
+   ],
+   [
+    "in the appendix",
+    7
+   ],
+   [
+    "the results are",
+    7
+   ],
+   [
+    "as shown in table",
+    6
+   ],
+   [
+    "in this section",
+    6
+   ],
+   [
+    "in appendix c",
+    6
+   ],
+   [
+    "we focus on",
+    6
+   ],
+   [
+    "wang et al",
+    6
+   ],
+   [
+    "a set of",
+    6
+   ],
+   [
+    "however , we",
+    6
+   ],
+   [
+    "section , we",
+    6
+   ],
+   [
+    "the test set",
+    6
+   ],
+   [
+    "is due to",
+    6
+   ],
+   [
+    "to the original",
+    6
+   ],
+   [
+    "raffel et al",
+    6
+   ],
+   [
+    "model , we",
+    6
+   ],
+   [
+    "the percentage of",
+    6
+   ],
+   [
+    "in terms of",
+    6
+   ],
+   [
+    "the fact that",
+    6
+   ],
+   [
+    "the quality of",
+    6
+   ],
+   [
+    "et al , , a",
+    5
+   ],
+   [
+    "in table , we",
+    5
+   ],
+   [
+    "can be found in",
+    5
+   ],
+   [
+    "in contrast , the",
+    5
+   ],
+   [
+    "this , we",
+    5
+   ],
+   [
+    "figure , we",
+    5
+   ],
+   [
+    "results in table",
+    5
+   ],
+   [
+    "however , the",
+    5
+   ],
+   [
+    "in appendix b",
+    5
+   ],
+   [
+    "compared to the",
+    5
+   ],
+   [
+    "shown in figure",
+    5
+   ],
+   [
+    "moreover , the",
+    5
+   ],
+   [
+    "are provided in",
+    5
+   ],
+   [
+    "chen et al",
+    5
+   ],
+   [
+    "is consistent with",
+    5
+   ],
+   [
+    "this indicates that",
+    5
+   ],
+   [
+    "for each of",
+    5
+   ],
+   [
+    "in appendix a",
+    5
+   ],
+   [
+    "each of the",
+    5
+   ],
+   [
+    "that there are",
+    5
+   ],
+   [
+    "this means that",
+    5
+   ],
+   [
+    "we used the",
+    5
+   ],
+   [
+    "liu et al",
+    5
+   ],
+   [
+    "to assess the",
+    5
+   ],
+   [
+    "we report the",
+    5
+   ],
+   [
+    "we can see",
+    5
+   ],
+   [
+    "are presented in",
+    5
+   ],
+   [
+    "regardless of the",
+    5
+   ],
+   [
+    "the impact of",
+    5
+   ],
+   [
+    "the results are shown in table",
+    4
+   ],
+   [
+    "with a batch size of",
+    4
+   ],
+   [
+    "et al , or",
+    4
+   ],
+   [
+    "et al , is",
+    4
+   ],
+   [
+    "is based on the",
+    4
+   ],
+   [
+    "the complexity of the",
+    4
+   ],
+   [
+    "et al , we",
+    4
+   ],
+   [
+    "in the case of",
+    4
+   ],
+   [
+    "https : github com",
+    4
+   ],
+   [
+    "as the number of",
+    4
+   ],
+   [
+    "in table , the",
+    4
+   ],
+   [
+    "et al , for",
+    4
+   ],
+   [
+    "as well as the",
+    4
+   ],
+   [
+    "what is the",
+    4
+   ],
+   [
+    "we found that",
+    4
+   ],
+   [
+    "lewis et al",
+    4
+   ],
+   [
+    "of the generated",
+    4
+   ],
+   [
+    "study , we",
+    4
+   ],
+   [
+    "we conduct a",
+    4
+   ],
+   [
+    "details in appendix",
+    4
+   ],
+   [
+    "huang et al",
+    4
+   ],
+   [
+    "we do not",
+    4
+   ],
+   [
+    "we believe that",
+    4
+   ],
+   [
+    "of each dataset",
+    4
+   ],
+   [
+    "on how to",
+    4
+   ],
+   [
+    "yang et al",
+    4
+   ],
+   [
+    "in the data",
+    4
+   ],
+   [
+    "dataset , we",
+    4
+   ],
+   [
+    "included in the",
+    4
+   ],
+   [
+    "trained on the",
+    4
+   ],
+   [
+    "do not have",
+    4
+   ],
+   [
+    "we refer to",
+    4
+   ],
+   [
+    "to a particular",
+    4
+   ],
+   [
+    "the training data",
+    4
+   ],
+   [
+    "we note that",
+    4
+   ],
+   [
+    "the accuracy of",
+    4
+   ],
+   [
+    "that the model",
+    4
+   ],
+   [
+    "we set the",
+    4
+   ],
+   [
+    "size of the",
+    4
+   ],
+   [
+    "relative to the",
+    4
+   ],
+   [
+    "due to their",
+    4
+   ],
+   [
+    "brown et al",
+    4
+   ],
+   [
+    "comparable to the",
+    4
+   ],
+   [
+    "likely due to",
+    4
+   ],
+   [
+    "drop in performance",
+    4
+   ],
+   [
+    "the distribution of",
+    4
+   ],
+   [
+    "between the two",
+    4
+   ],
+   [
+    "number of samples",
+    4
+   ],
+   [
+    "the results of",
+    4
+   ],
+   [
+    "moreover , we",
+    4
+   ],
+   [
+    "allows us to",
+    4
+   ],
+   [
+    "for the other",
+    4
+   ],
+   [
+    "the model has",
+    4
+   ],
+   [
+    "results , we",
+    4
+   ],
+   [
+    "in line with",
+    4
+   ],
+   [
+    "results show that",
+    4
+   ],
+   [
+    "we use a",
+    4
+   ],
+   [
+    "we consider the",
+    4
+   ],
+   [
+    "access to the",
+    4
+   ],
+   [
+    "zhang et al",
+    4
+   ],
+   [
+    "the best performance",
+    4
+   ],
+   [
+    "presented in table",
+    4
+   ],
+   [
+    "from the same",
+    4
+   ],
+   [
+    "to measure the",
+    4
+   ],
+   [
+    "leads to a",
+    4
+   ],
+   [
+    "been shown to",
+    4
+   ],
+   [
+    "the effectiveness of",
+    4
+   ]
+  ],
+  "related": [
+   [
+    "et al , and",
+    11
+   ],
+   [
+    "et al , a",
+    8
+   ],
+   [
+    "et al , b",
+    7
+   ],
+   [
+    "et al , , and",
+    6
+   ],
+   [
+    "wang et al",
+    6
+   ],
+   [
+    "line of work",
+    6
+   ],
+   [
+    "in this work",
+    6
+   ],
+   [
+    "liu et al",
+    5
+   ],
+   [
+    "the performance of",
+    5
+   ],
+   [
+    "zhao et al",
+    5
+   ],
+   [
+    "to our work",
+    5
+   ],
+   [
+    "et al , , a",
+    4
+   ],
+   [
+    "in this work , we",
+    4
+   ],
+   [
+    "for example , the",
+    4
+   ],
+   [
+    "huang et al",
+    4
+   ],
+   [
+    "lin et al",
+    4
+   ],
+   [
+    "radford et al",
+    4
+   ],
+   [
+    "a , b",
+    4
+   ],
+   [
+    "zhang et al",
+    4
+   ],
+   [
+    "in contrast to",
+    4
+   ],
+   [
+    "be able to",
+    4
+   ]
+  ],
+  "conclusion": [
+   [
+    "work , we",
+    8
+   ],
+   [
+    "in this work , we",
+    6
+   ],
+   [
+    "future work , we",
+    4
+   ],
+   [
+    "our results show that",
+    4
+   ],
+   [
+    "we plan to",
+    4
+   ],
+   [
+    "we hope that",
+    4
+   ],
+   [
+    "finally , we",
+    4
+   ],
+   [
+    "large language models",
+    4
+   ],
+   [
+    "analysis , we",
+    4
+   ]
+  ],
+  "limitations": [
+   [
+    "however , the",
+    6
+   ],
+   [
+    "the number of",
+    4
+   ],
+   [
+    "our work is",
+    4
+   ],
+   [
+    "for future work",
+    4
+   ],
+   [
+    "limitations of our",
+    4
+   ]
+  ],
+  "impact": [],
+  "ablation": [
+   [
+    "based on the",
+    4
+   ]
+  ],
+  "method": [
+   [
+    "the number of",
+    13
+   ],
+   [
+    "et al , and",
+    12
+   ],
+   [
+    "based on the",
+    9
+   ],
+   [
+    "et al , , which",
+    8
+   ],
+   [
+    "we use the",
+    8
+   ],
+   [
+    "in appendix a",
+    8
+   ],
+   [
+    "shown in table",
+    7
+   ],
+   [
+    "as well as",
+    7
+   ],
+   [
+    "wang et al",
+    7
+   ],
+   [
+    "et al , , and",
+    6
+   ],
+   [
+    "a set of",
+    6
+   ],
+   [
+    "we refer to",
+    6
+   ],
+   [
+    "provided in appendix",
+    6
+   ],
+   [
+    "in order to",
+    6
+   ],
+   [
+    "the quality of",
+    6
+   ],
+   [
+    "et al , , we",
+    5
+   ],
+   [
+    "specifically , we",
+    5
+   ],
+   [
+    "shown in figure",
+    5
+   ],
+   [
+    "is based on",
+    5
+   ],
+   [
+    "work , we",
+    5
+   ],
+   [
+    "illustrated in figure",
+    5
+   ],
+   [
+    "can be used",
+    5
+   ],
+   [
+    "to the original",
+    5
+   ],
+   [
+    "the results of",
+    5
+   ],
+   [
+    "the fact that",
+    5
+   ],
+   [
+    "part of the",
+    5
+   ],
+   [
+    "in this section , we",
+    4
+   ],
+   [
+    "et al , which",
+    4
+   ],
+   [
+    "are shown in table",
+    4
+   ],
+   [
+    "we refer to this",
+    4
+   ],
+   [
+    "provided in appendix a",
+    4
+   ],
+   [
+    "et al , b",
+    4
+   ],
+   [
+    "et al , a",
+    4
+   ],
+   [
+    "the quality of the",
+    4
+   ],
+   [
+    "are provided in appendix",
+    4
+   ],
+   [
+    "for each of",
+    4
+   ],
+   [
+    "a , we",
+    4
+   ],
+   [
+    "the set of",
+    4
+   ],
+   [
+    "the use of",
+    4
+   ],
+   [
+    "can be found",
+    4
+   ],
+   [
+    "et al and",
+    4
+   ],
+   [
+    "a pair of",
+    4
+   ],
+   [
+    "of which are",
+    4
+   ],
+   [
+    "liu et al",
+    4
+   ],
+   [
+    "radford et al",
+    4
+   ],
+   [
+    "this results in",
+    4
+   ],
+   [
+    "however , such",
+    4
+   ],
+   [
+    "is provided in",
+    4
+   ],
+   [
+    "is defined as",
+    4
+   ],
+   [
+    "according to the",
+    4
+   ],
+   [
+    "that can be",
+    4
+   ],
+   [
+    "in the case",
+    4
+   ],
+   [
+    "we do not",
+    4
+   ],
+   [
+    "used as a",
+    4
+   ],
+   [
+    "based on their",
+    4
+   ],
+   [
+    "li et al",
+    4
+   ],
+   [
+    "from the input",
+    4
+   ],
+   [
+    "zhang et al",
+    4
+   ],
+   [
+    "as shown in",
+    4
+   ],
+   [
+    "some of the",
+    4
+   ],
+   [
+    "consists of a",
+    4
+   ],
+   [
+    "of the model",
+    4
+   ]
+  ]
+ },
+ "section_opening_ngrams": {
+  "abstract": [
+   [
+    "natural language",
+    5
+   ],
+   [
+    "large language models llms",
+    4
+   ],
+   [
+    "i e",
+    4
+   ],
+   [
+    "natural language processing",
+    3
+   ],
+   [
+    "such as",
+    3
+   ]
+  ],
+  "introduction": [
+   [
+    "et al",
+    17
+   ],
+   [
+    "such as",
+    7
+   ],
+   [
+    "language models",
+    7
+   ],
+   [
+    "in natural language",
+    6
+   ],
+   [
+    "large language models llms",
+    4
+   ],
+   [
+    "progress in natural language",
+    3
+   ],
+   [
+    "in natural language processing",
+    3
+   ],
+   [
+    "in recent years",
+    3
+   ],
+   [
+    "wang et al",
+    3
+   ],
+   [
+    "brown et al",
+    3
+   ],
+   [
+    "vaswani et al",
+    3
+   ],
+   [
+    "of tasks",
+    3
+   ],
+   [
+    "can be",
+    3
+   ],
+   [
+    "but also",
+    3
+   ],
+   [
+    "not only",
+    3
+   ]
+  ],
+  "experiments": [
+   [
+    "et al",
+    4
+   ],
+   [
+    "we evaluate",
+    4
+   ],
+   [
+    "in this section , we",
+    3
+   ],
+   [
+    "our experiments",
+    3
+   ]
+  ],
+  "related": [
+   [
+    "et al",
+    9
+   ]
+  ],
+  "conclusion": [
+   [
+    "in this work , we",
+    6
+   ],
+   [
+    "in this paper , we",
+    3
+   ],
+   [
+    "we present",
+    3
+   ],
+   [
+    "evaluation of",
+    3
+   ],
+   [
+    "a new",
+    3
+   ],
+   [
+    "we presented",
+    3
+   ],
+   [
+    "the first",
+    3
+   ]
+  ],
+  "limitations": [
+   [
+    "this work",
+    5
+   ],
+   [
+    "limitations of our",
+    4
+   ],
+   [
+    "this work is",
+    3
+   ],
+   [
+    "in our work",
+    3
+   ]
+  ],
+  "impact": [],
+  "ablation": [
+   [
+    "section , we",
+    3
+   ],
+   [
+    "this section",
+    3
+   ]
+  ],
+  "method": [
+   [
+    "in this section , we",
+    4
+   ],
+   [
+    "et al",
+    3
+   ]
+  ]
+ },
+ "per_paper": [
+  {
+   "id": "2023.eacl-main.121",
+   "decision": "award",
+   "words": 5575,
+   "we_per_1k": 17.4,
+   "our_per_1k": 6.28,
+   "passive_per_1k": 8.79,
+   "hedge_per_1k": 2.51,
+   "booster_per_1k": 1.61,
+   "abstract_words": 222,
+   "abstract_sentences": 8,
+   "n_sections": 5,
+   "n_subsections": 1,
+   "n_captions": 10
+  },
+  {
+   "id": "2023.eacl-main.130",
+   "decision": "award",
+   "words": 2700,
+   "we_per_1k": 15.56,
+   "our_per_1k": 6.3,
+   "passive_per_1k": 12.59,
+   "hedge_per_1k": 5.19,
+   "booster_per_1k": 1.85,
+   "abstract_words": 173,
+   "abstract_sentences": 7,
+   "n_sections": 4,
+   "n_subsections": 4,
+   "n_captions": 4
+  },
+  {
+   "id": "2023.eacl-main.136",
+   "decision": "award",
+   "words": 4911,
+   "we_per_1k": 16.49,
+   "our_per_1k": 4.07,
+   "passive_per_1k": 9.77,
+   "hedge_per_1k": 2.04,
+   "booster_per_1k": 3.26,
+   "abstract_words": 121,
+   "abstract_sentences": 4,
+   "n_sections": 8,
+   "n_subsections": 8,
+   "n_captions": 10
+  },
+  {
+   "id": "2023.eacl-main.151",
+   "decision": "award",
+   "words": 4823,
+   "we_per_1k": 17.42,
+   "our_per_1k": 8.09,
+   "passive_per_1k": 8.92,
+   "hedge_per_1k": 5.18,
+   "booster_per_1k": 5.39,
+   "abstract_words": 174,
+   "abstract_sentences": 6,
+   "n_sections": 7,
+   "n_subsections": 11,
+   "n_captions": 4
+  },
+  {
+   "id": "2023.eacl-main.213",
+   "decision": "award",
+   "words": 6121,
+   "we_per_1k": 15.68,
+   "our_per_1k": 7.35,
+   "passive_per_1k": 7.84,
+   "hedge_per_1k": 5.06,
+   "booster_per_1k": 7.52,
+   "abstract_words": 183,
+   "abstract_sentences": 5,
+   "n_sections": 5,
+   "n_subsections": 8,
+   "n_captions": 6
+  },
+  {
+   "id": "2023.eacl-main.257",
+   "decision": "award",
+   "words": 4512,
+   "we_per_1k": 13.96,
+   "our_per_1k": 4.65,
+   "passive_per_1k": 10.2,
+   "hedge_per_1k": 1.99,
+   "booster_per_1k": 5.1,
+   "abstract_words": 203,
+   "abstract_sentences": 9,
+   "n_sections": 6,
+   "n_subsections": 6,
+   "n_captions": 8
+  },
+  {
+   "id": "2023.eacl-main.27",
+   "decision": "award",
+   "words": 5023,
+   "we_per_1k": 23.49,
+   "our_per_1k": 9.16,
+   "passive_per_1k": 10.75,
+   "hedge_per_1k": 3.38,
+   "booster_per_1k": 2.99,
+   "abstract_words": 152,
+   "abstract_sentences": 8,
+   "n_sections": 8,
+   "n_subsections": 9,
+   "n_captions": 6
+  },
+  {
+   "id": "2023.eacl-main.46",
+   "decision": "award",
+   "words": 4804,
+   "we_per_1k": 22.48,
+   "our_per_1k": 2.91,
+   "passive_per_1k": 10.62,
+   "hedge_per_1k": 1.87,
+   "booster_per_1k": 3.54,
+   "abstract_words": 167,
+   "abstract_sentences": 8,
+   "n_sections": 7,
+   "n_subsections": 10,
+   "n_captions": 7
+  },
+  {
+   "id": "2023.eacl-main.5",
+   "decision": "award",
+   "words": 4822,
+   "we_per_1k": 15.55,
+   "our_per_1k": 6.43,
+   "passive_per_1k": 7.88,
+   "hedge_per_1k": 1.66,
+   "booster_per_1k": 3.73,
+   "abstract_words": 162,
+   "abstract_sentences": 8,
+   "n_sections": 8,
+   "n_subsections": 3,
+   "n_captions": 8
+  },
+  {
+   "id": "2023.eacl-main.57",
+   "decision": "award",
+   "words": 4661,
+   "we_per_1k": 18.67,
+   "our_per_1k": 3.43,
+   "passive_per_1k": 12.01,
+   "hedge_per_1k": 3.22,
+   "booster_per_1k": 2.57,
+   "abstract_words": 132,
+   "abstract_sentences": 8,
+   "n_sections": 8,
+   "n_subsections": 15,
+   "n_captions": 9
+  },
+  {
+   "id": "2023.eacl-main.7",
+   "decision": "award",
+   "words": 2653,
+   "we_per_1k": 19.98,
+   "our_per_1k": 2.64,
+   "passive_per_1k": 10.93,
+   "hedge_per_1k": 4.52,
+   "booster_per_1k": 3.77,
+   "abstract_words": 150,
+   "abstract_sentences": 6,
+   "n_sections": 7,
+   "n_subsections": 5,
+   "n_captions": 6
+  },
+  {
+   "id": "2023.eacl-main.92",
+   "decision": "award",
+   "words": 5948,
+   "we_per_1k": 17.99,
+   "our_per_1k": 3.19,
+   "passive_per_1k": 7.73,
+   "hedge_per_1k": 8.41,
+   "booster_per_1k": 2.35,
+   "abstract_words": 137,
+   "abstract_sentences": 5,
+   "n_sections": 7,
+   "n_subsections": 11,
+   "n_captions": 8
+  },
+  {
+   "id": "2024.eacl-long.100",
+   "decision": "award",
+   "words": 5262,
+   "we_per_1k": 19.38,
+   "our_per_1k": 3.99,
+   "passive_per_1k": 4.37,
+   "hedge_per_1k": 0.95,
+   "booster_per_1k": 2.85,
+   "abstract_words": 208,
+   "abstract_sentences": 6,
+   "n_sections": 8,
+   "n_subsections": 2,
+   "n_captions": 5
+  },
+  {
+   "id": "2024.eacl-long.159",
+   "decision": "award",
+   "words": 4975,
+   "we_per_1k": 22.31,
+   "our_per_1k": 7.04,
+   "passive_per_1k": 10.85,
+   "hedge_per_1k": 2.21,
+   "booster_per_1k": 2.61,
+   "abstract_words": 208,
+   "abstract_sentences": 8,
+   "n_sections": 9,
+   "n_subsections": 9,
+   "n_captions": 10
+  },
+  {
+   "id": "2024.eacl-long.179",
+   "decision": "award",
+   "words": 5754,
+   "we_per_1k": 9.91,
+   "our_per_1k": 3.13,
+   "passive_per_1k": 11.99,
+   "hedge_per_1k": 2.78,
+   "booster_per_1k": 7.3,
+   "abstract_words": 181,
+   "abstract_sentences": 7,
+   "n_sections": 8,
+   "n_subsections": 12,
+   "n_captions": 8
+  },
+  {
+   "id": "2024.eacl-long.27",
+   "decision": "award",
+   "words": 4080,
+   "we_per_1k": 20.1,
+   "our_per_1k": 4.17,
+   "passive_per_1k": 10.54,
+   "hedge_per_1k": 1.72,
+   "booster_per_1k": 3.43,
+   "abstract_words": 229,
+   "abstract_sentences": 9,
+   "n_sections": 6,
+   "n_subsections": 5,
+   "n_captions": 7
+  },
+  {
+   "id": "2024.eacl-long.5",
+   "decision": "award",
+   "words": 5131,
+   "we_per_1k": 22.61,
+   "our_per_1k": 6.82,
+   "passive_per_1k": 17.54,
+   "hedge_per_1k": 7.21,
+   "booster_per_1k": 4.68,
+   "abstract_words": 208,
+   "abstract_sentences": 9,
+   "n_sections": 7,
+   "n_subsections": 8,
+   "n_captions": 5
+  },
+  {
+   "id": "2024.eacl-long.50",
+   "decision": "award",
+   "words": 5891,
+   "we_per_1k": 8.15,
+   "our_per_1k": 2.38,
+   "passive_per_1k": 8.66,
+   "hedge_per_1k": 3.73,
+   "booster_per_1k": 2.55,
+   "abstract_words": 117,
+   "abstract_sentences": 5,
+   "n_sections": 6,
+   "n_subsections": 4,
+   "n_captions": 4
+  },
+  {
+   "id": "2024.eacl-long.52",
+   "decision": "award",
+   "words": 5643,
+   "we_per_1k": 13.47,
+   "our_per_1k": 3.72,
+   "passive_per_1k": 10.63,
+   "hedge_per_1k": 3.54,
+   "booster_per_1k": 2.48,
+   "abstract_words": 96,
+   "abstract_sentences": 4,
+   "n_sections": 11,
+   "n_subsections": 2,
+   "n_captions": 13
+  },
+  {
+   "id": "2024.eacl-long.69",
+   "decision": "award",
+   "words": 4010,
+   "we_per_1k": 18.45,
+   "our_per_1k": 5.49,
+   "passive_per_1k": 10.72,
+   "hedge_per_1k": 0.5,
+   "booster_per_1k": 5.74,
+   "abstract_words": 131,
+   "abstract_sentences": 6,
+   "n_sections": 8,
+   "n_subsections": 8,
+   "n_captions": 12
+  },
+  {
+   "id": "2024.eacl-long.83",
+   "decision": "award",
+   "words": 5843,
+   "we_per_1k": 20.37,
+   "our_per_1k": 5.99,
+   "passive_per_1k": 7.02,
+   "hedge_per_1k": 4.28,
+   "booster_per_1k": 1.88,
+   "abstract_words": 159,
+   "abstract_sentences": 9,
+   "n_sections": 6,
+   "n_subsections": 10,
+   "n_captions": 8
+  },
+  {
+   "id": "2024.eacl-long.86",
+   "decision": "award",
+   "words": 4689,
+   "we_per_1k": 13.44,
+   "our_per_1k": 10.88,
+   "passive_per_1k": 8.1,
+   "hedge_per_1k": 1.49,
+   "booster_per_1k": 2.77,
+   "abstract_words": 179,
+   "abstract_sentences": 2,
+   "n_sections": 6,
+   "n_subsections": 7,
+   "n_captions": 10
+  },
+  {
+   "id": "2026.eacl-long.106",
+   "decision": "award",
+   "words": 4712,
+   "we_per_1k": 17.61,
+   "our_per_1k": 5.31,
+   "passive_per_1k": 7.22,
+   "hedge_per_1k": 2.76,
+   "booster_per_1k": 6.79,
+   "abstract_words": 137,
+   "abstract_sentences": 5,
+   "n_sections": 7,
+   "n_subsections": 7,
+   "n_captions": 7
+  },
+  {
+   "id": "2026.eacl-long.248",
+   "decision": "award",
+   "words": 2940,
+   "we_per_1k": 15.65,
+   "our_per_1k": 5.1,
+   "passive_per_1k": 8.84,
+   "hedge_per_1k": 1.02,
+   "booster_per_1k": 3.74,
+   "abstract_words": 203,
+   "abstract_sentences": 9,
+   "n_sections": 6,
+   "n_subsections": 4,
+   "n_captions": 8
+  },
+  {
+   "id": "2026.eacl-long.316",
+   "decision": "award",
+   "words": 5299,
+   "we_per_1k": 15.85,
+   "our_per_1k": 4.15,
+   "passive_per_1k": 8.68,
+   "hedge_per_1k": 5.1,
+   "booster_per_1k": 5.1,
+   "abstract_words": 141,
+   "abstract_sentences": 6,
+   "n_sections": 5,
+   "n_subsections": 0,
+   "n_captions": 9
+  },
+  {
+   "id": "2026.eacl-long.32",
+   "decision": "award",
+   "words": 4692,
+   "we_per_1k": 13.64,
+   "our_per_1k": 3.2,
+   "passive_per_1k": 10.02,
+   "hedge_per_1k": 2.98,
+   "booster_per_1k": 8.31,
+   "abstract_words": 136,
+   "abstract_sentences": 5,
+   "n_sections": 6,
+   "n_subsections": 10,
+   "n_captions": 10
+  },
+  {
+   "id": "2026.eacl-long.337",
+   "decision": "award",
+   "words": 4819,
+   "we_per_1k": 7.89,
+   "our_per_1k": 8.3,
+   "passive_per_1k": 19.09,
+   "hedge_per_1k": 1.45,
+   "booster_per_1k": 4.36,
+   "abstract_words": 85,
+   "abstract_sentences": 3,
+   "n_sections": 6,
+   "n_subsections": 7,
+   "n_captions": 9
+  },
+  {
+   "id": "2026.eacl-long.346",
+   "decision": "award",
+   "words": 4320,
+   "we_per_1k": 11.57,
+   "our_per_1k": 8.1,
+   "passive_per_1k": 9.95,
+   "hedge_per_1k": 0.93,
+   "booster_per_1k": 3.7,
+   "abstract_words": 199,
+   "abstract_sentences": 8,
+   "n_sections": 8,
+   "n_subsections": 11,
+   "n_captions": 6
+  },
+  {
+   "id": "2026.eacl-long.374",
+   "decision": "award",
+   "words": 3562,
+   "we_per_1k": 12.07,
+   "our_per_1k": 3.93,
+   "passive_per_1k": 5.05,
+   "hedge_per_1k": 2.81,
+   "booster_per_1k": 5.9,
+   "abstract_words": 129,
+   "abstract_sentences": 6,
+   "n_sections": 5,
+   "n_subsections": 0,
+   "n_captions": 6
+  }
+ ],
+ "venue": "EACL 2023 + 2024 + 2026 (all 29 main-conference award papers)",
+ "built": "2026-12-01",
+ "abstracts_all_accepted": {
+  "venue": "EACL 2023 + EACL 2024 + EACL 2026",
+  "n_top": 29,
+  "n_rest": 918,
+  "decisions": {
+   "poster": 918,
+   "award": 29
+  },
+  "top": {
+   "n": 29,
+   "words": {
+    "n": 29,
+    "mean": 162.83,
+    "median": 162,
+    "p10": 120.2,
+    "p25": 136,
+    "p75": 199,
+    "p90": 208.0
+   },
+   "sentences": {
+    "n": 29,
+    "mean": 6.52,
+    "median": 6,
+    "p10": 4.0,
+    "p25": 5,
+    "p75": 8,
+    "p90": 9.0
+   },
+   "mean_sent_len": {
+    "n": 29,
+    "mean": 27.13,
+    "median": 24.88,
+    "p10": 20.0,
+    "p25": 22.56,
+    "p75": 27.4,
+    "p90": 31.13
+   },
+   "opening_pct": {
+    "we-first": 13.8,
+    "problem-first": 13.8,
+    "context-first": 72.4
+   },
+   "has_number_pct": 17.2,
+   "has_name_pct": 96.6,
+   "we_propose_pct": 20.7,
+   "we present_pct": 27.6,
+   "we introduce_pct": 3.4,
+   "novel_pct": 34.5,
+   "first_pct": 20.7,
+   "sota_pct": 27.6,
+   "outperform_pct": 10.3,
+   "code_pct": 13.8,
+   "however_pct": 27.6,
+   "key_insight_pct": 37.9,
+   "simple_pct": 6.9
+  },
+  "rest": {
+   "n": 918,
+   "words": {
+    "n": 918,
+    "mean": 157.01,
+    "median": 158.0,
+    "p10": 115.0,
+    "p25": 135.0,
+    "p75": 177.0,
+    "p90": 199.0
+   },
+   "sentences": {
+    "n": 918,
+    "mean": 6.72,
+    "median": 7.0,
+    "p10": 5.0,
+    "p25": 6.0,
+    "p75": 8.0,
+    "p90": 9.0
+   },
+   "mean_sent_len": {
+    "n": 918,
+    "mean": 24.91,
+    "median": 23.14,
+    "p10": 18.78,
+    "p25": 20.61,
+    "p75": 26.28,
+    "p90": 29.73
+   },
+   "opening_pct": {
+    "we-first": 9.9,
+    "problem-first": 19.0,
+    "context-first": 71.1
+   },
+   "has_number_pct": 20.5,
+   "has_name_pct": 89.3,
+   "we_propose_pct": 30.7,
+   "we present_pct": 13.8,
+   "we introduce_pct": 24.8,
+   "novel_pct": 19.1,
+   "first_pct": 9.5,
+   "sota_pct": 19.6,
+   "outperform_pct": 20.9,
+   "code_pct": 15.5,
+   "however_pct": 32.1,
+   "key_insight_pct": 21.7,
+   "simple_pct": 7.8
+  },
+  "award": {
+   "n": 29,
+   "words": {
+    "n": 29,
+    "mean": 162.83,
+    "median": 162,
+    "p10": 120.2,
+    "p25": 136,
+    "p75": 199,
+    "p90": 208.0
+   },
+   "sentences": {
+    "n": 29,
+    "mean": 6.52,
+    "median": 6,
+    "p10": 4.0,
+    "p25": 5,
+    "p75": 8,
+    "p90": 9.0
+   },
+   "mean_sent_len": {
+    "n": 29,
+    "mean": 27.13,
+    "median": 24.88,
+    "p10": 20.0,
+    "p25": 22.56,
+    "p75": 27.4,
+    "p90": 31.13
+   },
+   "opening_pct": {
+    "we-first": 13.8,
+    "problem-first": 13.8,
+    "context-first": 72.4
+   },
+   "has_number_pct": 17.2,
+   "has_name_pct": 96.6,
+   "we_propose_pct": 20.7,
+   "we present_pct": 27.6,
+   "we introduce_pct": 3.4,
+   "novel_pct": 34.5,
+   "first_pct": 20.7,
+   "sota_pct": 27.6,
+   "outperform_pct": 10.3,
+   "code_pct": 13.8,
+   "however_pct": 27.6,
+   "key_insight_pct": 37.9,
+   "simple_pct": 6.9
+  },
+  "words_more_in_top": [
+   [
+    "iterative",
+    2.96,
+    3,
+    13
+   ],
+   [
+    "facilitate",
+    2.69,
+    3,
+    16
+   ],
+   [
+    "hard",
+    2.61,
+    3,
+    17
+   ],
+   [
+    "perform",
+    2.45,
+    7,
+    80
+   ],
+   [
+    "develop",
+    2.36,
+    4,
+    34
+   ],
+   [
+    "years",
+    2.32,
+    3,
+    21
+   ],
+   [
+    "sparse",
+    2.32,
+    3,
+    21
+   ],
+   [
+    "relevance",
+    2.26,
+    3,
+    22
+   ],
+   [
+    "transformers",
+    2.26,
+    3,
+    22
+   ],
+   [
+    "towards",
+    2.26,
+    4,
+    36
+   ],
+   [
+    "inputs",
+    2.22,
+    4,
+    37
+   ],
+   [
+    "research",
+    2.21,
+    10,
+    148
+   ],
+   [
+    "can",
+    2.21,
+    19,
+    349
+   ],
+   [
+    "community",
+    2.13,
+    3,
+    24
+   ],
+   [
+    "analyses",
+    2.13,
+    3,
+    24
+   ],
+   [
+    "named",
+    2.13,
+    3,
+    24
+   ],
+   [
+    "humans",
+    2.13,
+    4,
+    39
+   ],
+   [
+    "m",
+    2.13,
+    3,
+    24
+   ],
+   [
+    "future",
+    2.11,
+    5,
+    56
+   ],
+   [
+    "feature",
+    2.07,
+    3,
+    25
+   ],
+   [
+    "especially",
+    2.04,
+    5,
+    58
+   ],
+   [
+    "long",
+    2.02,
+    3,
+    26
+   ],
+   [
+    "measure",
+    2.0,
+    4,
+    42
+   ],
+   [
+    "texts",
+    2.0,
+    4,
+    42
+   ],
+   [
+    "appear",
+    1.98,
+    2,
+    13
+   ],
+   [
+    "vary",
+    1.98,
+    2,
+    13
+   ],
+   [
+    "autoregressive",
+    1.98,
+    2,
+    13
+   ],
+   [
+    "results",
+    1.97,
+    16,
+    299
+   ],
+   [
+    "text",
+    1.91,
+    11,
+    187
+   ],
+   [
+    "i",
+    1.91,
+    7,
+    101
+   ],
+   [
+    "access",
+    1.9,
+    2,
+    14
+   ],
+   [
+    "advanced",
+    1.9,
+    2,
+    14
+   ],
+   [
+    "difficulty",
+    1.85,
+    3,
+    29
+   ],
+   [
+    "result",
+    1.85,
+    3,
+    29
+   ],
+   [
+    "learn",
+    1.84,
+    4,
+    46
+   ],
+   [
+    "solutions",
+    1.82,
+    2,
+    15
+   ],
+   [
+    "construction",
+    1.82,
+    2,
+    15
+   ],
+   [
+    "instances",
+    1.8,
+    3,
+    30
+   ],
+   [
+    "fully",
+    1.8,
+    3,
+    30
+   ],
+   [
+    "processing",
+    1.79,
+    5,
+    66
+   ]
+  ],
+  "words_less_in_top": [
+   [
+    "demonstrate",
+    -1.87,
+    1,
+    209
+   ],
+   [
+    "introduce",
+    -1.62,
+    3,
+    260
+   ],
+   [
+    "methods",
+    -1.5,
+    3,
+    243
+   ],
+   [
+    "various",
+    -1.42,
+    0,
+    103
+   ],
+   [
+    "paper",
+    -1.38,
+    3,
+    225
+   ],
+   [
+    "including",
+    -1.37,
+    0,
+    96
+   ],
+   [
+    "tasks",
+    -1.35,
+    5,
+    307
+   ],
+   [
+    "effectiveness",
+    -1.3,
+    0,
+    86
+   ],
+   [
+    "more",
+    -1.29,
+    4,
+    256
+   ],
+   [
+    "multiple",
+    -1.29,
+    1,
+    124
+   ],
+   [
+    "without",
+    -1.28,
+    1,
+    122
+   ],
+   [
+    "be",
+    -1.26,
+    4,
+    252
+   ],
+   [
+    "limited",
+    -1.23,
+    1,
+    117
+   ],
+   [
+    "diverse",
+    -1.23,
+    1,
+    117
+   ],
+   [
+    "all",
+    -1.23,
+    1,
+    117
+   ],
+   [
+    "like",
+    -1.22,
+    0,
+    76
+   ],
+   [
+    "findings",
+    -1.22,
+    1,
+    116
+   ],
+   [
+    "outperforms",
+    -1.21,
+    1,
+    114
+   ],
+   [
+    "improve",
+    -1.2,
+    1,
+    113
+   ],
+   [
+    "effective",
+    -1.19,
+    1,
+    112
+   ],
+   [
+    "identify",
+    -1.18,
+    0,
+    71
+   ],
+   [
+    "specifically",
+    -1.17,
+    0,
+    70
+   ],
+   [
+    "automatic",
+    -1.16,
+    0,
+    69
+   ],
+   [
+    "existing",
+    -1.16,
+    3,
+    198
+   ],
+   [
+    "applications",
+    -1.15,
+    0,
+    68
+   ],
+   [
+    "propose",
+    -1.15,
+    6,
+    319
+   ],
+   [
+    "retrieval",
+    -1.14,
+    0,
+    66
+   ],
+   [
+    "dataset",
+    -1.14,
+    4,
+    237
+   ],
+   [
+    "them",
+    -1.13,
+    1,
+    106
+   ],
+   [
+    "social",
+    -1.12,
+    0,
+    64
+   ],
+   [
+    "reveals",
+    -1.11,
+    0,
+    63
+   ],
+   [
+    "often",
+    -1.1,
+    3,
+    190
+   ],
+   [
+    "evaluations",
+    -1.09,
+    0,
+    61
+   ],
+   [
+    "analysis",
+    -1.08,
+    2,
+    145
+   ],
+   [
+    "particularly",
+    -1.07,
+    0,
+    58
+   ],
+   [
+    "annotations",
+    -1.07,
+    0,
+    58
+   ],
+   [
+    "relevant",
+    -1.07,
+    0,
+    58
+   ],
+   [
+    "designed",
+    -1.07,
+    0,
+    58
+   ],
+   [
+    "limitations",
+    -1.06,
+    0,
+    57
+   ],
+   [
+    "assess",
+    -1.05,
+    0,
+    56
+   ]
+  ],
+  "lexicon_abstract": {
+   "utilize / employ": {
+    "top_pct": 6.9,
+    "rest_pct": 12.0,
+    "z": -0.84
+   },
+   "crucial / pivotal / vital": {
+    "top_pct": 0.0,
+    "rest_pct": 7.1,
+    "z": -1.48
+   },
+   "intricate / nuanced": {
+    "top_pct": 3.4,
+    "rest_pct": 2.0,
+    "z": 0.56
+   },
+   "paradigm": {
+    "top_pct": 6.9,
+    "rest_pct": 4.1,
+    "z": 0.73
+   },
+   "framework": {
+    "top_pct": 17.2,
+    "rest_pct": 22.8,
+    "z": -0.7
+   },
+   "module": {
+    "top_pct": 3.4,
+    "rest_pct": 3.7,
+    "z": -0.07
+   },
+   "mechanism": {
+    "top_pct": 3.4,
+    "rest_pct": 8.1,
+    "z": -0.91
+   },
+   "strategy": {
+    "top_pct": 10.3,
+    "rest_pct": 12.5,
+    "z": -0.35
+   },
+   "enhance": {
+    "top_pct": 6.9,
+    "rest_pct": 11.2,
+    "z": -0.73
+   },
+   "Specifically,": {
+    "top_pct": 0.0,
+    "rest_pct": 4.6,
+    "z": -1.18
+   },
+   "extensive experiments": {
+    "top_pct": 0.0,
+    "rest_pct": 4.8,
+    "z": -1.21
+   },
+   "superiority": {
+    "top_pct": 0.0,
+    "rest_pct": 1.1,
+    "z": -0.57
+   },
+   "demonstrate the effectiveness": {
+    "top_pct": 0.0,
+    "rest_pct": 3.2,
+    "z": -0.97
+   },
+   "to the best of our knowledge": {
+    "top_pct": 3.4,
+    "rest_pct": 1.6,
+    "z": 0.75
+   },
+   "novel": {
+    "top_pct": 34.5,
+    "rest_pct": 19.1,
+    "z": 2.06
+   },
+   "state-of-the-art / SOTA": {
+    "top_pct": 27.6,
+    "rest_pct": 20.8,
+    "z": 0.88
+   },
+   "significantly": {
+    "top_pct": 13.8,
+    "rest_pct": 11.3,
+    "z": 0.41
+   },
+   "seamless(ly)": {
+    "top_pct": 0.0,
+    "rest_pct": 0.9,
+    "z": -0.5
+   },
+   "remarkable": {
+    "top_pct": 6.9,
+    "rest_pct": 2.3,
+    "z": 1.59
+   },
+   "delve": {
+    "top_pct": 0.0,
+    "rest_pct": 0.0,
+    "z": 0.0
+   },
+   "very / quite / really": {
+    "top_pct": 3.4,
+    "rest_pct": 3.4,
+    "z": 0.02
+   },
+   "in order to": {
+    "top_pct": 0.0,
+    "rest_pct": 2.2,
+    "z": -0.8
+   },
+   "However,": {
+    "top_pct": 24.1,
+    "rest_pct": 31.5,
+    "z": -0.84
+   },
+   "we present": {
+    "top_pct": 27.6,
+    "rest_pct": 13.7,
+    "z": 2.11
+   },
+   "we show (that)": {
+    "top_pct": 20.7,
+    "rest_pct": 11.5,
+    "z": 1.5
+   },
+   "we derive / derived": {
+    "top_pct": 10.3,
+    "rest_pct": 3.2,
+    "z": 2.11
+   },
+   "fundamental": {
+    "top_pct": 0.0,
+    "rest_pct": 4.4,
+    "z": -1.15
+   },
+   "in-depth / thorough": {
+    "top_pct": 6.9,
+    "rest_pct": 1.5,
+    "z": 2.21
+   },
+   "approach": {
+    "top_pct": 27.6,
+    "rest_pct": 34.7,
+    "z": -0.8
+   },
+   "we propose": {
+    "top_pct": 20.7,
+    "rest_pct": 30.5,
+    "z": -1.13
+   },
+   "achieves": {
+    "top_pct": 13.8,
+    "rest_pct": 21.1,
+    "z": -0.96
+   },
+   "code link / code is available": {
+    "top_pct": 10.3,
+    "rest_pct": 9.7,
+    "z": 0.12
+   },
+   "we prove / theorem": {
+    "top_pct": 0.0,
+    "rest_pct": 1.2,
+    "z": -0.59
+   },
+   "surprisingly": {
+    "top_pct": 0.0,
+    "rest_pct": 1.3,
+    "z": -0.62
+   }
+  }
+ },
+ "families": {
+  "n_papers": 29,
+  "families": {
+   "図表の参照": [
+    {
+     "variant": "Tab. N (shows|reports|summarizes)",
+     "papers": 16,
+     "pct": 55.2,
+     "by_section": {
+      "experiments": 12,
+      "method": 4,
+      "ablation": 3,
+      "introduction": 1
+     }
+    },
+    {
+     "variant": "Fig. N shows / illustrates",
+     "papers": 11,
+     "pct": 37.9,
+     "by_section": {
+      "experiments": 5,
+      "method": 3,
+      "introduction": 2,
+      "preliminaries": 1
+     }
+    },
+    {
+     "variant": "as shown in Tab.",
+     "papers": 9,
+     "pct": 31.0,
+     "by_section": {
+      "experiments": 8,
+      "method": 2,
+      "introduction": 1
+     }
+    },
+    {
+     "variant": "as shown in Fig.",
+     "papers": 5,
+     "pct": 17.2,
+     "by_section": {
+      "introduction": 2,
+      "experiments": 1,
+      "related": 1,
+      "method": 1
+     }
+    },
+    {
+     "variant": "(see Fig.)",
+     "papers": 5,
+     "pct": 17.2,
+     "by_section": {
+      "method": 3,
+      "experiments": 2,
+      "introduction": 2
+     }
+    },
+    {
+     "variant": "in the supplementary",
+     "papers": 2,
+     "pct": 6.9,
+     "by_section": {
+      "experiments": 2,
+      "ablation": 1
+     }
+    }
+   ],
+   "洞察・観察": [
+    {
+     "variant": "We find that",
+     "papers": 17,
+     "pct": 58.6,
+     "by_section": {
+      "introduction": 6,
+      "experiments": 6,
+      "abstract": 5,
+      "conclusion": 3
+     }
+    },
+    {
+     "variant": "We observe that",
+     "papers": 14,
+     "pct": 48.3,
+     "by_section": {
+      "experiments": 8,
+      "introduction": 2,
+      "method": 2,
+      "ablation": 2
+     }
+    },
+    {
+     "variant": "We show that",
+     "papers": 12,
+     "pct": 41.4,
+     "by_section": {
+      "abstract": 6,
+      "introduction": 4,
+      "conclusion": 3,
+      "experiments": 1
+     }
+    },
+    {
+     "variant": "Interestingly,",
+     "papers": 11,
+     "pct": 37.9,
+     "by_section": {
+      "experiments": 6,
+      "ablation": 4,
+      "method": 2
+     }
+    },
+    {
+     "variant": "we hypothesize that",
+     "papers": 8,
+     "pct": 27.6,
+     "by_section": {
+      "abstract": 3,
+      "experiments": 3,
+      "introduction": 2,
+      "ablation": 1
+     }
+    },
+    {
+     "variant": "we argue that",
+     "papers": 7,
+     "pct": 24.1,
+     "by_section": {
+      "experiments": 3,
+      "introduction": 2,
+      "limitations": 2,
+      "related": 2
+     }
+    },
+    {
+     "variant": "Intuitively,",
+     "papers": 5,
+     "pct": 17.2,
+     "by_section": {
+      "method": 4,
+      "experiments": 2
+     }
+    },
+    {
+     "variant": "Surprisingly,",
+     "papers": 3,
+     "pct": 10.3,
+     "by_section": {
+      "experiments": 2,
+      "ablation": 1
+     }
+    }
+   ],
+   "提案の導入": [
+    {
+     "variant": "In this work, we",
+     "papers": 16,
+     "pct": 55.2,
+     "by_section": {
+      "conclusion": 6,
+      "abstract": 5,
+      "introduction": 4,
+      "related": 4
+     }
+    },
+    {
+     "variant": "We present",
+     "papers": 10,
+     "pct": 34.5,
+     "by_section": {
+      "conclusion": 3,
+      "introduction": 3,
+      "abstract": 3,
+      "experiments": 2
+     }
+    },
+    {
+     "variant": "In this paper, we",
+     "papers": 10,
+     "pct": 34.5,
+     "by_section": {
+      "introduction": 7,
+      "conclusion": 3,
+      "abstract": 2,
+      "limitations": 1
+     }
+    },
+    {
+     "variant": "Here, we",
+     "papers": 6,
+     "pct": 20.7,
+     "by_section": {
+      "experiments": 3,
+      "ablation": 2,
+      "introduction": 2,
+      "method": 1
+     }
+    },
+    {
+     "variant": "We propose",
+     "papers": 6,
+     "pct": 20.7,
+     "by_section": {
+      "abstract": 3,
+      "introduction": 3,
+      "preliminaries": 1,
+      "related": 1
+     }
+    },
+    {
+     "variant": "This paper (verb)",
+     "papers": 4,
+     "pct": 13.8,
+     "by_section": {
+      "abstract": 2,
+      "introduction": 1,
+      "conclusion": 1
+     }
+    },
+    {
+     "variant": "We introduce",
+     "papers": 2,
+     "pct": 6.9,
+     "by_section": {
+      "abstract": 1,
+      "experiments": 1
+     }
+    }
+   ],
+   "課題・gap": [
+    {
+     "variant": "rely (heavily) on",
+     "papers": 17,
+     "pct": 58.6,
+     "by_section": {
+      "method": 8,
+      "introduction": 7,
+      "experiments": 5,
+      "related": 4
+     }
+    },
+    {
+     "variant": "However, (these|existing|such|current) ...",
+     "papers": 12,
+     "pct": 41.4,
+     "by_section": {
+      "related": 4,
+      "method": 4,
+      "introduction": 3,
+      "experiments": 2
+     }
+    },
+    {
+     "variant": "(is|are) limited (to|by|in)",
+     "papers": 11,
+     "pct": 37.9,
+     "by_section": {
+      "experiments": 6,
+      "limitations": 5,
+      "introduction": 2,
+      "abstract": 1
+     }
+    },
+    {
+     "variant": "struggle(s) (to|with)",
+     "papers": 10,
+     "pct": 34.5,
+     "by_section": {
+      "experiments": 3,
+      "introduction": 3,
+      "conclusion": 2,
+      "related": 2
+     }
+    },
+    {
+     "variant": "(largely) overlooked / unexplored",
+     "papers": 7,
+     "pct": 24.1,
+     "by_section": {
+      "related": 3,
+      "introduction": 2,
+      "conclusion": 1,
+      "abstract": 1
+     }
+    },
+    {
+     "variant": "fail(s) to",
+     "papers": 5,
+     "pct": 17.2,
+     "by_section": {
+      "experiments": 3,
+      "introduction": 1,
+      "ablation": 1,
+      "limitations": 1
+     }
+    },
+    {
+     "variant": "remain(s) (challenging|an open|unclear|underexplored)",
+     "papers": 4,
+     "pct": 13.8,
+     "by_section": {
+      "introduction": 2,
+      "abstract": 1,
+      "related": 1
+     }
+    },
+    {
+     "variant": "it is unclear (whether|how)",
+     "papers": 2,
+     "pct": 6.9,
+     "by_section": {
+      "limitations": 1,
+      "experiments": 1
+     }
+    },
+    {
+     "variant": "suffer(s) from",
+     "papers": 1,
+     "pct": 3.4,
+     "by_section": {
+      "experiments": 1
+     }
+    },
+    {
+     "variant": "a key challenge / bottleneck",
+     "papers": 1,
+     "pct": 3.4,
+     "by_section": {
+      "experiments": 1
+     }
+    }
+   ],
+   "詳細化": [
+    {
+     "variant": "e.g.,",
+     "papers": 21,
+     "pct": 72.4,
+     "by_section": {
+      "experiments": 13,
+      "introduction": 12,
+      "method": 11,
+      "related": 9
+     }
+    },
+    {
+     "variant": "i.e.,",
+     "papers": 20,
+     "pct": 69.0,
+     "by_section": {
+      "method": 9,
+      "experiments": 9,
+      "introduction": 6,
+      "limitations": 5
+     }
+    },
+    {
+     "variant": "Specifically,",
+     "papers": 13,
+     "pct": 44.8,
+     "by_section": {
+      "method": 5,
+      "introduction": 4,
+      "experiments": 3,
+      "ablation": 2
+     }
+    },
+    {
+     "variant": "In particular,",
+     "papers": 10,
+     "pct": 34.5,
+     "by_section": {
+      "introduction": 4,
+      "experiments": 3,
+      "related": 2,
+      "abstract": 2
+     }
+    },
+    {
+     "variant": "Note that",
+     "papers": 7,
+     "pct": 24.1,
+     "by_section": {
+      "method": 4,
+      "experiments": 2,
+      "ablation": 2
+     }
+    },
+    {
+     "variant": "Concretely,",
+     "papers": 4,
+     "pct": 13.8,
+     "by_section": {
+      "ablation": 2,
+      "experiments": 2,
+      "limitations": 1,
+      "introduction": 1
+     }
+    },
+    {
+     "variant": "Formally,",
+     "papers": 2,
+     "pct": 6.9,
+     "by_section": {
+      "method": 2
+     }
+    },
+    {
+     "variant": "In practice,",
+     "papers": 2,
+     "pct": 6.9,
+     "by_section": {
+      "experiments": 1,
+      "introduction": 1,
+      "method": 1
+     }
+    },
+    {
+     "variant": "More specifically,",
+     "papers": 1,
+     "pct": 3.4,
+     "by_section": {
+      "introduction": 1
+     }
+    }
+   ],
+   "結論": [
+    {
+     "variant": "Limitations",
+     "papers": 20,
+     "pct": 69.0,
+     "by_section": {
+      "limitations": 14,
+      "experiments": 5,
+      "related": 3,
+      "conclusion": 3
+     }
+    },
+    {
+     "variant": "future work",
+     "papers": 17,
+     "pct": 58.6,
+     "by_section": {
+      "limitations": 9,
+      "conclusion": 9,
+      "introduction": 7,
+      "experiments": 3
+     }
+    },
+    {
+     "variant": "We (have )?(presented|introduced|proposed)",
+     "papers": 14,
+     "pct": 48.3,
+     "by_section": {
+      "conclusion": 9,
+      "experiments": 3,
+      "ablation": 2,
+      "method": 1
+     }
+    },
+    {
+     "variant": "We believe",
+     "papers": 13,
+     "pct": 44.8,
+     "by_section": {
+      "experiments": 5,
+      "limitations": 4,
+      "method": 4,
+      "conclusion": 2
+     }
+    },
+    {
+     "variant": "We hope",
+     "papers": 9,
+     "pct": 31.0,
+     "by_section": {
+      "conclusion": 5,
+      "introduction": 2,
+      "limitations": 2,
+      "experiments": 1
+     }
+    },
+    {
+     "variant": "This paper (presents|introduces)",
+     "papers": 3,
+     "pct": 10.3,
+     "by_section": {
+      "abstract": 2,
+      "conclusion": 1
+     }
+    },
+    {
+     "variant": "One limitation / A limitation",
+     "papers": 1,
+     "pct": 3.4,
+     "by_section": {
+      "limitations": 1
+     }
+    }
+   ],
+   "手法への橋渡し": [
+    {
+     "variant": "In contrast,",
+     "papers": 17,
+     "pct": 58.6,
+     "by_section": {
+      "experiments": 8,
+      "method": 5,
+      "introduction": 4,
+      "related": 3
+     }
+    },
+    {
+     "variant": "Unlike",
+     "papers": 11,
+     "pct": 37.9,
+     "by_section": {
+      "experiments": 5,
+      "method": 5,
+      "introduction": 3,
+      "related": 2
+     }
+    },
+    {
+     "variant": "To (tackle|overcome|mitigate|alleviate|bridge)",
+     "papers": 8,
+     "pct": 27.6,
+     "by_section": {
+      "introduction": 3,
+      "experiments": 2,
+      "method": 1,
+      "limitations": 1
+     }
+    },
+    {
+     "variant": "Instead,",
+     "papers": 8,
+     "pct": 27.6,
+     "by_section": {
+      "experiments": 3,
+      "method": 2,
+      "limitations": 1,
+      "ablation": 1
+     }
+    },
+    {
+     "variant": "To address (this|these)",
+     "papers": 8,
+     "pct": 27.6,
+     "by_section": {
+      "introduction": 5,
+      "experiments": 2,
+      "abstract": 1,
+      "method": 1
+     }
+    },
+    {
+     "variant": "To this end,",
+     "papers": 7,
+     "pct": 24.1,
+     "by_section": {
+      "introduction": 3,
+      "experiments": 2,
+      "method": 1,
+      "abstract": 1
+     }
+    },
+    {
+     "variant": "Inspired by",
+     "papers": 6,
+     "pct": 20.7,
+     "by_section": {
+      "method": 3,
+      "introduction": 1,
+      "related": 1,
+      "experiments": 1
+     }
+    },
+    {
+     "variant": "Building (on|upon)",
+     "papers": 3,
+     "pct": 10.3,
+     "by_section": {
+      "ablation": 1,
+      "method": 1,
+      "introduction": 1,
+      "experiments": 1
+     }
+    },
+    {
+     "variant": "Motivated by",
+     "papers": 2,
+     "pct": 6.9,
+     "by_section": {
+      "abstract": 1,
+      "introduction": 1
+     }
+    },
+    {
+     "variant": "Based on this (observation|insight)",
+     "papers": 1,
+     "pct": 3.4,
+     "by_section": {
+      "experiments": 1
+     }
+    }
+   ],
+   "結果の主張": [
+    {
+     "variant": "outperform(s)",
+     "papers": 17,
+     "pct": 58.6,
+     "by_section": {
+      "experiments": 14,
+      "introduction": 4,
+      "conclusion": 4,
+      "abstract": 3
+     }
+    },
+    {
+     "variant": "on par with / comparable to",
+     "papers": 10,
+     "pct": 34.5,
+     "by_section": {
+      "experiments": 7,
+      "conclusion": 2,
+      "abstract": 2,
+      "ablation": 1
+     }
+    },
+    {
+     "variant": "consistently (outperforms|improves)",
+     "papers": 6,
+     "pct": 20.7,
+     "by_section": {
+      "experiments": 4,
+      "conclusion": 2,
+      "abstract": 1
+     }
+    },
+    {
+     "variant": "by a (large|significant|clear|wide) margin",
+     "papers": 4,
+     "pct": 13.8,
+     "by_section": {
+      "experiments": 3,
+      "ablation": 1
+     }
+    },
+    {
+     "variant": "demonstrate(s) the effectiveness",
+     "papers": 3,
+     "pct": 10.3,
+     "by_section": {
+      "experiments": 2,
+      "ablation": 1,
+      "conclusion": 1
+     }
+    },
+    {
+     "variant": "achieve(s) state-of-the-art",
+     "papers": 3,
+     "pct": 10.3,
+     "by_section": {
+      "introduction": 1,
+      "experiments": 1,
+      "abstract": 1
+     }
+    },
+    {
+     "variant": "Extensive experiments (show|demonstrate)",
+     "papers": 2,
+     "pct": 6.9,
+     "by_section": {
+      "conclusion": 2
+     }
+    },
+    {
+     "variant": "N× faster / fewer",
+     "papers": 1,
+     "pct": 3.4,
+     "by_section": {
+      "limitations": 1
+     }
+    }
+   ],
+   "貢献の導入": [
+    {
+     "variant": "(Our|The) (main )?contributions are",
+     "papers": 10,
+     "pct": 34.5,
+     "by_section": {
+      "introduction": 10
+     }
+    },
+    {
+     "variant": "threefold / three-fold",
+     "papers": 6,
+     "pct": 20.7,
+     "by_section": {
+      "introduction": 3,
+      "experiments": 1,
+      "related": 1,
+      "method": 1
+     }
+    },
+    {
+     "variant": "contributions (are|can be) summarized as follows",
+     "papers": 3,
+     "pct": 10.3,
+     "by_section": {
+      "introduction": 3
+     }
+    },
+    {
+     "variant": "In summary, (our|we)",
+     "papers": 2,
+     "pct": 6.9,
+     "by_section": {
+      "introduction": 2
+     }
+    },
+    {
+     "variant": "To summarize,",
+     "papers": 1,
+     "pct": 3.4,
+     "by_section": {
+      "introduction": 1
+     }
+    }
+   ]
+  },
+  "runin_heads": [
+   [
+    "contributions",
+    2
+   ],
+   [
+    "t5",
+    2
+   ],
+   [
+    "baselines",
+    2
+   ],
+   [
+    "metrics",
+    2
+   ],
+   [
+    "coarse and fine annotations",
+    1
+   ],
+   [
+    "coarse-grained human evaluation data",
+    1
+   ],
+   [
+    "existing human evaluation setups lack standardization",
+    1
+   ],
+   [
+    "joint modeling following chen et al",
+    1
+   ],
+   [
+    "template 1 perpetratorindiv",
+    1
+   ],
+   [
+    "col",
+    1
+   ],
+   [
+    "template 2 perpetratorindiv",
+    1
+   ],
+   [
+    "ayoola et al",
+    1
+   ],
+   [
+    "domain doc",
+    1
+   ],
+   [
+    "different ranking of approaches",
+    1
+   ],
+   [
+    "yamada et al",
+    1
+   ],
+   [
+    "size of training dataset",
+    1
+   ],
+   [
+    "lack of direct comparability",
+    1
+   ],
+   [
+    "orr et al",
+    1
+   ],
+   [
+    "barba et al",
+    1
+   ],
+   [
+    "domain-specific data",
+    1
+   ],
+   [
+    "de cao et al",
+    1
+   ],
+   [
+    "normalization",
+    1
+   ],
+   [
+    "desiderata",
+    1
+   ],
+   [
+    "lack of uniformity in experimental setup",
+    1
+   ],
+   [
+    "aidab tweeki redditposts redditcomm",
+    1
+   ],
+   [
+    "comps-base",
+    1
+   ],
+   [
+    "base",
+    1
+   ],
+   [
+    "comps",
+    1
+   ],
+   [
+    "bert",
+    1
+   ],
+   [
+    "roberta",
+    1
+   ],
+   [
+    "vector space remapping zhao et al",
+    1
+   ],
+   [
+    "following zhang et al",
+    1
+   ],
+   [
+    "sample no",
+    1
+   ],
+   [
+    "sonachat",
+    1
+   ],
+   [
+    "wei et al",
+    1
+   ],
+   [
+    "model avg",
+    1
+   ],
+   [
+    "winograd def",
+    1
+   ],
+   [
+    "winogrande def",
+    1
+   ],
+   [
+    "common sense",
+    1
+   ],
+   [
+    "benchmarks for lexical knowledge",
+    1
+   ],
+   [
+    "word acquisition for llms",
+    1
+   ],
+   [
+    "language and task selection",
+    1
+   ],
+   [
+    "data",
+    1
+   ],
+   [
+    "zero-shot transfer",
+    1
+   ],
+   [
+    "downstream training details",
+    1
+   ],
+   [
+    "dataset translation",
+    1
+   ],
+   [
+    "parameter-efficient lm-ing",
+    1
+   ],
+   [
+    "annotation costs",
+    1
+   ],
+   [
+    "multilingual evaluation benchmarks",
+    1
+   ],
+   [
+    "few-shot transfer",
+    1
+   ],
+   [
+    "intermediate training details",
+    1
+   ],
+   [
+    "obtaining predictions",
+    1
+   ],
+   [
+    "hatespeech",
+    1
+   ],
+   [
+    "opt",
+    1
+   ],
+   [
+    "prompting",
+    1
+   ],
+   [
+    "annotations go beyond sociodemographics",
+    1
+   ],
+   [
+    "toxicity",
+    1
+   ],
+   [
+    "sociodemographic profiles are not representative",
+    1
+   ],
+   [
+    "sociodemographic information",
+    1
+   ],
+   [
+    "stance",
+    1
+   ]
+  ],
+  "contribution_bullet_first_words": [
+   [
+    "We propose",
+    3
+   ],
+   [
+    "We demonstrate",
+    2
+   ],
+   [
+    "We show",
+    2
+   ],
+   [
+    "We provide",
+    2
+   ],
+   [
+    "We release",
+    2
+   ],
+   [
+    "We introduce",
+    1
+   ],
+   [
+    "State transition",
+    1
+   ],
+   [
+    "Policy",
+    1
+   ],
+   [
+    "Two datasets",
+    1
+   ],
+   [
+    "Three datasets",
+    1
+   ],
+   [
+    "Archives",
+    1
+   ],
+   [
+    "Korea",
+    1
+   ],
+   [
+    "We extend",
+    1
+   ],
+   [
+    "Sci",
+    1
+   ],
+   [
+    "To generate",
+    1
+   ],
+   [
+    "We exploit",
+    1
+   ],
+   [
+    "We conduct",
+    1
+   ],
+   [
+    "Incorrect outcomes",
+    1
+   ],
+   [
+    "Spurious outcomes",
+    1
+   ],
+   [
+    "Correct outcomes",
+    1
+   ],
+   [
+    "Missing outcomes",
+    1
+   ],
+   [
+    "We present",
+    1
+   ],
+   [
+    "Our findings",
+    1
+   ],
+   [
+    "Traditional",
+    1
+   ],
+   [
+    "Spelling errors",
+    1
+   ]
+  ]
+ }
+}

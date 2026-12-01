@@ -1,6 +1,6 @@
-# 学会を追加する（EACL・COLING など）
+# 学会を追加する（COLING・KDD など）
 
-ICCV・CVPR・ECCV・ICML・ICLR・NeurIPS・ACL・EMNLP・NAACL・AAAI・IJCAI のプロファイルを作ったのと同じ手順で、ほかの学会のプロファイル `references/venues/<venue>/` を作る。所要時間の目安は、論文 70–130 本の取得に 15–30 分、精読エージェント 5 体の分析に 15–30 分、統合に 30–60 分。
+ICCV・CVPR・ECCV・ICML・ICLR・NeurIPS・ACL・EMNLP・NAACL・EACL・AAAI・IJCAI のプロファイルを作ったのと同じ手順で、ほかの学会のプロファイル `references/venues/<venue>/` を作る。所要時間の目安は、論文 70–130 本の取得に 15–30 分、精読エージェント 5 体の分析に 15–30 分、統合に 30–60 分。
 
 ## 0. 先に決めること
 
@@ -54,6 +54,7 @@ ICCV・CVPR・ECCV・ICML・ICLR・NeurIPS・ACL・EMNLP・NAACL・AAAI・IJCAI 
 
     巻の名前（`long` / `main` など）は会議と年で違うので、XML の `<volume id=…>` で確かめる（ACL は `long` と `short` が別の巻、EMNLP は `main` に両方が入る）。受賞の印が XML に入るのは会議の後しばらくしてから。入っていなければ公式サイトの受賞一覧と照合する。取得は `fetch … --award all`。
     - 受賞の種類で本数を変えたいとき（EMNLP では SAC Highlight Award が受賞の半数近くを占める）は、`list` の出力から論文を選んだ一覧を自分で作り、それを `fetch … --award all` に渡す。賞の名前は各論文の `session` に入っている。
+    - **XML の `<award>` に賞の名前が無い会議**（EACL 2023・2024）：`load_anthology` は名前が無ければ "Award" とする。賞の名前は公式の Best Paper Awards のページから `marks` の `titles` で付ける（照合だけなので、本数が XML と合うかを確かめる）。EACL 2026 の XML は `name` 属性に賞の名前を持つが、`<award>` の本文は選考理由の文なので、名前は `name` から取る。EACL は毎年ではない（2025 年の回は無い）ので、XML が 404 なら年を飛ばす。
     - **XML に受賞の印が無い会議**（NAACL 2024・2025）：公式の発表（ブログ、発表スライド）から本会議の賞を書き写し、`marks` に `{"url": 出典, "decision": "award", "titles": [(賞の名前, タイトル), …]}` として書く。`titles` はページを取得せずに照合し、賞の名前を `session` に入れる。照合できなかったタイトルは stderr に出る。LaTeX の残り（`	exttt{}`）でタイトルの末尾が食い違うときは、正規化した先頭 40 字が一意に合えば同じ論文とみなす。Demo・Industry・SRW の賞は本会議の論文ではないので入れない。
   - `neurips`：proceedings.neurips.cc の巻のページ（`.../paper_files/paper/<year>/vol<NN>-main-conference`）とタイトルで照合（NeurIPS。main・Datasets & Benchmarks・Position の 3 track が同じページにある）。
     - miniconf JSON の `sourceurl`（OpenReview の group）から track が分かる。`list --track Conference` のように track ごとに一覧を作る。

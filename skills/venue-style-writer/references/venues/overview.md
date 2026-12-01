@@ -32,7 +32,7 @@ SKILL.md の「対応している学会」の表の補足。各プロファイ�
 | **ACL**（`acl/`） | ACL 2025・2026 の受賞論文 68 本（Best / Outstanding / Resource / Theme / Social Impact）の本文、うち 40 本を精読、long paper 3,824 本の要旨。ACL Anthology は Oral を記録しないので、最高評価 = 受賞とした |
 | **EMNLP**（`emnlp/`） | EMNLP 2025・2026 の受賞論文 60 本（Best・Outstanding・特別賞をすべてと SAC Highlight の一部）の本文、うち 40 本を精読、main の巻の 4,513 本の要旨。ACL と同じく ACL Rolling Review を通る |
 | **NAACL**（`naacl/`） | NAACL 2024・2025 の本会議の受賞論文 35 本すべて（Best・Outstanding・Theme・Social Impact・Resource・SAC）の本文と精読、long・short 1,280 本の要旨とタイトル。NAACL は 2026 年の回が無く、次は 2027 年。ACL と同じく ACL Rolling Review を通る |
-| EACL（未作成） | ACL・EMNLP・NAACL で代用できる。同じ ACL Rolling Review を通り、テンプレート・Limitations の必須・Responsible NLP checklist が共通。テーマやページ数は回ごとの Call for Papers で確かめる。代用したことを出力に明記する |
+| **EACL**（`eacl/`） | EACL 2023・2024・2026 の本会議の受賞論文 29 本すべて（Best・Outstanding・Resource・Low-Resource・Social Impact・Evaluation and Model Insight・Non-Publicized）の本文と精読、long・short 947 本の要旨。EACL は毎年ではなく、2025 年の回は無い。次は 2027 年（アテネ）で、その締め切りは 2026-12-01 の時点で過ぎている。ACL と同じく ACL Rolling Review を通る |
 
 ## その他の学会
 

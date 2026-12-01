@@ -122,6 +122,66 @@ VENUES = {
     # NAACL：2026 年の回は無い（2024 メキシコシティ、2025 アルバカーキ、次は 2027）。Anthology の XML に
     # 受賞の印が無いので、公式の発表（2024 は公式サイトのニュースから張られた発表スライド、2025 は公式ブログ）
     # から本会議の賞を書き写し、marks の titles で付ける。Demo・Industry・SRW の賞は入れない。
+    # EACL：2023（main の巻）・2024・2026（long と short）。2025 年の回は無く、次は 2027 年。受賞は XML の <award> に
+    # 入っているが賞の名前が無いので、2023・2024 は公式の Best Paper Awards のページから名前を書き写す。
+    # 2026 のページは受賞論文を載せていない（XML の <award> に選考理由の文だけがある）。
+    "eacl2023": {
+        "name": "EACL 2023",
+        "anthology_xml": "https://raw.githubusercontent.com/acl-org/acl-anthology/master/data/xml/2023.eacl.xml",
+        "anthology_prefix": "2023.eacl",
+        "volumes": ["main"],
+        "pdf_from": "anthology",
+        "marks": [{"url": "https://2023.eacl.org/program/best-paper/",
+                   "decision": "award",
+                   "titles": [
+                       ("Best Long Paper", "COMPS: Conceptual Minimal Pair Sentences for testing Robust Property Knowledge and its Inheritance in Pre-trained Language Models"),
+                       ("Best Long Paper", "WINODICT: Probing language models for in-context word acquisition"),
+                       ("Outstanding Paper", "LoRaLay: A Multilingual and Multimodal Dataset for Long Range and Layout-Aware Summarization"),
+                       ("Outstanding Paper", "Identifying the limits of transformers when performing model-checking with natural language"),
+                       ("Outstanding Paper", "ZELDA: A Comprehensive Benchmark for Supervised Entity Disambiguation"),
+                       ("Outstanding Paper", "Iterative Document-level Information Extraction via Imitation Learning"),
+                       ("Outstanding Paper", "PCC: Paraphrasing with Bottom-k Sampling and Cyclic Learning for Curriculum Data Augmentation"),
+                       ("Outstanding Paper", "A Human Subject Study of Named Entity Recognition in Conversational Music Recommendation Queries"),
+                       ("Outstanding Paper", "Don't Blame the Annotator: Bias Already Starts in the Annotation Instructions"),
+                       ("Outstanding Paper", "USCORE: An Effective Approach to Fully Unsupervised Evaluation Metrics for Machine Translation"),
+                       ("Outstanding Paper", "LongEval: Guidelines for Human Evaluation of Faithfulness in Long-form Summarization"),
+                       ("Outstanding Paper", "NusaX: Multilingual Parallel Sentiment Dataset for 10 Indonesian Local Languages"),
+                   ]}],
+        "top": ["award"],
+        "verified": "2026-12-01",
+    },
+    "eacl2024": {
+        "name": "EACL 2024",
+        "anthology_xml": "https://raw.githubusercontent.com/acl-org/acl-anthology/master/data/xml/2024.eacl.xml",
+        "anthology_prefix": "2024.eacl",
+        "volumes": ["long", "short"],
+        "pdf_from": "anthology",
+        "marks": [{"url": "https://2024.eacl.org/program/best-paper/",
+                   "decision": "award",
+                   "titles": [
+                       ("Best Paper", "LOCOST: State-Space Models for Long Document Abstractive Summarization"),
+                       ("Best Non-Publicized Paper", "Leak, Cheat, Repeat: Data Contamination and Evaluation Malpractices in Closed-Source LLMs"),
+                       ("Outstanding Paper", "Semantic Sensitivities and Inconsistent Predictions: Measuring the Fragility of NLI Models"),
+                       ("Outstanding Paper", "MLCopilot: Unleashing the Power of Large Language Models in Solving Machine Learning Tasks"),
+                       ("Outstanding Paper", "Kardeş-NLU: Transfer to Low-Resource Languages with Big Brother's Help – A Benchmark and Evaluation for Turkic Languages"),
+                       ("Outstanding Paper", "Centering the Speech Community"),
+                       ("Evaluation and Model Insight", "Diffusion-NAT: Self-Prompting Discrete Diffusion for Non-Autoregressive Text Generation"),
+                       ("Resource Paper", "M4: Multi-generator, Multi-domain, and Multi-lingual Black-Box Machine-Generated Text Detection"),
+                       ("Low-Resource Paper", "Quality Does Matter: A Detailed Look at the Quality and Utility of Web-Mined Parallel Corpora"),
+                       ("Social Impact", "Sensitivity, Performance, Robustness: Deconstructing the Effect of Sociodemographic Prompting"),
+                   ]}],
+        "top": ["award"],
+        "verified": "2026-12-01",
+    },
+    "eacl2026": {
+        "name": "EACL 2026",
+        "anthology_xml": "https://raw.githubusercontent.com/acl-org/acl-anthology/master/data/xml/2026.eacl.xml",
+        "anthology_prefix": "2026.eacl",
+        "volumes": ["long", "short"],
+        "pdf_from": "anthology",
+        "top": ["award"],
+        "verified": "2026-12-01",
+    },
     "naacl2024": {
         "name": "NAACL 2024",
         "anthology_xml": "https://raw.githubusercontent.com/acl-org/acl-anthology/master/data/xml/2024.naacl.xml",
@@ -585,7 +645,9 @@ def load_anthology(venue: dict) -> list[dict]:
             continue
         for p in vol.findall("paper"):
             title = re.sub(r"\s+", " ", "".join(p.find("title").itertext())).strip()
-            awards = [x.get("name") for x in p.findall("award")]
+            # 賞の名前は name 属性にある（ACL・EMNLP）。EACL の XML は name が無く、2026 年は本文に選考理由が入っている
+            # ので、名前が無ければ "Award" とし、賞の名前は marks の titles で付ける
+            awards = [x.get("name") or "Award" for x in p.findall("award")]
             ab = p.find("abstract")
             anth = f"{venue['anthology_prefix']}-{vol.get('id')}.{p.get('id')}"
             out.append({
