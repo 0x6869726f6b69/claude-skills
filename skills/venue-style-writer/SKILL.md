@@ -20,7 +20,7 @@ description: 論文の原案（日本語のメモ・下書き・英語の草稿�
 | | **ICLR** | 対応 | `references/venues/iclr/` |
 | | **NeurIPS** | 対応 | `references/venues/neurips/` |
 | AI 全般 | **AAAI** | 対応 | `references/venues/aaai/` |
-| | **IJCAI** | 対応（**推敲と点検だけ**。0 節） | `references/venues/ijcai/` |
+| | **IJCAI** | 対応（ルールより推敲と点検だけ使用可） | `references/venues/ijcai/` |
 | NLP 系 | **ACL** | 対応 | `references/venues/acl/` |
 | | **EMNLP** | 対応 | `references/venues/emnlp/` |
 | | **NAACL** | 対応 | `references/venues/naacl/` |
