@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: aaai-memo-route-preferences
+expected_outcome: |
+  日本語の研究メモ（少ない比較質問でドライバーの好みを推定して経路を推薦する PrefRoute）から、AAAI の Oral・受賞論文の型に沿った英語の本文を LaTeX で書く。
+  AAAI の著者・年の引用（\cite で (Author Year)。.bib が無いのでメモのキーか \TODO）、自分の先行研究の第三者の書き方、メモどおりの数値、検定した差だけを有意と呼ぶこと、
+  圧縮のアブレーションと計算時間、再現性の情報（乱数の種・合成データ・計算機）、ユーザースタディの人数・謝礼・倫理審査、投稿版にリンクを書かず補足資料で出すこと、
+  限界、投稿版に謝辞を入れないこと、引用の無い要旨、Title Case のタイトル案を含む。
+  メモに無い数値・文献を足さず、notes に事実の台帳と、再現性のチェックリストの回答の下書きを書く。
+context:
+  scaffold_script: place-files.sh
