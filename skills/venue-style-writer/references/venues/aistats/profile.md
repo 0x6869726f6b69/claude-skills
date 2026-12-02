@@ -31,8 +31,8 @@ AISTATS（International Conference on Artificial Intelligence and Statistics）�
 | 序論 | 約 740 語（p25–p75 は 630–940）。**貢献の箇条書きは 24%（16 学会で最も少ない）**、貢献の明示は 41%。序論に非形式の定理を置く論文はほぼ無い（精読で 40 本中 2 本） |
 | 結論 | 約 130 語。Limitations の見出しは 16% で、限界は Discussion・結論に 1–3 文で書く |
 | 文長 | 要旨 22 語、序論と関連研究 23 語、手法 20 語、実験 19 語 |
-| 人称・態 | *we* は 1,000 語あたり 15.5 回（受賞 17.2）、*our* は 3.4 回、**受動態の目安は 9.1 回（16 学会で 2 番目に多い）** |
-| 主張の強さ | ヘッジ語 1.7 回（受賞 2.8）、**強調語 3.0 回（COLT に次いで少ない）**（1,000 語あたり） |
+| 人称・態 | *we* は 1,000 語あたり 15.5 回（受賞 17.2）、*our* は 3.4 回、**受動態の目安は 9.1 回（EACL・UAI に次いで多い）** |
+| 主張の強さ | ヘッジ語 1.7 回（受賞 2.8）、**強調語 3.0 回（UAI・COLT に次いで少ない）**（1,000 語あたり） |
 | 引用 | 著者・年（natbib）：括弧の (Smith et al., 2020) 87%、本文の Smith et al. (2020) 80% |
 | 参照 | Section 80%、Figure 74%、Theorem 74%、Lemma・Proposition 74%、Table 57%、Algorithm 57%、Definition 50%、Equation 37%、Assumption 28% |
 | 証明 | 付録への言及 88%、証明を付録に送る文 44% |
@@ -74,7 +74,7 @@ AISTATS（International Conference on Artificial Intelligence and Statistics）�
    - 強さは結果の種類で言う（*asymptotically exact*、*polynomial-time*、*consistent*、*under [assumption]*）。
    - 理論はレートを「先行 → 自分」の形で。最後の文は実験の 1 文（*We demonstrate … on simulated and real data*）が多い。（`structure.md` 2）
 7. **誇張に頼らない**。
-   - 強調語は 1,000 語あたり 3.0 で、COLT に次いで少ない。*state-of-the-art* は 30%（ICML 50%）、*extensive experiments* は 9%。
+   - 強調語は 1,000 語あたり 3.0 で、UAI・COLT に次いで少ない。*state-of-the-art* は 30%（ICML 50%）、*extensive experiments* は 9%。
    - 最高評価の要旨は *novel* が少ない（17% vs 26%）。*breakthrough* は他人の仕事にだけ使う。*the first* は範囲つきで。（`style.md` 1・3）
 8. **範囲と負けた条件を自分から言う**。
    - 負けた条件・うまくいかなかった選択を本文で認める論文が多い（精読のバッチで 7/8、4/8、3/8）。

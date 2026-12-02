@@ -533,6 +533,47 @@ VENUES = {
                    ]}],
         "top": ["award", "oral"], "verified": "2026-12-02",
     },
+    # UAI：miniconf が無いので、PMLR の巻（v244 / v286 / v337）を名簿にし（load_pmlr_volume）、Oral は公式の Schedule の
+    # 発表枠から、受賞は公式の Best Papers のページ（2026 は Schedule の印）から付ける。採択論文はすべて Spotlight と Poster で
+    # 発表し、選ばれた論文だけが Oral（2024 年 27 本、2025 年 19 本、2026 年 24 本）。
+    "uai2024": {
+        "name": "UAI 2024", "pdf_from": "pmlr",
+        "abstracts_page": "https://auai.org/uai2024/accepted_papers", "abstracts_regex": r"<h4>\s*((?:(?!</h4>).)*?)\s*</h4>(?:(?!<h4>).)*?<div id=\"paper-\d+\" class=\"collapse\">\s*<p[^>]*>\s*<p>((?:(?!</p>).)*)</p>", "index": "https://proceedings.mlr.press/v244/", "min_pages": 4,
+        "marks": [
+            {"url": "https://auai.org/uai2024/schedule", "decision": "oral",
+             "block": r"<b>Oral Session \d+:.*?</table>", "regex": r'<a href="accepted_papers#\d+"[^>]*>([^<]+)</a>'},
+            {"url": "https://auai.org/uai2024/best_papers", "decision": "award",
+             "titles": [("Outstanding Paper Award", "Approximate Bayesian Computation with Path Signatures"),
+                        ("Outstanding Student Paper Award", "Learning Accurate and Interpretable Decision Trees")]},
+        ],
+        "top": ["award", "oral"], "verified": "2026-12-02",
+    },
+    "uai2025": {
+        "name": "UAI 2025", "pdf_from": "pmlr",
+        "abstracts_page": "https://auai.org/uai2025/accepted_papers", "abstracts_regex": r"<h4>\s*((?:(?!</h4>).)*?)\s*</h4>(?:(?!<h4>).)*?<div id=\"paper-\d+\" class=\"collapse\">\s*<p[^>]*>\s*<p>((?:(?!</p>).)*)</p>", "index": "https://proceedings.mlr.press/v286/", "min_pages": 4,
+        "marks": [
+            {"url": "https://auai.org/uai2025/schedule", "decision": "oral",
+             "regex": r'<a[^>]*href="https://openreview\.net/forum\?id=[^"]+"[^>]*>([^<]+?)\s*\(\d+\)\s*</a>'},
+            {"url": "https://auai.org/uai2025/best_papers", "decision": "award",
+             "titles": [("Best Paper Award", "Probabilistic Explanations for Regression Models"),
+                        ("Best Student Paper Award", "Proximal Interacting Particle Langevin Algorithms"),
+                        ("Best Student Paper Runner-up Award", "A Probabilistic Neuro-symbolic Layer for Algebraic Constraint Satisfaction")]},
+        ],
+        "top": ["award", "oral"], "verified": "2026-12-02",
+    },
+    "uai2026": {
+        "name": "UAI 2026", "pdf_from": "pmlr",
+        "abstracts_page": "https://auai.org/uai2026/accepted_papers", "abstracts_regex": r"<h4>\s*((?:(?!</h4>).)*?)\s*</h4>(?:(?!<h4>).)*?<div id=\"paper-\d+\" class=\"collapse\">\s*<p[^>]*>\s*<p>((?:(?!</p>).)*)</p>", "index": "https://proceedings.mlr.press/v337/", "min_pages": 4,
+        "marks": [
+            {"url": "https://auai.org/uai2026/schedule", "decision": "oral",
+             "regex": r'<a[^>]*href="https://openreview\.net/forum\?id=[^"]+"[^>]*>([^<]+?)\s*\(\d+\)\s*</a>'},
+            {"url": "https://auai.org/uai2026/schedule (the '* Best Paper Award … *' marks)", "decision": "award",
+             "titles": [("Best Paper Award", "Fundamental Limits and Optimal Methods for Sharp Analytical Causal Bounds in Instrumental Variable Models"),
+                        ("Best Paper Award - Runner-up", "Nonlinear Axiomatic Attribution for Cooperative Games"),
+                        ("Best Paper Award - Honorable Mention", "Gaussian Process Limit Reveals Structural Benefits of Graph Transformers")]},
+        ],
+        "top": ["award", "oral"], "verified": "2026-12-02",
+    },
     # NeurIPS：miniconf JSON の sourceurl で track（Conference / Datasets_and_Benchmarks_Track /
     # Position_Paper_Track）が分かる。PDF は proceedings.neurips.cc（OpenReview はスクリプトを 403 で拒む）。
     # 2026 は proceedings が会議の後に出るので、出たら同じ形で足す。
@@ -667,6 +708,17 @@ def load_venue(venue: dict) -> list[dict]:
     else:
         rows = load_openaccess(venue)
     rows = apply_marks(rows, venue) if venue.get("marks") else rows
+    if venue.get("abstracts_page"):
+        # 名簿（PMLR の巻）に要旨が無い会議（UAI）は、公式の Accepted Papers のページの (タイトル, 要旨) で補う
+        page = fetch_bytes(venue["abstracts_page"]).decode("utf-8", "ignore")
+        by_key = {norm_title(r["title"]): r for r in rows}
+        n_abs = 0
+        for t, ab in re.findall(venue["abstracts_regex"], page, re.S):
+            r = by_key.get(norm_title(re.sub(r"<.*?>", "", t)))
+            if r is not None and not r.get("abstract"):
+                r["abstract"] = html.unescape(re.sub(r"<.*?>|\s+", " ", ab)).strip()
+                n_abs += 1
+        print(f"  {venue['name']}: 要旨を {n_abs} 本に付けた（{venue['abstracts_page']}）", file=sys.stderr)
     for r in rows:  # COLT：proceedings を辞退した受賞論文（要旨だけ）は本文の標本に入れず、arXiv の版を別に探す
         if r["decision"] == "award" and r.get("pages") is not None and r["pages"] < venue.get("min_pages", 0):
             r["decision"] = "award_abstract_only"
@@ -855,6 +907,8 @@ def apply_marks(rows: list[dict], venue: dict) -> list[dict]:
             pairs = mk["titles"]
         else:
             page = fetch_bytes(mk["url"]).decode("utf-8", "ignore")
+            if mk.get("block"):  # ページの一部（UAI 2024：Oral の発表枠の表）だけから拾う。Spotlight の枠も同じ形のリンクを持つ
+                page = "\n".join(re.findall(mk["block"], page, re.S))
             pairs = []
             for m in re.findall(mk["regex"], page, re.S):
                 label, title = (m if isinstance(m, tuple) else (None, m))
