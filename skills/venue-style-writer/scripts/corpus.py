@@ -485,6 +485,54 @@ VENUES = {
                    ]}],
         "top": ["award"], "verified": "2026-12-02",
     },
+    # AISTATS：区分は virtual.aistats.org の miniconf JSON、PDF は PMLR（v238 / v258 / v300、オープンアクセス）。
+    # Oral は 2024 が 40 本、2025 が 37 本、2026 は 1 セッション 1 本の 8 本。受賞は公式の発表から書き写す
+    # （2024 は Best Paper が無く、Oral から 7 本の Outstanding Student Paper Highlights）。Test of Time は 10 年前の論文なので入れない。
+    "aistats2024": {
+        "name": "AISTATS 2024",
+        "miniconf": "https://virtual.aistats.org/static/virtual/data/aistats-2024-orals-posters.json",
+        "index": "https://proceedings.mlr.press/v238/",
+        "pdf_from": "pmlr",
+        "decision_map": {"accept (oral)": "oral", "accept (poster)": "poster"}, "oral_event": True,
+        "marks": [{"url": "https://aistats.org/aistats2024/awards.html", "decision": "award",
+                   "titles": [
+                       ("Outstanding Student Paper Highlight", "Learning-Based Algorithms for Graph Searching Problems"),
+                       ("Outstanding Student Paper Highlight", "End-to-end Feature Selection Approach for Learning Skinny Trees"),
+                       ("Outstanding Student Paper Highlight", "Online Learning of Decision Trees with Thompson Sampling"),
+                       ("Outstanding Student Paper Highlight", "Learning to Defer to a Population: A Meta-Learning Approach"),
+                       ("Outstanding Student Paper Highlight", "Mixed Models with Multiple Instance Learning"),
+                       ("Outstanding Student Paper Highlight", "Functional Flow Matching"),
+                       ("Outstanding Student Paper Highlight", "Deep Classifier Mimicry without Data Access"),
+                   ]}],
+        "top": ["award", "oral"], "verified": "2026-12-02",
+    },
+    "aistats2025": {
+        "name": "AISTATS 2025",
+        "miniconf": "https://virtual.aistats.org/static/virtual/data/aistats-2025-orals-posters.json",
+        "index": "https://proceedings.mlr.press/v258/",
+        "pdf_from": "pmlr",
+        "decision_map": {"accept (oral)": "oral", "accept (poster)": "poster"}, "oral_event": True,
+        "marks": [{"url": "https://aistats.org/aistats2025/awards.html", "decision": "award",
+                   "titles": [
+                       ("Best Paper", "Variational Inference in Location-Scale Families: Exact Recovery of the Mean and Correlation Matrix"),
+                       ("Best Student Paper", "Pick-to-Learn and Self-Certified Gaussian Process Approximations"),
+                   ]}],
+        "top": ["award", "oral"], "verified": "2026-12-02",
+    },
+    "aistats2026": {
+        "name": "AISTATS 2026",
+        "miniconf": "https://virtual.aistats.org/static/virtual/data/aistats-2026-orals-posters.json",
+        "index": "https://proceedings.mlr.press/v300/",
+        "pdf_from": "pmlr",
+        "decision_map": {"accept (oral)": "oral", "accept (poster)": "poster"}, "oral_event": True,
+        "marks": [{"url": "https://virtual.aistats.org/virtual/2026/eventlistwithbios/Award (award names: UC Irvine and UBC news)",
+                   "decision": "award",
+                   "titles": [
+                       ("Best Paper", "EventFlow: Forecasting Temporal Point Processes with Flow Matching"),
+                       ("Best Student Paper", "We Still Don't Understand High-Dimensional Bayesian Optimization"),
+                   ]}],
+        "top": ["award", "oral"], "verified": "2026-12-02",
+    },
     # NeurIPS：miniconf JSON の sourceurl で track（Conference / Datasets_and_Benchmarks_Track /
     # Position_Paper_Track）が分かる。PDF は proceedings.neurips.cc（OpenReview はスクリプトを 403 で拒む）。
     # 2026 は proceedings が会議の後に出るので、出たら同じ形で足す。
@@ -593,7 +641,9 @@ def fetch_bytes(url: str, retries: int = 3, timeout: int = 120) -> bytes:
 
 
 def norm_title(s: str) -> str:
-    s = unicodedata.normalize("NFKD", html.unescape(s)).lower()
+    # LaTeX の命令（\mu、\mathcal）は落とす：片方が "$\mu$P"、もう片方が "$μ$P" と書く（AISTATS 2026 の PMLR）
+    s = re.sub(r"\\[A-Za-z]+", "", html.unescape(s))
+    s = unicodedata.normalize("NFKD", s).lower()
     return re.sub(r"[^a-z0-9]", "", s)
 
 
@@ -999,7 +1049,7 @@ LIG = {"\ufb01": "fi", "\ufb02": "fl", "\ufb00": "ff", "\ufb03": "ffi", "\ufb04"
        "\u00a0": " ", "\u2212": "-"}
 
 HEAD_RE = re.compile(r"^(?:(\d{1,2}(?:\.\d{1,2}){0,2})\.?\s+)([A-Z][^\n]{1,90})$")
-UNNUM_HEADS = {"abstract", "references", "acknowledgments", "acknowledgements", "acknowledgment",
+UNNUM_HEADS = {"abstract", "references", "bibliography", "acknowledgments", "acknowledgements", "acknowledgment",
                "acknowledgement", "appendix", "supplementary material", "impact statement",
                "broader impact", "broader impact statement", "ethics statement", "ethical considerations",
                "ethical statement", "ethics", "software and data",
@@ -1069,7 +1119,7 @@ def is_boilerplate(t: str) -> bool:
     return False
 
 
-def pdf_to_struct(pdf_path: str, font_heads: bool = False) -> dict:
+def pdf_to_struct(pdf_path: str, font_heads: bool = False, _banned: set | None = None) -> dict:
     """PDF を節と段落に分ける。font_heads=True なら、番号の無い見出し（AAAI の aaai.sty の既定）を、
     ブロック全体が太字で本文より大きい字の短い行として拾う（本文より 1.5pt 以上大きければ節、それ未満なら小節）。"""
     import fitz  # PyMuPDF
@@ -1241,6 +1291,8 @@ def pdf_to_struct(pdf_path: str, font_heads: bool = False) -> dict:
         if not m:
             return None
         num, title = m.group(1), m.group(2).strip()
+        if _banned and (num, title) in _banned:
+            return None
         if (re.search(r"\(\d+\)$|[=<>≤≥∑]", line) or not re.match(r"[A-Z][A-Za-z0-9(\-]", title)
                 # 1 ページ目の所属の脚注（"1 Max Planck Institute for …"）
                 or re.search(r"\b(Institute|University|Universit\w+|Laboratory|Inc\.|Corporation|GmbH|College|"
@@ -1250,6 +1302,13 @@ def pdf_to_struct(pdf_path: str, font_heads: bool = False) -> dict:
                 or re.match(r"(We|Our|This|These|It|They|In this|To) [a-z]", title)  # 番号つきの箇条書きの項目
                 # 行の途中で切れた箇条書きの項目（COLT："2. The adversary replies with an … satisfying"）。見出しは機能語で終わらない
                 or re.search(r"\b(the|a|an|of|to|and|or|for|in|on|by|with|that|which|where|satisfying|such|is|are|be)$", title, re.I)
+                # 段落の見出しつきの箇条書きの項目（AISTATS："2 Negative feedback. The user disengages or re-"、
+                # "3 Empirical Validation (Section 5): We conduct …"、"2 Explaining the … for the mean."）
+                or title.endswith("-") or re.search(r"[a-z]\.\s+[A-Z][a-z]+\s+\w", title)
+                or re.search(r":\s+(We|Our|This|These|It|They|In this|To) [a-z]", title)
+                or re.match(r"(However|Moreover|Furthermore|Thus|Hence|Therefore|Similarly|Finally|Instead|Indeed|"
+                            r"For example|For instance|In particular|In contrast|Note that|Then|Now|Here),? ", title)
+                or ("." not in num and title.endswith(".") and len(title.split()) >= 5)
                 or not next_ok(num)):
             return None
         if cur["title"] == "_front" and not re.match(r"(?i)in\w?troduction|overview|motivation|background", title):
@@ -1278,7 +1337,7 @@ def pdf_to_struct(pdf_path: str, font_heads: bool = False) -> dict:
             if fh and (cur["title"] != "_front" or re.match(r"(?i)in\w?troduction|overview|motivation|background", fh[0][1])):
                 stop = False
                 for lvl, t in fh:
-                    if t.lower().startswith("references"):
+                    if t.lower().startswith(("references", "bibliography")):
                         stop = True
                         break
                     if t.lower() in UNNUM_HEADS:
@@ -1299,7 +1358,7 @@ def pdf_to_struct(pdf_path: str, font_heads: bool = False) -> dict:
             rest_from = 2
         if h:
             num, title = h
-            if title.lower().startswith("references"):
+            if title.lower().startswith(("references", "bibliography")):  # AISTATS 2026 に "Bibliography" の論文がある
                 break
             if num and not num.startswith("U"):
                 last = tuple(int(v) for v in num.split("."))
@@ -1317,6 +1376,24 @@ def pdf_to_struct(pdf_path: str, font_heads: bool = False) -> dict:
         add_para(one)
     sections.append(cur)
     sections = [s for s in sections if s["paras"] or s["title"] != "_front"]
+    # 節の見出しを大文字で書く論文（AISTATS のスタイル）で、大文字でない節の見出しが混じっていたら、
+    # 番号つきの箇条書きの項目を見出しと誤認したもの（"2 Heterogeneous Agents with Diverse Action"）。
+    # その見出しを退けてもう一度読む（本物の "2 …" が next_ok で落とされていたのを拾い直す）。
+    def upper_ratio(t: str) -> float:
+        letters = [ch for ch in t if ch.isalpha()]
+        return sum(ch.isupper() for ch in letters) / max(1, len(letters))
+    top = [s for s in sections if s["num"][:1].isdigit() and "." not in s["num"] and s["title"].lower() not in UNNUM_HEADS]
+    caps = [s for s in top if upper_ratio(s["title"]) >= 0.8]
+    fakes = {(s["num"], s["title"]) for s in top if upper_ratio(s["title"]) < 0.8}
+    if _banned is None and fakes and len(caps) >= 3 and len(fakes) <= 2:
+        # 退けた番号に大文字の見出しが現れたものだけを偽物とする（本物の小文字の見出しは残す）
+        alt = pdf_to_struct(pdf_path, font_heads=font_heads, _banned=fakes)
+        got = {s["num"] for s in alt["sections"] if s["num"][:1].isdigit() and "." not in s["num"] and upper_ratio(s["title"]) >= 0.8}
+        good = {f for f in fakes if f[0] in got}
+        if good == fakes:
+            return alt
+        if good:
+            return pdf_to_struct(pdf_path, font_heads=font_heads, _banned=good)
     return {"sections": sections, "captions": captions}
 
 
