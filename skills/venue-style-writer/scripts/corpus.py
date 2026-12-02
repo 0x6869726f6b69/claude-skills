@@ -451,6 +451,40 @@ VENUES = {
         "top": ["award"],
         "verified": "2026-12-02",
     },
+    # COLT：PMLR の巻のページそのものを名簿にする（miniconf が無い。load_pmlr_volume）。Oral の区分は無く、
+    # 最高評価は Best Paper と Best Student Paper（Mark Fulk Award）。著者が proceedings を辞退した論文は
+    # 2–3 ページの要旨しか載らないので、min_pages で外し、受賞なら arXiv の版を別に探す（fetch --check colt）。
+    # Open Problem の論文も外す。2025 年の受賞は公式の受賞のページが無く、受賞者の大学の発表から取った。
+    "colt2024": {
+        "name": "COLT 2024", "pdf_from": "pmlr", "index": "https://proceedings.mlr.press/v247/", "min_pages": 4,
+        "marks": [{"url": "https://learningtheory.org/colt2024/awards.html", "decision": "award",
+                   "titles": [
+                       ("Best Paper", "The Price of Adaptivity in Stochastic Convex Optimization"),
+                       ("Best Paper", "Smoothed Analysis for Learning Concepts with Low Intrinsic Dimension"),
+                       ("Best Student Paper", "Improved Hardness Results for Learning Intersections of Halfspaces"),
+                   ]}],
+        "top": ["award"], "verified": "2026-12-02",
+    },
+    "colt2025": {
+        "name": "COLT 2025", "pdf_from": "pmlr", "index": "https://proceedings.mlr.press/v291/", "min_pages": 4,
+        "marks": [{"url": "https://engineering.yale.edu/ (Yale), https://www.cs.wisc.edu/ (UW-Madison), https://iiis.tsinghua.edu.cn/ (Tsinghua)",
+                   "decision": "award",
+                   "titles": [
+                       ("Best Paper", "What Makes Treatment Effects Identifiable? Characterizations and Estimators Beyond Unconfoundedness (Extended Abstract)"),
+                       ("Best Student Paper (Mark Fulk Award)", "Faster Algorithms for Agnostically Learning Disjunctions and their Implications"),
+                       ("Best Student Paper", "Solving Convex-Concave Problems with $\\mathcal{O}(\\epsilon^{-4/7})$ Second-Order Oracle Complexity"),
+                   ]}],
+        "top": ["award"], "verified": "2026-12-02",
+    },
+    "colt2026": {
+        "name": "COLT 2026", "pdf_from": "pmlr", "index": "https://proceedings.mlr.press/v336/", "min_pages": 4,
+        "marks": [{"url": "https://learningtheory.org/colt2026/awards.html", "decision": "award",
+                   "titles": [
+                       ("Best Paper", "Optimal Reconstruction from Linear Queries"),
+                       ("Best Student Paper (Mark Fulk Award)", "Minimax Limits of $k$-Fold Cross-Validation via Majority"),
+                   ]}],
+        "top": ["award"], "verified": "2026-12-02",
+    },
     # NeurIPS：miniconf JSON の sourceurl で track（Conference / Datasets_and_Benchmarks_Track /
     # Position_Paper_Track）が分かる。PDF は proceedings.neurips.cc（OpenReview はスクリプトを 403 で拒む）。
     # 2026 は proceedings が会議の後に出るので、出たら同じ形で足す。
@@ -578,9 +612,46 @@ def load_venue(venue: dict) -> list[dict]:
             rows = []
     elif venue.get("miniconf"):
         rows = load_miniconf(venue)
+    elif venue.get("pdf_from") == "pmlr":
+        rows = load_pmlr_volume(venue)
     else:
         rows = load_openaccess(venue)
-    return apply_marks(rows, venue) if venue.get("marks") else rows
+    rows = apply_marks(rows, venue) if venue.get("marks") else rows
+    for r in rows:  # COLT：proceedings を辞退した受賞論文（要旨だけ）は本文の標本に入れず、arXiv の版を別に探す
+        if r["decision"] == "award" and r.get("pages") is not None and r["pages"] < venue.get("min_pages", 0):
+            r["decision"] = "award_abstract_only"
+    return rows
+
+
+def load_pmlr_volume(venue: dict) -> list[dict]:
+    """COLT：PMLR の巻のページ（proceedings.mlr.press/v<番号>/）を名簿にする。区分は poster とし、受賞は marks で付ける。
+    各論文のページ範囲（"PMLR 336:75-105"）からページ数を取り、min_pages 未満（proceedings を辞退した論文の 1–3 ページの
+    要旨）と "Open Problem" の論文は、"short" / "open_problem" の区分にして本文の標本から外す。要旨はこのページに無い。"""
+    t = fetch_bytes(venue["index"]).decode("utf-8", "ignore")
+    out, n_short, n_op = [], 0, 0
+    for blk in re.findall(r'<div class="paper">(.*?)(?=<div class="paper">|$)', t, re.S):
+        m = re.search(r'<p class="title">(.*?)</p>', blk, re.S)
+        if not m:
+            continue
+        title = html.unescape(re.sub(r"<.*?>|\s+", " ", m.group(1))).strip()
+        pdf = re.search(r'href="([^"]+\.pdf)"', blk)
+        absu = re.search(r'href="([^"]+\.html)"', blk)
+        pr = re.search(r"PMLR \d+:(\d+)-(\d+)", blk)
+        pages = int(pr.group(2)) - int(pr.group(1)) + 1 if pr else None
+        dec, track = "poster", "Main"
+        if re.search(r"(?i)\bpreface\b|^Conference on Learning Theory \d{4}", title):
+            dec, track = "front", "Front matter"
+        elif re.match(r"(?i)(invited )?open problem", title):
+            dec, track = "open_problem", "Open Problem"
+            n_op += 1
+        elif pages is not None and pages < venue.get("min_pages", 0):
+            dec, track = "short", "Extended abstract"
+            n_short += 1
+        out.append({"title": title, "decision": dec, "abstract": "", "session": "", "track": track,
+                    "pages": pages, "pdf": pdf.group(1) if pdf else "", "paper_url": absu.group(1) if absu else "",
+                    "venue": venue["name"]})
+    print(f"  {venue['name']}: {len(out)} 本（Open Problem {n_op}、{venue.get('min_pages', 0)} ページ未満 {n_short}）", file=sys.stderr)
+    return out
 
 
 def load_openaccess(venue: dict) -> list[dict]:
@@ -1061,10 +1132,20 @@ def pdf_to_struct(pdf_path: str, font_heads: bool = False) -> dict:
                     for s in spans:
                         size_chars[round(s["size"], 1)] += len(s["text"])
         bl = dict_bl if font_heads else [b for b in page.get_text("blocks") if b[6] == 0]
+        # 最初の 4 ページの目次（COLT の長い論文："1 Introduction 3"、"2 Preliminaries 5"）。番号 + 題 + ページ番号の
+        # 行が 5 行以上あるページを目次とみなし、その行のブロックを落とす（落とさないと目次の行が節の見出しになる）
+        toc_re = re.compile(r"^(?:\d{1,2}|[A-Z])(?:\.\d{1,2}){0,2}\.?\s+\S.{0,150}?[\s.]\d{1,3}$")
+
+        def toc_join(t):  # 目次の 1 項目は「番号」「題」「ページ」が別の行になり、点線の引き出しが付くことがある
+            return re.sub(r"(\s*\.){3,}", " ", " ".join(ln.strip() for ln in str(t).splitlines() if ln.strip())).strip()
+
+        is_toc_page = pno < 4 and sum(1 for b in bl if toc_re.match(toc_join(b[4]))) >= 5
         items = []
         for x0, y0, x1, y1, txt, bno, _ in bl:
             txt = clean(txt).strip()
             if not txt:
+                continue
+            if is_toc_page and (toc_re.match(toc_join(txt)) or re.fullmatch(r"(?i)(table of )?contents", toc_join(txt))):
                 continue
             # 2 ページ目以降の柱（LNCS の ECCV など：奇数ページは「短いタイトル + ページ番号」、偶数ページは
             # 「ページ番号 + 著者名 et al.」）をページ上端の短い行として落とす
@@ -1167,6 +1248,8 @@ def pdf_to_struct(pdf_path: str, font_heads: bool = False) -> dict:
                 or re.search(r"\d{3,}", title) or line.endswith((",", ";"))
                 or re.search(r",\s+we\b|\bwe\s+[a-z]+", title)
                 or re.match(r"(We|Our|This|These|It|They|In this|To) [a-z]", title)  # 番号つきの箇条書きの項目
+                # 行の途中で切れた箇条書きの項目（COLT："2. The adversary replies with an … satisfying"）。見出しは機能語で終わらない
+                or re.search(r"\b(the|a|an|of|to|and|or|for|in|on|by|with|that|which|where|satisfying|such|is|are|be)$", title, re.I)
                 or not next_ok(num)):
             return None
         if cur["title"] == "_front" and not re.match(r"(?i)in\w?troduction|overview|motivation|background", title):
@@ -1247,6 +1330,22 @@ def format_problem(pdf_path: str, rule: str, meta: dict) -> str:
     doc = fitz.open(pdf_path)
     try:
         p1 = doc[0].get_text()
+        if rule == "colt":
+            # COLT（PMLR の jmlr 形式、1 段組）：proceedings を辞退した受賞論文の arXiv の版を使うときに、COLT の書式かを見る。
+            # 1 ページ目に Conference on Learning Theory か PMLR の表示があり、参考文献が 25 ページ目までに始まり、2 段組でない版
+            if not (re.search(r"Conference on Learning Theory|Proceedings of Machine Learning Research|\bCOLT\b", p1)
+                    or re.search(r"\bCOLT\b", meta.get("arxiv_comment") or "")):
+                return "COLT の表示が無い"
+            ref_page = next((i for i, pg in enumerate(doc) if i < 40 and re.search(
+                r"(?m)^\s*(\d+\s+)?(References|REFERENCES|Bibliography)\s*$", pg.get_text())), None)
+            if ref_page is None or ref_page > 24:
+                return "参考文献が 25 ページ目までに始まらない"
+            w = doc[0].rect.width
+            for pg in list(doc)[1:4]:
+                for b in pg.get_text("blocks"):
+                    if len(b[4].split()) >= 15 and b[0] > 0.45 * w:
+                        return "2 段組（COLT の書式でない）"
+            return ""
         if rule == "pakdd":
             # PAKDD（Springer の LNCS/LNAI、1 段組）：採択版は参考文献・付録を含めて 12 ページ。arXiv の版は付録を
             # 足すことがあるので、参考文献が 13 ページ目までに始まること、1 ページ目に Keywords があること（LNCS）、
@@ -2279,7 +2378,7 @@ def main():
     p.add_argument("--poster", default="0", help="通常の採択論文の本数（最高評価が少ない学会で、標準の型を測るために足す。IJCAI）")
     p.add_argument("--seed", type=int, default=0); p.add_argument("--sleep", type=float, default=1.0)
     p.add_argument("--workers", type=int, default=4, help="同時に取得する本数（相手のサーバーに負担をかけないよう 4 程度まで）")
-    p.add_argument("--check", default="", help="採択版の書式の点検（aaai / kdd / pakdd：arXiv の版から採択版の書式のものだけを残す）")
+    p.add_argument("--check", default="", help="採択版の書式の点検（aaai / kdd / pakdd / colt：arXiv の版から採択版の書式のものだけを残す）")
     p.add_argument("--keep-pdf", action="store_true"); p.set_defaults(f=cmd_fetch)
     p = sp.add_parser("arxiv", help="名簿から選んだ論文の arXiv の版を探す（AAAI）")
     p.add_argument("papers", nargs="+"); p.add_argument("-o", required=True)
