@@ -103,7 +103,7 @@ AISTATS の読者は統計と ML の両方にいる。精読の各バッチで 5
 
 ## 3. 主張の強さ
 
-- ヘッジ語は 1,000 語あたり 1.7（受賞 2.8）、強調語は 3.0（COLT 2.9 に次いで少ない。ICML 3.7、NeurIPS 4.8、KDD 5.2）。
+- ヘッジ語は 1,000 語あたり 1.7（受賞 2.8）、強調語は 3.0（UAI 2.6・COLT 2.9 に次いで少ない。ICML 3.7、NeurIPS 4.8、KDD 5.2）。
 - **範囲を自分で切る**：*Note that it covers only …; it does not imply …*、*We do not address … here*、*Because we do not assume [strong condition], we cannot expect [stronger guarantee]*。結果の範囲を限定する文は精読の各バッチでほとんどの論文にあった。
 - **負けた条件を書く**：*[Baseline] is best on [subset], which we attribute to its [inductive bias]*、*When [data condition], one should not expect large gains over [baseline]*。手法の代償を貢献の段落で先に認める（「追加の計算量は … だが、疎な更新なので軽い」）。
 - **保証の範囲を数字で言う Remark**：*sound but not complete*、「計算量は順伝播の約 4 倍」「上界は約 1.5 倍の過大評価で、深さとともに悪化する」。
@@ -121,7 +121,7 @@ AISTATS の読者は統計と ML の両方にいる。精読の各バッチで 5
 ## 5. 人称・態・時制
 
 - *we* は 1,000 語あたり 15.5（受賞 17.2）、*our* は 3.4。
-- **受動態の目安は 9.1 で、16 学会で 2 番目に多い**（EACL 9.9）。統計の書き方の影響で、定義・設定・証明の案内は受動態が自然（*is defined as*、*is deferred to Appendix B*、*is assumed to*）。主張・貢献は *we* で能動態にする。
+- **受動態の目安は 9.1 で、EACL・UAI に次いで多い**（EACL 9.9、UAI 9.8）。統計の書き方の影響で、定義・設定・証明の案内は受動態が自然（*is defined as*、*is deferred to Appendix B*、*is assumed to*）。主張・貢献は *we* で能動態にする。
 - 時制：自分の結果は現在形（*we show*、*Theorem 2 states*）、実験の手続きは過去形か現在形（論文の中で揃える）、先行研究は現在形か過去形。
 
 ## 6. 引用と相互参照
