@@ -1,0 +1,21 @@
+\section{Introduction}
+\label{sec:intro}
+
+Large language models (LLMs) are now used to read entire books, code repositories, and long conversations~\cite{brown2020language}.
+The KV cache grows linearly with the context length.
+At 128K tokens, the cache of a 7B model doesn't fit on a single 24GB GPU.
+
+Existing eviction methods suffer from a fixed heuristic.
+They utilize attention scores to rank tokens; tokens with low scores are dropped.
+This heuristic fails when the important tokens change across decoding steps.
+
+We ask two questions.
+Q1: Can a learned gate keep accuracy while reducing the KV cache?
+Q2: How much latency does the gate save at long contexts?
+
+Our contributions are as follows:
+\begin{itemize}
+\item We propose \method, a learned gate that decides which KV entries to keep.
+\item We conduct extensive experiments on LongBench and RULER.
+\item Although \method currently only supports decoder-only models, it reduces memory by 4.1$\times$.
+\end{itemize}

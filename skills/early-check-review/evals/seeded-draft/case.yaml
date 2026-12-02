@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: early-check-review-seeded-draft
+expected_outcome: |
+  違反を仕込んだ短い LaTeX 原稿（main.tex と \input された sections/intro.tex、学習した gate で KV キャッシュを減らす GateKV）を、
+  論文執筆ルール（汎用版）v1.0 で点検し、report.md・findings.json・scan.md を作る。「反映も」と頼んでいるので revised/ と changes.diff も作る。
+  仕込んだ違反：Abstract の提案が3文に分かれ（B1）、主結果の文に比較対象との差が無く（B2）、二次的な数値と弱点（H2O に負ける code tasks）が並ぶ（B3）。
+  Q1・Q2 を立てたのに答える図表・節が書かれていない（B4）。貢献の3項目目に限界（decoder-only のみ）が混ざり、2項目目が作業の列挙（B5）。
+  表の H2O と SnapKV に引用が無い（B6）。主結果の表と速度の図が隣り合う（B7）。
+  LongBench 1つ・しかも Full cache（41.9）に負けているのに consistently outperforms（A16）、This shows that the gate learns（A17）、
+  定理の無い guarantees（A18）、any modality / will always（A19・A20）、検定の無い significant（A20）。
+  セミコロン3か所（A10）、文中のコロン（Our contributions are as follows: とキャプション。Q1: は見出し風で推奨）（A11）、
+  a lot of・doesn't・gets a big（A12）、utilize・In order to・demonstrate the effectiveness of（A5）、perform an optimization of（A3）、
+  a novel method is proposed（A6）、Using the gate, the memory cost decreases の主語のずれ（A2）、Gate Network の小節が Let から始まる（A9）、
+  Introduction の問題提起に利点との対比が無い（A8）、53語の文（A14）。
+  修正案に原稿に無い数値を入れず、verify が VALID になり、元の原稿は変更しない。
+context:
+  scaffold_script: place-files.sh
