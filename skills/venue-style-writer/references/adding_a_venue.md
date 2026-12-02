@@ -1,6 +1,6 @@
 # 学会を追加する（COLING・WSDM など）
 
-ICCV・CVPR・ECCV・ICML・ICLR・NeurIPS・COLT・KDD・PAKDD・ACL・EMNLP・NAACL・EACL・AAAI・IJCAI のプロファイルを作ったのと同じ手順で、ほかの学会のプロファイル `references/venues/<venue>/` を作る。所要時間の目安は、論文 70–130 本の取得に 15–30 分、精読エージェント 5 体の分析に 15–30 分、統合に 30–60 分。
+ICCV・CVPR・ECCV・ICML・ICLR・NeurIPS・AISTATS・COLT・KDD・PAKDD・ACL・EMNLP・NAACL・EACL・AAAI・IJCAI のプロファイルを作ったのと同じ手順で、ほかの学会のプロファイル `references/venues/<venue>/` を作る。所要時間の目安は、論文 70–130 本の取得に 15–30 分、精読エージェント 5 体の分析に 15–30 分、統合に 30–60 分。
 
 ## 0. 先に決めること
 
@@ -15,6 +15,7 @@ ICCV・CVPR・ECCV・ICML・ICLR・NeurIPS・COLT・KDD・PAKDD・ACL・EMNLP・
   - AAAI：Outstanding Paper（毎年 3–5 本。特別トラックの賞を足しても 4–8 本）と Oral（2025 は約 600 本、2026 は約 1,050 本。採択の 2–3 割）。Oral は公式の発表スケジュールの PDF にしか載っていない。
   - IJCAI：Oral・Spotlight の区分が無く、本会議の賞は Distinguished Paper（毎年 3 本）だけ。3 年分の 9 本では足りないので、Main Track の採択論文から無作為に足し（`fetch … --award all --poster 51 --seed 0`）、統計は「採択論文の標準」として書き、受賞との違いは精読から傾向として書く。
   - KDD：Oral の区分が無く、各トラック（Research・Applied Data Science・Datasets and Benchmarks・2026 年からの AI for Sciences）の論文賞（Best Paper・Runner-up・Honorable Mention、Research の Best Student Paper）が最高評価。2025・2026 で 25 本あるが、arXiv で KDD の書式の版が見つかったのは 13 本だけなので、Research Track の採択論文を足して 60 本にした（統計は採択論文の標準）。
+  - AISTATS：Oral（2024 年 40 本、2025 年 37 本、2026 年は 8 本）と論文賞。賞の形は年で違う（2024 は Best Paper が無く Oral から学生論文 7 本の Outstanding Student Paper Highlights、2025・2026 は Best Paper と Best Student Paper）。2026 年の受賞は公式ページに賞の名前が無いので、受賞者の大学の発表から取った。受賞と Oral の全部で 87 本。
   - COLT：Oral の区分が無く、論文賞（Best Paper・Best Student Paper）は毎年 2–3 本。2025 年は公式サイトに受賞のページが無いので、受賞者の大学の発表から取った。採択論文を無作為に足して 60 本にした。
   - PAKDD：意味のある Oral の区分が無く（2024 年は採択の約 75% が Oral）、論文賞は毎年 2–4 本。2024–2026 の 8 本（Survey を除く）のうち、arXiv に LNCS の版があったのは 3 本だけなので、採択論文を足した。受賞の一覧は pakdd.org/awards.html にあるが、写し間違い（2026 年の Best Student Paper に 2025 年の題名）があったので、採択一覧の著者で確かめた。
 - **学会の生成 AI の方針**：Call for Papers と学会の方針のページで、AI に本文を書かせてよいかを確かめる。多くの学会は著者の責任で使ってよい（開示が要る学会もある）が、**IJCAI は自分で書いた文を磨くことだけを認め、新しい文・アイデア・論証の生成を禁じる**。**PAKDD（2026 年から）はさらに狭く、文法の誤りの修正だけを認める**（`profile.md` に「文法修正モード」を置き、語の選び方・構成の直しは notes の提案にする。評価は `evals/pakdd-grammar-only-own-draft`）。そういう学会では、プロファイルを「推敲と点検だけ」の形にする：`profile.md` の最初に規定と「頼まれたこと → 動き方」の表と推敲モードの手順を置き、`style.md`・`structure.md`・`phrasebook.md` の冒頭に「著者が自分で書くための指針・推敲の基準として使う」と書き、SKILL.md の 0 節に断る条件を足す。評価には「メモから書いてと頼まれて断る」ケースと「著者の草稿を推敲だけする」ケースを入れる（`evals/ijcai-memo-policy-refusal`、`evals/ijcai-polish-own-draft`）。
@@ -46,6 +47,9 @@ ICCV・CVPR・ECCV・ICML・ICLR・NeurIPS・COLT・KDD・PAKDD・ACL・EMNLP・
       - 実例は `VENUES` の `cvpr2025`（Accepted Papers のアイコン + `oral_event`）と `cvpr2026`（受賞ページの "Highlight" と Oral セッションのページ）。
     - **miniconf が無い年**：`miniconf` を書かなければ、CVF Open Access の一覧ページのタイトルから名簿を作る（`load_openaccess`。区分は poster、要旨は空）。区分は `marks` で付ける。要旨が無いので、`abstracts` の比較にはその年を入れない。
   - `pmlr`：PMLR の巻のページ（`https://proceedings.mlr.press/v<番号>/`）とタイトルで照合（ICML。2025 は v267、2026 は v306）。PDF の実体は GitHub の mlresearch にある（2024 年の巻は proceedings.mlr.press の直下）。
+    - **miniconf と PMLR の組み合わせ**（AISTATS。2024 は v238、2025 は v258、2026 は v300）：miniconf は `https://virtual.aistats.org/static/virtual/data/aistats-<年>-orals-posters.json`。2026 年は Oral の 2 本が先に Poster の枠で載っているので、`oral_event: True`（Oral の発表枠で区分を決める）を付ける。タイトルの照合では LaTeX の命令を無視する（片方が `$\mu$P`、もう片方が `$μ$P` だった。`norm_title`）。照合できないのは Poster だけで、上位はすべて合った。
+    - **見出しの誤認**（AISTATS で足した）：序論の番号つきの箇条書きの項目（"2 Negative feedback. The user …"、"3 Empirical Validation (Section 5): We conduct …"）が節の見出しになった。`pdf_to_struct` は、文が続く見出し・ハイフンで切れた見出し・談話の副詞（However, Moreover, …）で始まる見出し・5 語以上でピリオドで終わる節の見出しを退ける。さらに、節の見出しを大文字で書く論文で大文字でない節の見出しが混じったら、それを退けてもう一度読み、同じ番号の大文字の見出しが現れたときだけ採る（本物の小文字の見出しは残る）。参考文献の見出しが "Bibliography" の論文もあるので、そこでも止める。新しい学会では、取得の後に節の見出しの一覧を点検し、怪しい論文だけを `--keep-pdf` で取り直して確かめる。
+    - **文字の無いページ**：PDF のページが画像だと、そのページの本文が抜ける（AISTATS の 1 本は 5–8 ページに文字が無く、実験と結論が読めなかった）。語数が他より極端に少ない論文を点検し、集計から外して `corpus.md` に書く。
     - **miniconf が無い会議**（COLT。2024 は v247、2025 は v291、2026 は v336）：`miniconf` を書かなければ、`load_pmlr_volume` が巻のページそのものを名簿にする（区分は poster、受賞は `marks`）。各論文のページ範囲（"PMLR 336:75-105"）からページ数を取り、`min_pages` 未満（著者が proceedings を辞退した 1–3 ページの要旨）を `short`、"(Invited) Open Problem" を `open_problem`、序文を `front` にして標本から外す。
     - 受賞が要旨だけのとき（COLT 2024・2025 の Best Paper）は、`award_abstract_only` になる。その行を別の一覧にして `arxiv` で探し、`fetch … --check colt`（1 ページ目に COLT か PMLR の表示、参考文献が 25 ページ目まで、1 段組）で COLT の書式の版だけを使う。
     - 長い理論の論文は 2 ページ目に目次があり（"1 Introduction 3"）、その行が節の見出しになっていた。`pdf_to_struct` は、最初の 4 ページで「番号 + 題 + ページ番号」のブロック（行が分かれていても、つないで見る）が 5 つ以上あるページを目次とみなして落とす。番号つきの箇条書きの項目（"2. The adversary replies with … satisfying"）が見出しになって本当の "2. Main results" が落ちていたので、見出しの候補が機能語（the、with、satisfying など）で終わるものは退ける。
